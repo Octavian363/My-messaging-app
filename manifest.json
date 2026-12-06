@@ -1,0 +1,21 @@
+{
+  "name": "Orion Messenger",
+  "short_name": "Orion",
+  "description": "Fast, private messaging, voice/video calls, and group communities.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0e1219",
+  "theme_color": "#4c7ef3",
+  "icons": [
+    {
+      "src": "/OrionAI.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/OrionAI.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

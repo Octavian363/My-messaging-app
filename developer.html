@@ -1,0 +1,2503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORION DEVELOPER – Platform Portal</title>
+    <style>
+        :root {
+            --bg-main: #111215;
+            --bg-panels: #191b20;
+            --bg-headers: #15171b;
+            --bg-chat: #141519;
+            --bg-hover: #22252c;
+            --bg-active: #202838;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.14);
+            --text-main: #e4e6eb;
+            --text-muted: #8b909a;
+            --text-white: #f8f9fa;
+            --accent: #0070f3;
+            --accent-hover: #005cc5;
+            --accent-soft: rgba(0, 112, 243, 0.14);
+            --danger: #d94343;
+            --danger-hover: #c03535;
+            --success: #249e57;
+            --warn: #e5a93b;
+            --shadow-panel: 0 14px 36px rgba(0, 0, 0, 0.42);
+            --shadow-modal: 0 18px 48px rgba(0, 0, 0, 0.6);
+        }
+
+        [data-theme="light"] {
+            --bg-main: #eceef2;
+            --bg-panels: #ffffff;
+            --bg-headers: #f8f9fb;
+            --bg-chat: #f4f5f7;
+            --bg-hover: #f1f3f6;
+            --bg-active: #e8f1ff;
+            --border-subtle: rgba(16, 24, 40, 0.09);
+            --border-strong: rgba(16, 24, 40, 0.16);
+            --text-main: #1f2329;
+            --text-muted: #68707d;
+            --text-white: #111317;
+            --accent: #0070f3;
+            --accent-hover: #005cc5;
+            --accent-soft: rgba(0, 112, 243, 0.1);
+            --danger: #d63939;
+            --danger-hover: #bc2d2d;
+            --success: #1f8e4d;
+            --warn: #c78b1b;
+            --shadow-panel: 0 10px 30px rgba(15, 23, 42, 0.08);
+            --shadow-modal: 0 16px 40px rgba(15, 23, 42, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* =========================================================
+           LEFT SIDEBAR (ORION DEVELOPER)
+           ========================================================= */
+        .dev-sidebar {
+            width: 268px;
+            background: var(--bg-panels);
+            border-right: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            transition: transform 0.22s ease;
+        }
+
+        .dev-brand-header {
+            padding: 16px 16px 14px 16px;
+            background: var(--bg-headers);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .dev-brand-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            letter-spacing: 0.04em;
+            color: var(--text-white);
+        }
+
+        .dev-brand-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            background: var(--accent);
+            box-shadow: 0 0 12px rgba(0, 112, 243, 0.65);
+        }
+
+        .notif-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: 999px;
+            background: var(--accent);
+            color: #ffffff;
+            font-size: 0.68rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            box-shadow: 0 2px 8px rgba(0, 112, 243, 0.45);
+            animation: popIn 0.2s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.75); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .dev-nav-list {
+            padding: 12px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .dev-nav-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 8px 10px 4px 10px;
+        }
+
+        .dev-nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.81rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+        }
+
+        .dev-nav-item:hover {
+            background: var(--bg-hover);
+            color: var(--text-white);
+        }
+
+        .dev-nav-item.active {
+            background: var(--bg-active);
+            border-color: rgba(0, 112, 243, 0.28);
+            color: var(--text-white);
+            font-weight: 600;
+        }
+
+        .dev-nav-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .dev-sidebar-footer {
+            padding: 12px;
+            background: var(--bg-headers);
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .dev-user-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 8px;
+            border-radius: 8px;
+            background: var(--bg-panels);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .avatar-img {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background-image: url('/2.png');
+            background-size: cover;
+            background-position: center;
+            background-color: #2c313d;
+            border: 1px solid var(--border-strong);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* =========================================================
+           MAIN CONTENT WORKSPACE
+           ========================================================= */
+        .dev-main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dev-topbar {
+            height: 56px;
+            padding: 0 24px;
+            background: var(--bg-headers);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+
+        .dev-topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: var(--bg-hover);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-white);
+            border-radius: 8px;
+            padding: 6px 10px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .dev-page-title {
+            margin: 0;
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--text-white);
+            letter-spacing: -0.01em;
+        }
+
+        .dev-topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dev-content-area {
+            padding: 24px;
+            max-width: 1180px;
+            width: 100%;
+            margin: 0 auto;
+            animation: fadeSlide 0.2s ease;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================================
+           CARDS, GRIDS, BADGES & BUTTONS
+           ========================================================= */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card, .panel-card {
+            background: var(--bg-panels);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: var(--shadow-panel);
+            transition: border-color 0.16s ease, transform 0.16s ease;
+        }
+
+        .entity-card {
+            background: var(--bg-panels);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: border-color 0.16s ease, transform 0.16s ease;
+        }
+        .entity-card:hover {
+            border-color: rgba(0, 112, 243, 0.45);
+            transform: translateY(-1px);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 14px;
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-white);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .btn {
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.79rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-decoration: none;
+            transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--accent); color: #ffffff; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-secondary {
+            background: var(--bg-hover);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+        }
+        .btn-secondary:hover { background: var(--bg-active); color: var(--text-white); }
+        .btn-success { background: var(--success); color: #ffffff; }
+        .btn-danger { background: var(--danger); color: #ffffff; }
+        .btn-danger:hover { background: var(--danger-hover); }
+        .btn-danger-outline {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid rgba(217, 67, 67, 0.4);
+        }
+        .btn-danger-outline:hover { background: var(--danger); color: #ffffff; }
+        .btn-sm { padding: 6px 10px; font-size: 0.73rem; }
+
+        /* Status Pills */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+        .status-Created { background: rgba(139, 144, 154, 0.16); color: #a1a7b3; }
+        .status-Programming { background: rgba(229, 169, 59, 0.16); color: #e5a93b; }
+        .status-Ready { background: rgba(0, 112, 243, 0.16); color: #3898ff; }
+        .status-Online { background: rgba(36, 158, 87, 0.18); color: #2ec26b; }
+        .status-Offline { background: rgba(139, 144, 154, 0.14); color: #8b909a; }
+        .status-Error { background: rgba(217, 67, 67, 0.18); color: #f05a5a; }
+
+        /* Forms */
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+        input[type="text"], input[type="password"], textarea, select {
+            width: 100%;
+            background: var(--bg-chat);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-white);
+            padding: 9px 12px;
+            font-family: inherit;
+            font-size: 0.81rem;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+        input[type="text"]:focus, input[type="password"]:focus, textarea:focus, select:focus {
+            border-color: var(--accent);
+        }
+
+        .mono-box {
+            background: var(--bg-chat);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.78rem;
+            color: var(--text-white);
+            word-break: break-all;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        pre.code-block {
+            background: var(--bg-chat);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 14px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.76rem;
+            line-height: 1.5;
+            color: #d6e4ff;
+            overflow-x: auto;
+            margin: 8px 0 16px 0;
+            position: relative;
+        }
+        [data-theme="light"] pre.code-block {
+            color: #1e293b;
+        }
+
+        /* =========================================================
+           BOT DASHBOARD SUB-NAVIGATION (10 SECTIONS)
+           ========================================================= */
+        .bot-dash-layout {
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+        }
+
+        .bot-dash-nav {
+            width: 215px;
+            background: var(--bg-panels);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        .bot-subtab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 500;
+            padding: 8px 10px;
+            border-radius: 7px;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.14s ease, color 0.14s ease;
+        }
+        .bot-subtab-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-white);
+        }
+        .bot-subtab-btn.active {
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .bot-dash-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* Notifications */
+        .notif-item {
+            background: var(--bg-panels);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .notif-item:hover {
+            border-color: var(--border-strong);
+            background: var(--bg-hover);
+        }
+        .notif-item.unread {
+            border-left: 3px solid var(--accent);
+            background: rgba(0, 112, 243, 0.06);
+        }
+        .unread-blue-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--accent);
+            flex-shrink: 0;
+            box-shadow: 0 0 8px rgba(0, 112, 243, 0.6);
+        }
+
+        /* Modals */
+        .custom-gui-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 9, 12, 0.74);
+            backdrop-filter: blur(3px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 16px;
+        }
+        .modal-content {
+            background: var(--bg-panels);
+            border: 1px solid var(--border-strong);
+            box-shadow: var(--shadow-modal);
+            padding: 20px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 420px;
+            font-size: 0.81rem;
+            color: var(--text-main);
+        }
+        .modal-content h3 {
+            margin: 0 0 14px 0;
+            font-size: 0.96rem;
+            color: var(--text-white);
+        }
+
+        .method-badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            font-family: monospace;
+        }
+        .method-GET { background: rgba(36, 158, 87, 0.18); color: #2ec26b; }
+        .method-POST { background: rgba(0, 112, 243, 0.18); color: #3898ff; }
+        .method-PUT { background: rgba(229, 169, 59, 0.18); color: #e5a93b; }
+        .method-DELETE { background: rgba(217, 67, 67, 0.18); color: #f05a5a; }
+
+        @media (max-width: 860px) {
+            .dev-sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                transform: translateX(-100%);
+            }
+            .dev-sidebar.open {
+                transform: translateX(0);
+            }
+            .mobile-menu-btn {
+                display: inline-flex;
+            }
+            .bot-dash-layout {
+                flex-direction: column;
+            }
+            .bot-dash-nav {
+                width: 100%;
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toastContainer" style="position: fixed; top: 18px; right: 18px; z-index: 10005; display: flex; flex-direction: column; gap: 8px; pointer-events: none;"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="dev-sidebar" id="devSidebar">
+        <div class="dev-brand-header">
+            <div class="dev-brand-title">
+                <span class="dev-brand-dot"></span>
+                <span>ORION DEVELOPER</span>
+            </div>
+            <span class="notif-circle" id="sidebarBrandNotifBadge" style="display: none;" title="Unread Notifications">0</span>
+        </div>
+
+        <nav class="dev-nav-list">
+            <div class="dev-nav-label">Platform</div>
+            <button class="dev-nav-item active" data-view="overview" onclick="switchView('overview')">
+                <span class="dev-nav-left">Overview</span>
+            </button>
+            <button class="dev-nav-item" data-view="applications" onclick="switchView('applications')">
+                <span class="dev-nav-left">Applications</span>
+            </button>
+            <button class="dev-nav-item" data-view="bots" onclick="switchView('bots')">
+                <span class="dev-nav-left">Bots</span>
+            </button>
+            <button class="dev-nav-item" data-view="groups" onclick="switchView('groups')">
+                <span class="dev-nav-left">Groups</span>
+            </button>
+            <button class="dev-nav-item" data-view="notifications" onclick="switchView('notifications')">
+                <span class="dev-nav-left">Notifications</span>
+                <span class="notif-circle" id="sidebarNotifBadge" style="display: none;">0</span>
+            </button>
+
+            <div class="dev-nav-label" style="margin-top: 8px;">Resources</div>
+            <button class="dev-nav-item" data-view="docs" onclick="switchView('docs')">
+                <span class="dev-nav-left">API Documentation</span>
+            </button>
+            <button class="dev-nav-item" data-view="settings" onclick="switchView('settings')">
+                <span class="dev-nav-left">Settings</span>
+            </button>
+        </nav>
+
+        <div class="dev-sidebar-footer">
+            <div class="dev-user-card">
+                <div class="avatar-img" id="devUserAvatar"></div>
+                <div style="min-width: 0; flex: 1;">
+                    <div id="devUserName" style="font-size: 0.79rem; font-weight: 600; color: var(--text-white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Guest</div>
+                    <div id="devUserPhone" style="font-size: 0.67rem; color: var(--text-muted);">Not signed in</div>
+                </div>
+            </div>
+            <a href="/" class="btn btn-secondary btn-sm" style="width: 100%;">← Back to Orion Messenger</a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dev-main">
+        <header class="dev-topbar">
+            <div class="dev-topbar-left">
+                <button class="mobile-menu-btn" onclick="document.getElementById('devSidebar').classList.toggle('open')">☰</button>
+                <h1 class="dev-page-title" id="topbarTitle">Developer Overview</h1>
+            </div>
+            <div class="dev-topbar-actions">
+                <button class="btn btn-secondary btn-sm" onclick="toggleTheme()">Theme</button>
+                <button class="btn btn-secondary btn-sm" onclick="openCreateAppModal()">+ New Application</button>
+                <button class="btn btn-primary btn-sm" onclick="openCreateBotModal()">+ Create Bot</button>
+            </div>
+        </header>
+
+        <div class="dev-content-area" id="devWorkspace"></div>
+    </main>
+
+    <!-- AUTH MODAL (IF NOT LOGGED IN) -->
+    <div class="custom-gui-modal" id="modalDevAuth">
+        <div class="modal-content">
+            <h3 id="devAuthTitle">Sign In to Orion Developer</h3>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0 0 12px 0;">Use your Orion Shop / Messenger account to manage applications and bots.</p>
+            <form onsubmit="event.preventDefault(); executeDevAuth();">
+                <div class="form-group" id="devAuthNameGroup" style="display: none;">
+                    <label>Display Name</label>
+                    <input type="text" id="devAuthName" placeholder="Alex Popescu">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="devAuthPhone" required placeholder="0712345678">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="devAuthPassword" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;" id="devAuthSubmit">Sign In</button>
+            </form>
+            <p style="text-align: center; margin: 12px 0 0 0; font-size: 0.75rem;">
+                <a href="#" onclick="toggleDevAuthMode()" id="devAuthToggle" style="color: var(--accent); text-decoration: none;">Need an account? Create one</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- MODAL: CREATE APPLICATION -->
+    <div class="custom-gui-modal" id="modalCreateApp">
+        <div class="modal-content">
+            <h3>Create Application</h3>
+            <div class="form-group">
+                <label>Application Name *</label>
+                <input type="text" id="createAppName" placeholder="Orion Shop Automation">
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="createAppDesc" rows="3" placeholder="What does this application do?"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Application Avatar</label>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div class="avatar-img" id="createAppAvatarPreview" style="width: 42px; height: 42px;"></div>
+                    <input type="file" id="createAppAvatarFile" accept="image/*" style="font-size: 0.74rem;" onchange="handleImageUpload(event, 'createAppAvatarPreview', val => pendingAppAvatar = val)">
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 14px;">
+                <button class="btn btn-primary" style="flex: 1;" onclick="submitCreateApplication()">Create Application</button>
+                <button class="btn btn-secondary" style="flex: 1;" onclick="closeModal('modalCreateApp')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CREATE BOT -->
+    <div class="custom-gui-modal" id="modalCreateBot">
+        <div class="modal-content">
+            <h3>Create New Bot</h3>
+            <p style="font-size: 0.73rem; color: var(--text-muted); margin: 0 0 12px 0;">
+                A permanent unique ID (<code style="color: var(--accent);">OPP-YYYYMMDD-HHMM-XXXXX</code>) and secret token will be generated automatically.
+            </p>
+            <div class="form-group">
+                <label>Bot Name *</label>
+                <input type="text" id="createBotName" placeholder="Orion Support Bot">
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="createBotDesc" rows="2" placeholder="Handles group commands and shop alerts..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Programming Language *</label>
+                <select id="createBotLang">
+                    <option value="Node.js">Node.js</option>
+                    <option value="JavaScript">JavaScript</option>
+                    <option value="Python">Python</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Parent Application (Optional)</label>
+                <select id="createBotAppId">
+                    <option value="">-- Standalone Bot --</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Bot Avatar</label>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div class="avatar-img" id="createBotAvatarPreview" style="width: 42px; height: 42px;"></div>
+                    <input type="file" id="createBotAvatarFile" accept="image/*" style="font-size: 0.74rem;" onchange="handleImageUpload(event, 'createBotAvatarPreview', val => pendingBotAvatar = val)">
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 14px;">
+                <button class="btn btn-primary" style="flex: 1;" onclick="submitCreateBot()">Create Bot</button>
+                <button class="btn btn-secondary" style="flex: 1;" onclick="closeModal('modalCreateBot')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SECRET TOKEN REVEAL (SHOWN ONCE ON CREATION / REGENERATION) -->
+    <div class="custom-gui-modal" id="modalSecretToken">
+        <div class="modal-content" style="max-width: 460px;">
+            <h3>Secret Bot Token Generated</h3>
+            <p style="font-size: 0.76rem; color: var(--warn); margin: 0 0 10px 0; line-height: 1.45;">
+                Copy and store this token securely now. For your security, Orion never stores or displays the raw token again.
+            </p>
+            <div class="mono-box" style="margin-bottom: 14px;">
+                <span id="revealedSecretTokenText" style="color: #3898ff;"></span>
+                <button class="btn btn-primary btn-sm" onclick="copyText(document.getElementById('revealedSecretTokenText').innerText)">Copy</button>
+            </div>
+            <button class="btn btn-secondary" style="width: 100%;" onclick="closeModal('modalSecretToken')">I Have Saved My Token</button>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = (window.location.protocol === 'file:') ? "http://localhost:3005" : window.location.origin;
+
+        let currentUser = null;
+        let isDevSignUp = false;
+        let currentView = 'overview';
+
+        let applications = [];
+        let bots = [];
+        let groups = [];
+        let notifications = [];
+        let unreadNotifCount = 0;
+
+        let selectedAppId = null;
+        let selectedBotId = null;
+        let selectedBotSubtab = 'general';
+        let selectedBotLogs = [];
+
+        let pendingAppAvatar = '';
+        let pendingBotAvatar = '';
+
+        // Live Isolated Bot Runner Worker state (runs in isolated Web Worker thread)
+        let activeRunnerWorker = null;
+        let activeRunnerBotId = null;
+        let runnerConsoleLines = [];
+
+        const PERMISSION_FLAGS = [
+            { key: 'SEND_MESSAGES', bit: 2048, label: 'Send Messages', desc: 'Allows the bot to post messages in authorized groups.' },
+            { key: 'READ_MESSAGES', bit: 65536, label: 'Read Message History', desc: 'Allows the bot to receive messages sent in authorized groups.' },
+            { key: 'USE_COMMANDS', bit: 2147483648, label: 'Use Slash & Prefix Commands', desc: 'Enables command processing in authorized groups.' },
+            { key: 'EMBED_LINKS', bit: 16384, label: 'Embed Links & Rich Cards', desc: 'Allows rich links and formatted responses.' },
+            { key: 'MANAGE_MESSAGES', bit: 8192, label: 'Manage Messages', desc: 'Allows moderating messages in groups where permitted.' },
+            { key: 'ADMINISTRATOR', bit: 8, label: 'Administrator', desc: 'Grants full bot privileges inside authorized groups.' }
+        ];
+
+        function showToast(msg, isError = false) {
+            const c = document.getElementById('toastContainer');
+            const t = document.createElement('div');
+            t.style.cssText = `background:${isError ? 'var(--danger)' : 'var(--bg-panels)'}; color:${isError ? '#fff' : 'var(--text-white)'}; border:1px solid ${isError ? 'transparent' : 'var(--border-strong)'}; padding:10px 14px; border-radius:8px; font-size:0.79rem; font-weight:500; box-shadow:0 8px 24px rgba(0,0,0,0.35); pointer-events:auto;`;
+            t.innerText = msg;
+            c.appendChild(t);
+            setTimeout(() => t.remove(), 3200);
+        }
+
+        function copyText(text) {
+            if (!text) return;
+            navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!')).catch(() => showToast('Copy failed', true));
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function toggleTheme() {
+            const isLight = document.body.getAttribute('data-theme') === 'light';
+            if (isLight) {
+                document.body.removeAttribute('data-theme');
+                localStorage.setItem('orion_theme', 'dark');
+            } else {
+                document.body.setAttribute('data-theme', 'light');
+                localStorage.setItem('orion_theme', 'light');
+            }
+        }
+
+        function handleImageUpload(event, previewId, setter) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                setter(e.target.result);
+                const el = document.getElementById(previewId);
+                if (el) el.style.backgroundImage = `url("${e.target.result}")`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatDate(iso) {
+            if (!iso) return 'Never';
+            try {
+                return new Date(iso).toLocaleString();
+            } catch {
+                return iso;
+            }
+        }
+
+        // =====================================================================
+        // INITIALIZATION & AUTH
+        // =====================================================================
+        window.onload = async function () {
+            if (localStorage.getItem('orion_theme') === 'light') {
+                document.body.setAttribute('data-theme', 'light');
+            }
+
+            const saved = localStorage.getItem('orion_user');
+            if (saved) {
+                currentUser = JSON.parse(saved);
+                await bootPortal();
+            } else {
+                openModal('modalDevAuth');
+            }
+        };
+
+        function toggleDevAuthMode() {
+            isDevSignUp = !isDevSignUp;
+            document.getElementById('devAuthTitle').innerText = isDevSignUp ? 'Create Orion Account' : 'Sign In to Orion Developer';
+            document.getElementById('devAuthNameGroup').style.display = isDevSignUp ? 'block' : 'none';
+            document.getElementById('devAuthSubmit').innerText = isDevSignUp ? 'Create Account' : 'Sign In';
+            document.getElementById('devAuthToggle').innerText = isDevSignUp ? 'Already have an account? Sign In' : 'Need an account? Create one';
+        }
+
+        async function executeDevAuth() {
+            const phone = document.getElementById('devAuthPhone').value.trim();
+            const password = document.getElementById('devAuthPassword').value.trim();
+            const name = document.getElementById('devAuthName').value.trim();
+
+            const endpoint = isDevSignUp ? '/api/signup' : '/api/signin';
+            const body = isDevSignUp ? { phone, password, name } : { phone, password };
+
+            const res = await fetch(`${BASE_URL}${endpoint}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            if (data.success) {
+                if (isDevSignUp) {
+                    showToast('Account created! Please sign in.');
+                    toggleDevAuthMode();
+                } else {
+                    currentUser = data.user;
+                    localStorage.setItem('orion_user', JSON.stringify(currentUser));
+                    closeModal('modalDevAuth');
+                    await bootPortal();
+                }
+            } else {
+                showToast(data.message || 'Authentication failed.', true);
+            }
+        }
+
+        async function bootPortal() {
+            document.getElementById('devUserName').innerText = currentUser.name;
+            document.getElementById('devUserPhone').innerText = currentUser.phone;
+            if (currentUser.avatar) {
+                document.getElementById('devUserAvatar').style.backgroundImage = `url("${currentUser.avatar}")`;
+            }
+
+            await refreshAllData();
+
+            // Check deep-link query params (?bot=OPP-... or ?app=APP-...)
+            const params = new URLSearchParams(window.location.search);
+            const botParam = params.get('bot');
+            const appParam = params.get('app');
+            if (botParam && bots.some(b => b.id === botParam)) {
+                await openBotDashboard(botParam);
+            } else if (appParam && applications.some(a => a.id === appParam)) {
+                openAppDashboard(appParam);
+            } else {
+                renderCurrentView();
+            }
+
+            // Real-time background sync for bot statuses & unread notification circle
+            setInterval(async () => {
+                await syncNotifications();
+                if (currentView === 'bots' || currentView === 'overview' || currentView === 'bot-detail') {
+                    await syncBots();
+                    if (currentView === 'bot-detail' && selectedBotId) {
+                        await loadSingleBotDetails(selectedBotId, false);
+                    } else if (currentView === 'bots' || currentView === 'overview') {
+                        renderCurrentView();
+                    }
+                }
+            }, 3000);
+        }
+
+        async function refreshAllData() {
+            if (!currentUser) return;
+            await Promise.all([
+                syncApplications(),
+                syncBots(),
+                syncGroups(),
+                syncNotifications()
+            ]);
+        }
+
+        async function syncApplications() {
+            const res = await fetch(`${BASE_URL}/api/developer/applications?ownerPhone=${encodeURIComponent(currentUser.phone)}`);
+            const data = await res.json();
+            if (data.success) applications = data.applications;
+        }
+
+        async function syncBots() {
+            const res = await fetch(`${BASE_URL}/api/developer/bots?ownerPhone=${encodeURIComponent(currentUser.phone)}`);
+            const data = await res.json();
+            if (data.success) bots = data.bots;
+        }
+
+        async function syncGroups() {
+            const res = await fetch(`${BASE_URL}/api/groups/list`);
+            const data = await res.json();
+            if (data.success) {
+                groups = data.groups.filter(g => g.members.includes(currentUser.phone));
+            }
+        }
+
+        async function syncNotifications() {
+            if (!currentUser) return;
+            const res = await fetch(`${BASE_URL}/api/developer/notifications?userPhone=${encodeURIComponent(currentUser.phone)}`);
+            const data = await res.json();
+            if (data.success) {
+                notifications = data.notifications;
+                unreadNotifCount = Number(data.unreadCount || 0);
+                updateNotificationBadges();
+                if (currentView === 'notifications') renderNotificationsView();
+            }
+        }
+
+        function updateNotificationBadges() {
+            const badges = [
+                document.getElementById('sidebarNotifBadge'),
+                document.getElementById('sidebarBrandNotifBadge')
+            ];
+            badges.forEach(el => {
+                if (!el) return;
+                if (unreadNotifCount > 0) {
+                    el.innerText = unreadNotifCount > 99 ? '99+' : String(unreadNotifCount);
+                    el.style.display = 'inline-flex';
+                } else {
+                    el.style.display = 'none';
+                }
+            });
+        }
+
+        // =====================================================================
+        // NAVIGATION
+        // =====================================================================
+        function switchView(view) {
+            currentView = view;
+            selectedAppId = null;
+            selectedBotId = null;
+
+            document.getElementById('devSidebar').classList.remove('open');
+            document.querySelectorAll('.dev-nav-item').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.view === view);
+            });
+
+            renderCurrentView();
+        }
+
+        function renderCurrentView() {
+            const titles = {
+                'overview': 'Developer Overview',
+                'applications': 'Applications',
+                'app-detail': 'Application Dashboard',
+                'bots': 'Bots',
+                'bot-detail': 'Bot Dashboard',
+                'groups': 'Groups & Bot Authorizations',
+                'notifications': 'Notifications',
+                'docs': 'API Documentation',
+                'settings': 'Developer Settings'
+            };
+            document.getElementById('topbarTitle').innerText = titles[currentView] || 'ORION DEVELOPER';
+
+            if (currentView === 'overview') renderOverviewView();
+            else if (currentView === 'applications') renderApplicationsView();
+            else if (currentView === 'app-detail') renderAppDetailView();
+            else if (currentView === 'bots') renderBotsView();
+            else if (currentView === 'bot-detail') renderBotDetailView();
+            else if (currentView === 'groups') renderGroupsView();
+            else if (currentView === 'notifications') renderNotificationsView();
+            else if (currentView === 'docs') renderDocsView();
+            else if (currentView === 'settings') renderSettingsView();
+        }
+
+        // =====================================================================
+        // VIEW 1: OVERVIEW DASHBOARD
+        // =====================================================================
+        function renderOverviewView() {
+            const ws = document.getElementById('devWorkspace');
+            const onlineCount = bots.filter(b => b.status === 'Online').length;
+            const readyCount = bots.filter(b => b.status === 'Ready').length;
+            const totalInstalls = bots.reduce((acc, b) => acc + (b.installedGroups?.length || 0), 0);
+
+            ws.innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Applications</div>
+                        <div class="stat-value">${applications.length}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Bots</div>
+                        <div class="stat-value">${bots.length}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Online / Ready Bots</div>
+                        <div class="stat-value" style="color: var(--accent);">${onlineCount} <span style="font-size:0.85rem; color:var(--text-muted); font-weight:500;">online · ${readyCount} ready</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Group Installations</div>
+                        <div class="stat-value">${totalInstalls}</div>
+                    </div>
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                    <h2 style="margin: 0; font-size: 0.92rem; color: var(--text-white);">Your Bots</h2>
+                    <button class="btn btn-primary btn-sm" onclick="openCreateBotModal()">+ Create Bot</button>
+                </div>
+
+                ${bots.length === 0 ? `
+                    <div class="panel-card" style="text-align: center; padding: 32px;">
+                        <p style="margin: 0 0 12px 0; color: var(--text-muted); font-size: 0.84rem;">No bots created yet. Create your first bot to generate an OPP-YYYYMMDD-HHMM-XXXXX identifier.</p>
+                        <button class="btn btn-primary" onclick="openCreateBotModal()">Create First Bot</button>
+                    </div>
+                ` : `
+                    <div class="cards-grid" style="margin-bottom: 24px;">
+                        ${bots.map(b => renderBotCardHtml(b)).join('')}
+                    </div>
+                `}
+
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                    <h2 style="margin: 0; font-size: 0.92rem; color: var(--text-white);">Recent Notifications</h2>
+                    <button class="btn btn-secondary btn-sm" onclick="switchView('notifications')">View All (${notifications.length})</button>
+                </div>
+                <div>
+                    ${notifications.slice(0, 4).map(n => `
+                        <div class="notif-item ${Number(n.read) === 0 ? 'unread' : ''}" onclick="markNotificationRead('${n.id}')">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                ${Number(n.read) === 0 ? '<span class="unread-blue-dot"></span>' : ''}
+                                <div>
+                                    <div style="font-size:0.8rem; font-weight:600; color:var(--text-white);">${escapeHtml(n.title)}</div>
+                                    <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(n.message)}</div>
+                                </div>
+                            </div>
+                            <span style="font-size:0.68rem; color:var(--text-muted);">${formatDate(n.created_at)}</span>
+                        </div>
+                    `).join('') || '<div class="panel-card" style="color:var(--text-muted); font-size:0.8rem;">No notifications yet.</div>'}
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // VIEW 2: APPLICATIONS & INDIVIDUAL APPLICATION DASHBOARD
+        // =====================================================================
+        function openCreateAppModal() {
+            pendingAppAvatar = '';
+            document.getElementById('createAppName').value = '';
+            document.getElementById('createAppDesc').value = '';
+            document.getElementById('createAppAvatarPreview').style.backgroundImage = `url('/2.png')`;
+            openModal('modalCreateApp');
+        }
+
+        async function submitCreateApplication() {
+            const name = document.getElementById('createAppName').value.trim();
+            const description = document.getElementById('createAppDesc').value.trim();
+            if (!name) return showToast('Application Name is required.', true);
+
+            const res = await fetch(`${BASE_URL}/api/developer/applications`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ownerPhone: currentUser.phone, name, description, avatar: pendingAppAvatar })
+            });
+            const data = await res.json();
+            if (data.success) {
+                closeModal('modalCreateApp');
+                showToast('Application created!');
+                await refreshAllData();
+                openAppDashboard(data.application.id);
+            } else {
+                showToast(data.message || 'Error creating application.', true);
+            }
+        }
+
+        function renderApplicationsView() {
+            const ws = document.getElementById('devWorkspace');
+            ws.innerHTML = `
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+                    <p style="margin:0; font-size:0.81rem; color:var(--text-muted);">Manage your Orion Developer applications and linked bots.</p>
+                    <button class="btn btn-primary" onclick="openCreateAppModal()">+ New Application</button>
+                </div>
+                ${applications.length === 0 ? `
+                    <div class="panel-card" style="text-align:center; padding:34px;">
+                        <p style="margin:0 0 12px 0; color:var(--text-muted);">You haven't created any applications yet.</p>
+                        <button class="btn btn-primary" onclick="openCreateAppModal()">Create Application</button>
+                    </div>
+                ` : `
+                    <div class="cards-grid">
+                        ${applications.map(app => `
+                            <div class="entity-card">
+                                <div style="display:flex; align-items:center; gap:12px;">
+                                    <div class="avatar-img" style="width:44px; height:44px; background-image:url('${app.avatar || '/2.png'}');"></div>
+                                    <div style="min-width:0; flex:1;">
+                                        <div style="font-weight:600; font-size:0.9rem; color:var(--text-white); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(app.name)}</div>
+                                        <div style="font-size:0.7rem; color:var(--accent); font-family:monospace;">${app.id}</div>
+                                    </div>
+                                </div>
+                                <p style="margin:0; font-size:0.78rem; color:var(--text-muted); line-height:1.4; min-height:34px;">${escapeHtml(app.description || 'No description provided.')}</p>
+                                <div style="display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--border-subtle); padding-top:10px;">
+                                    <span style="font-size:0.72rem; color:var(--text-muted);">${(app.bots || []).length} linked bot(s)</span>
+                                    <button class="btn btn-primary btn-sm" onclick="openAppDashboard('${app.id}')">Open Dashboard</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `}
+            `;
+        }
+
+        function openAppDashboard(appId) {
+            selectedAppId = appId;
+            currentView = 'app-detail';
+            document.querySelectorAll('.dev-nav-item').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.view === 'applications');
+            });
+            renderCurrentView();
+        }
+
+        function renderAppDetailView() {
+            const app = applications.find(a => a.id === selectedAppId);
+            if (!app) return switchView('applications');
+
+            const linkedBots = bots.filter(b => b.appId === app.id);
+            const ws = document.getElementById('devWorkspace');
+            ws.innerHTML = `
+                <div style="margin-bottom:14px;">
+                    <button class="btn btn-secondary btn-sm" onclick="switchView('applications')">← Back to Applications</button>
+                </div>
+
+                <div class="panel-card" style="margin-bottom:18px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div class="avatar-img" id="editAppAvatarPreview" style="width:52px; height:52px; background-image:url('${app.avatar || '/2.png'}');"></div>
+                            <div>
+                                <h2 style="margin:0; font-size:1.05rem; color:var(--text-white);">${escapeHtml(app.name)}</h2>
+                                <div style="font-size:0.74rem; color:var(--accent); font-family:monospace;">APPLICATION ID: ${app.id}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button class="btn btn-secondary btn-sm" onclick="copyText('${app.id}')">Copy App ID</button>
+                            <button class="btn btn-primary btn-sm" onclick="openCreateBotModal('${app.id}')">+ Add Bot to App</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Application Name</label>
+                        <input type="text" id="editAppName" value="${escapeHtml(app.name)}">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="editAppDesc" rows="3">${escapeHtml(app.description || '')}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Update Avatar</label>
+                        <input type="file" accept="image/*" style="font-size:0.76rem;" onchange="handleImageUpload(event, 'editAppAvatarPreview', val => window._editedAppAvatar = val)">
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; gap:10px; margin-top:16px;">
+                        <button class="btn btn-primary" onclick="saveApplicationChanges('${app.id}')">Save Application</button>
+                        <button class="btn btn-danger-outline" onclick="deleteApplication('${app.id}')">Delete Application</button>
+                    </div>
+                </div>
+
+                <h3 style="margin:0 0 12px 0; font-size:0.9rem; color:var(--text-white);">Bots Under This Application (${linkedBots.length})</h3>
+                ${linkedBots.length === 0 ? `
+                    <div class="panel-card" style="color:var(--text-muted); font-size:0.8rem;">No bots attached to this application yet.</div>
+                ` : `
+                    <div class="cards-grid">
+                        ${linkedBots.map(b => renderBotCardHtml(b)).join('')}
+                    </div>
+                `}
+            `;
+            window._editedAppAvatar = app.avatar || '';
+        }
+
+        async function saveApplicationChanges(appId) {
+            const name = document.getElementById('editAppName').value.trim();
+            const description = document.getElementById('editAppDesc').value.trim();
+            const avatar = window._editedAppAvatar;
+            if (!name) return showToast('Application name cannot be empty.', true);
+
+            const res = await fetch(`${BASE_URL}/api/developer/applications/${encodeURIComponent(appId)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ownerPhone: currentUser.phone, name, description, avatar })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Application updated!');
+                await refreshAllData();
+                renderAppDetailView();
+            } else {
+                showToast(data.message || 'Update failed.', true);
+            }
+        }
+
+        async function deleteApplication(appId) {
+            if (!confirm('Delete this application? Linked bots will remain as standalone bots.')) return;
+            const res = await fetch(`${BASE_URL}/api/developer/applications/${encodeURIComponent(appId)}`, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ownerPhone: currentUser.phone })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Application deleted.');
+                await refreshAllData();
+                switchView('applications');
+            }
+        }
+
+        // =====================================================================
+        // VIEW 3: BOTS LIST & BOT CREATION (OPP-YYYYMMDD-HHMM-XXXXX)
+        // =====================================================================
+        function openCreateBotModal(preselectAppId = '') {
+            pendingBotAvatar = '';
+            document.getElementById('createBotName').value = '';
+            document.getElementById('createBotDesc').value = '';
+            document.getElementById('createBotLang').value = 'Node.js';
+            document.getElementById('createBotAvatarPreview').style.backgroundImage = `url('/OrionAI.png')`;
+
+            const appSel = document.getElementById('createBotAppId');
+            appSel.innerHTML = '<option value="">-- Standalone Bot --</option>' +
+                applications.map(a => `<option value="${a.id}" ${a.id === preselectAppId ? 'selected' : ''}>${escapeHtml(a.name)} (${a.id})</option>`).join('');
+
+            openModal('modalCreateBot');
+        }
+
+        async function submitCreateBot() {
+            const name = document.getElementById('createBotName').value.trim();
+            const description = document.getElementById('createBotDesc').value.trim();
+            const language = document.getElementById('createBotLang').value;
+            const appId = document.getElementById('createBotAppId').value;
+
+            if (!name) return showToast('Bot Name is required.', true);
+
+            const res = await fetch(`${BASE_URL}/api/developer/bots/create`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    ownerPhone: currentUser.phone,
+                    name,
+                    description,
+                    avatar: pendingBotAvatar,
+                    language,
+                    appId
+                })
+            });
+            const data = await res.json();
+            if (data.success) {
+                closeModal('modalCreateBot');
+                showToast(`Bot created with ID: ${data.bot.id}`);
+                await refreshAllData();
+
+                if (data.secretToken) {
+                    document.getElementById('revealedSecretTokenText').innerText = data.secretToken;
+                    openModal('modalSecretToken');
+                }
+                await openBotDashboard(data.bot.id);
+            } else {
+                showToast(data.message || 'Error creating bot.', true);
+            }
+        }
+
+        function renderBotCardHtml(b) {
+            return `
+                <div class="entity-card">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                        <div style="display:flex; align-items:center; gap:11px; min-width:0;">
+                            <div class="avatar-img" style="width:42px; height:42px; background-image:url('${b.avatar || '/OrionAI.png'}');"></div>
+                            <div style="min-width:0;">
+                                <div style="font-weight:600; font-size:0.88rem; color:var(--text-white); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(b.name)}</div>
+                                <div style="font-size:0.69rem; color:var(--accent); font-family:monospace;">${b.id}</div>
+                            </div>
+                        </div>
+                        <span class="status-badge status-${b.status}"><span class="status-dot"></span>${b.status}</span>
+                    </div>
+                    <p style="margin:0; font-size:0.77rem; color:var(--text-muted); line-height:1.4; min-height:32px;">${escapeHtml(b.description || 'No description provided.')}</p>
+                    <div style="display:flex; align-items:center; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); border-top:1px solid var(--border-subtle); padding-top:10px;">
+                        <span>${escapeHtml(b.language)} · ${(b.installedGroups || []).length} group(s)</span>
+                        <div style="display:flex; gap:6px;">
+                            <a href="/invite/${encodeURIComponent(b.id)}" target="_blank" class="btn btn-secondary btn-sm">Invite</a>
+                            <button class="btn btn-primary btn-sm" onclick="openBotDashboard('${b.id}')">Manage</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBotsView() {
+            const ws = document.getElementById('devWorkspace');
+            ws.innerHTML = `
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+                    <p style="margin:0; font-size:0.81rem; color:var(--text-muted);">Each bot receives a permanent <code style="color:var(--accent);">OPP-YYYYMMDD-HHMM-XXXXX</code> ID and secret authentication token.</p>
+                    <button class="btn btn-primary" onclick="openCreateBotModal()">+ Create Bot</button>
+                </div>
+                ${bots.length === 0 ? `
+                    <div class="panel-card" style="text-align:center; padding:34px;">
+                        <p style="margin:0 0 12px 0; color:var(--text-muted);">No bots created yet.</p>
+                        <button class="btn btn-primary" onclick="openCreateBotModal()">Create Your First Bot</button>
+                    </div>
+                ` : `
+                    <div class="cards-grid">
+                        ${bots.map(b => renderBotCardHtml(b)).join('')}
+                    </div>
+                `}
+            `;
+        }
+
+        // =====================================================================
+        // VIEW 4: INDIVIDUAL BOT DASHBOARD (ALL 10 REQUIRED SECTIONS)
+        // =====================================================================
+        async function openBotDashboard(botId, subtab = 'general') {
+            selectedBotId = botId;
+            selectedBotSubtab = subtab;
+            currentView = 'bot-detail';
+
+            document.querySelectorAll('.dev-nav-item').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.view === 'bots');
+            });
+
+            await loadSingleBotDetails(botId, true);
+        }
+
+        async function loadSingleBotDetails(botId, shouldRender = true) {
+            const res = await fetch(`${BASE_URL}/api/developer/bots/${encodeURIComponent(botId)}?ownerPhone=${encodeURIComponent(currentUser.phone)}`);
+            const data = await res.json();
+            if (data.success) {
+                const idx = bots.findIndex(x => x.id === botId);
+                if (idx >= 0) bots[idx] = data.bot;
+                else bots.push(data.bot);
+                selectedBotLogs = data.logs || [];
+                if (shouldRender) renderCurrentView();
+            }
+        }
+
+        function switchBotSubtab(tab) {
+            selectedBotSubtab = tab;
+            renderBotDetailView();
+        }
+
+        function renderBotDetailView() {
+            const bot = bots.find(b => b.id === selectedBotId);
+            if (!bot) return switchView('bots');
+
+            const subtabs = [
+                { id: 'general', label: 'General Information' },
+                { id: 'settings', label: 'Bot Settings' },
+                { id: 'token', label: 'Bot Token' },
+                { id: 'permissions', label: 'Permissions' },
+                { id: 'oauth2', label: 'OAuth2' },
+                { id: 'installation', label: 'Installation' },
+                { id: 'commands', label: 'Commands' },
+                { id: 'api', label: 'API' },
+                { id: 'activity', label: 'Activity' },
+                { id: 'logs', label: 'Logs' }
+            ];
+
+            const ws = document.getElementById('devWorkspace');
+            ws.innerHTML = `
+                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <button class="btn btn-secondary btn-sm" onclick="switchView('bots')">← All Bots</button>
+                        <div class="avatar-img" style="width:36px; height:36px; background-image:url('${bot.avatar || '/OrionAI.png'}');"></div>
+                        <div>
+                            <div style="font-weight:700; font-size:0.95rem; color:var(--text-white);">${escapeHtml(bot.name)}</div>
+                            <div style="font-size:0.71rem; color:var(--accent); font-family:monospace;">${bot.id}</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span class="status-badge status-${bot.status}"><span class="status-dot"></span>${bot.status}</span>
+                        <a href="/invite/${encodeURIComponent(bot.id)}" target="_blank" class="btn btn-secondary btn-sm">Open Invite Page</a>
+                    </div>
+                </div>
+
+                <div class="bot-dash-layout">
+                    <div class="bot-dash-nav">
+                        ${subtabs.map(t => `
+                            <button class="bot-subtab-btn ${selectedBotSubtab === t.id ? 'active' : ''}" onclick="switchBotSubtab('${t.id}')">${t.label}</button>
+                        `).join('')}
+                    </div>
+                    <div class="bot-dash-body" id="botSubtabPanel"></div>
+                </div>
+            `;
+
+            renderBotSubtabContent(bot);
+        }
+
+        function renderBotSubtabContent(bot) {
+            const panel = document.getElementById('botSubtabPanel');
+            if (!panel) return;
+
+            if (selectedBotSubtab === 'general') {
+                window._editedBotAvatar = bot.avatar || '';
+                panel.innerHTML = `
+                    <div class="panel-card">
+                        <h3 style="margin:0 0 14px 0; font-size:0.95rem; color:var(--text-white);">General Information</h3>
+                        <div class="stats-grid" style="margin-bottom:16px;">
+                            <div style="background:var(--bg-chat); padding:10px 12px; border-radius:8px; border:1px solid var(--border-subtle);">
+                                <div class="stat-label">Permanent Bot ID</div>
+                                <div style="font-family:monospace; font-size:0.8rem; color:var(--accent); display:flex; justify-content:space-between; align-items:center;">
+                                    <span>${bot.id}</span>
+                                    <button class="btn btn-secondary btn-sm" onclick="copyText('${bot.id}')">Copy</button>
+                                </div>
+                            </div>
+                            <div style="background:var(--bg-chat); padding:10px 12px; border-radius:8px; border:1px solid var(--border-subtle);">
+                                <div class="stat-label">Created Date</div>
+                                <div style="font-size:0.8rem; color:var(--text-white);">${formatDate(bot.createdAt)}</div>
+                            </div>
+                            <div style="background:var(--bg-chat); padding:10px 12px; border-radius:8px; border:1px solid var(--border-subtle);">
+                                <div class="stat-label">Last Online</div>
+                                <div style="font-size:0.8rem; color:var(--text-white);">${formatDate(bot.lastOnline)}</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Bot Name</label>
+                            <input type="text" id="botGenName" value="${escapeHtml(bot.name)}">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="botGenDesc" rows="3">${escapeHtml(bot.description)}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Programming Language</label>
+                            <select id="botGenLang">
+                                <option value="Node.js" ${bot.language === 'Node.js' ? 'selected' : ''}>Node.js</option>
+                                <option value="JavaScript" ${bot.language === 'JavaScript' ? 'selected' : ''}>JavaScript</option>
+                                <option value="Python" ${bot.language === 'Python' ? 'selected' : ''}>Python</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Linked Application</label>
+                            <select id="botGenAppId">
+                                <option value="">-- Standalone Bot --</option>
+                                ${applications.map(a => `<option value="${a.id}" ${bot.appId === a.id ? 'selected' : ''}>${escapeHtml(a.name)} (${a.id})</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Bot Avatar</label>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div class="avatar-img" id="botGenAvatarPreview" style="width:46px; height:46px; background-image:url('${bot.avatar || '/OrionAI.png'}');"></div>
+                                <input type="file" accept="image/*" style="font-size:0.76rem;" onchange="handleImageUpload(event, 'botGenAvatarPreview', val => window._editedBotAvatar = val)">
+                            </div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; gap:10px; margin-top:16px;">
+                            <button class="btn btn-primary" onclick="saveBotGeneral('${bot.id}')">Save Changes</button>
+                            <button class="btn btn-danger-outline" onclick="deleteBot('${bot.id}')">Delete Bot</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            else if (selectedBotSubtab === 'settings') {
+                const st = bot.settings || { prefix: '!', publicInvite: true, autoRespond: true };
+                panel.innerHTML = `
+                    <div class="panel-card">
+                        <h3 style="margin:0 0 14px 0; font-size:0.95rem; color:var(--text-white);">Bot Settings & Deployment Lifecycle</h3>
+                        <div class="form-group">
+                            <label>Command Prefix</label>
+                            <input type="text" id="botSetPrefix" value="${escapeHtml(st.prefix || '!')}" maxlength="5" placeholder="!">
+                        </div>
+                        <div class="form-group">
+                            <label>Lifecycle State (Note: "Online" is set automatically only when your bot process connects with its token)</label>
+                            <select id="botSetStatus">
+                                <option value="Created" ${bot.status === 'Created' ? 'selected' : ''}>Created</option>
+                                <option value="Programming" ${bot.status === 'Programming' ? 'selected' : ''}>Programming</option>
+                                <option value="Ready" ${bot.status === 'Ready' ? 'selected' : ''}>Ready (Enables Public Invite Link)</option>
+                                ${bot.status === 'Online' ? '<option value="Online" selected>Online (Live Connection Active)</option>' : ''}
+                                ${bot.status === 'Offline' ? '<option value="Offline" selected>Offline</option>' : ''}
+                                ${bot.status === 'Error' ? '<option value="Error" selected>Error</option>' : ''}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-white);">
+                                <input type="checkbox" id="botSetPublicInvite" ${st.publicInvite !== false ? 'checked' : ''}>
+                                <span>Public Bot (Anyone with the invite link can add this bot to their group)</span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-white);">
+                                <input type="checkbox" id="botSetAutoRespond" ${st.autoRespond !== false ? 'checked' : ''}>
+                                <span>Enable Built-in Command Auto-Responder when Online</span>
+                            </label>
+                        </div>
+                        <button class="btn btn-primary" onclick="saveBotSettings('${bot.id}')">Save Bot Settings</button>
+                    </div>
+                `;
+            }
+
+            else if (selectedBotSubtab === 'token') {
+                panel.innerHTML = `
+                    <div class="panel-card">
+                        <h3 style="margin:0 0 8px 0; font-size:0.95rem; color:var(--text-white);">Bot Secret Token</h3>
+                        <p style="margin:0 0 14px 0; font-size:0.78rem; color:var(--text-muted); line-height:1.5;">
+                            Your <strong>Bot ID</strong> (<code style="color:var(--accent);">${bot.id}</code>) is public and used for invite links.
+                            Your <strong>Bot Token</strong> is a cryptographic secret used by your bot code to authenticate with Orion. Never share your token publicly.
+                        </p>
+                        <div class="form-group">
+                            <label>Stored Token Fingerprint (Protected via HMAC-SHA256)</label>
+                            <div class="mono-box">
+                                <span>${escapeHtml(bot.tokenPrefix)}</span>
+                                <span style="font-size:0.68rem; color:var(--success); font-weight:600;">PROTECTED</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-danger" onclick="regenerateBotToken('${bot.id}')">Regenerate Secret Token</button>
+                    </div>
+                `;
+            }
+
+            else if (selectedBotSubtab === 'permissions') {
+                const activePerms = Array.isArray(bot.permissions) ? bot.permissions : [];
+                panel.innerHTML = `
+                    <div class="panel-card">
+                        <h3 style="margin:0 0 8px 0; font-size:0.95rem; color:var(--text-white);">Bot Permissions</h3>
+                        <p style="margin:0 0 14px 0; font-size:0.78rem; color:var(--text-muted);">Select the permissions your bot requires when invited into Orion groups.</p>
+                        <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+                            ${PERMISSION_FLAGS.map(p => `
+                                <label style="display:flex; align-items:flex-start; gap:10px; background:var(--bg-chat); padding:10px 12px; border-radius:8px; border:1px solid var(--border-subtle); cursor:pointer;">
+                                    <input type="checkbox" class="cb-bot-perm" value="${p.key}" data-bit="${p.bit}" ${activePerms.includes(p.key) ? 'checked' : ''} onchange="recalcBotPermInt()" style="margin-top:3px;">
+                                    <div>
+                                        <div style="font-size:0.8rem; font-weight:600; color:var(--text-white);">${p.label} <span style="font-family:monospace; font-size:0.68rem; color:var(--text-muted);">(${p.bit})</span></div>
+                                        <div style="font-size:0.73rem; color:var(--text-muted);">${p.desc}</div>
+                                    </div>
+                                </label>
+                            `).join('')}
+                        </div>
+                        <div class="mono-box" style="margin-bottom:14px;">
+                            <span>Calculated Permissions Integer: <strong id="botPermIntDisplay" style="color:var(--accent);">${bot.permissionsInt}</strong></span>
+                        </div>
+                        <button class="btn btn-primary" onclick="saveBotPermissions('${bot.id}')">Save Permissions</button>
+                    </div>
+                `;
+            }
+
+            else if (selectedBotSubtab === 'oauth2') {
+                const inviteUrl = `${window.location.origin}/invite/${bot.id}`;
+                panel.innerHTML = `
+                    <div class="panel-card">
+                        <h3 style="margin:0 0 8px 0; font-size:0.95rem; color:var(--text-white);">OAuth2 & Authorization URL Generator</h3>
+                        <p style="margin:0 0 14px 0; font-size:0.78rem; color:var(--text-muted);">Generate a standard authorization URL to install your bot into any authorized Orion group.</p>
+                        <div class="form-group">
+                            <label>Client / Bot ID</label>
+                            <div class="mono-box">
+                                <span>${bot.id}</span>
+                                <button class="btn btn-secondary btn-sm" onclick="copyText('${bot.id}')">Copy</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Generated Authorization URL (Permissions: ${bot.permissionsInt})</label>
+                            <div class="mono-box">
+                                <span style="color:var(--accent);">${inviteUrl}</span>
+                                <button class="btn btn-primary btn-sm" onclick="copyText('${inviteUrl}')">Copy URL</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            else if (selectedBotSubtab === 'installation') {
+                const inviteUrl = `${window.location.origin}/invite/${bot.id}`;
+                const isReadyOrOnline = ['Ready', 'Online'].includes(bot.status);
+                const installedGroups = bot.installedGroups || [];
+
+                panel.innerHTML = `
+                    <div class="panel-card" style="margin-bottom:16px;">
+                        <h3 style="margin:0 0 8px 0; font-size:0.95rem; color:var(--text-white);">Bot Installation & Invite Link</h3>
+                        <p style="margin:0 0 12px 0; font-size:0.78rem; color:var(--text-muted);">
+                            Share this unique invite URL to add <strong>${escapeHtml(bot.name)}</strong> to Orion Messenger groups.
+                        </p>
+                        ${!isReadyOrOnline ? `
+                            <div style="background:rgba(229,169,59,0.14); border:1px solid rgba(229,169,59,0.35); color:var(--warn); padding:10px 12px; border-radius:8px; font-size:0.76rem; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                                <span>Your bot status is currently <strong>${bot.status}</strong>. Mark it as <strong>Ready</strong> so users can invite it.</span>
+                                <button class="btn btn-primary btn-sm" onclick="markBotReady('${bot.id}')">Mark Bot Ready</button>
+                            </div>
+                        ` : ''}
+                        <div class="mono-box" style="margin-bottom:12px;">
+                            <span style="color:var(--accent);">${inviteUrl}</span>
+                            <div style="display:flex; gap:6px;">
+                                <button class="btn btn-secondary btn-sm" onclick="copyText('${inviteUrl}')">Copy Link</button>
+                                <a href="/invite/${encodeURIComponent(bot.id)}" target="_blank" class="btn btn-primary btn-sm">Open Invite Page</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <h3 style="margin:0 0 12px 0; font-size:0.9rem; color:var(--text-white);">Authorized Groups (${installedGroups.length})</h3>
+                        ${installedGroups.length === 0 ? `
+                            <p style="margin:0; font-size:0.78rem; color:var(--text-muted);">This bot is not installed in any groups yet. Open the invite link above to add it to a group.</p>
+                        ` : installedGroups.map(g => `
+                            <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px; background:var(--bg-chat); border:1px solid var(--border-subtle); border-radius:8px; margin-bottom:8px;">
+                                <div>
+                                    <div style="font-size:0.82rem; font-weight:600; color:var(--text-white);">${escapeHtml(g.groupName)}</div>
+                                    <div style="font-size:0.69rem; color:var(--text-muted);">${g.groupId} · Installed ${formatDate(g.installedAt)}</div>
+                                </div>
+                                <button class="btn btn-danger-outline btn-sm" onclick="removeBotFromGroup('${bot.id}', '${g.groupId}')">Remove from Group</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            else if (selectedBotSubtab === 'commands') {
+                const cmds = Array.isArray(bot.commands) ? bot.commands : [];
+                const prefix = bot.settings?.prefix || '!';
+                panel.innerHTML = `
+                    <div class="panel-card" style="margin-bottom:16px;">
+                        <h3 style="margin:0 0 10px 0; font-size:0.95rem; color:var(--text-white);">Add Bot Command</h3>
+                        <div style="display:grid; grid-template-columns: 1fr 2fr; gap:10px;">
+                            <div class="form-group">
+                                <label>Trigger (without prefix "${escapeHtml(prefix)}")</label>
+                                <input type="text" id="newCmdTrigger" placeholder="shop">
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <input type="text" id="newCmdDesc" placeholder="Show Orion Shop catalog info">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Response Template (Variables: {user}, {bot}, {group}, {args})</label>
+                            <input type="text" id="newCmdResponse" placeholder="Hi {user}! Welcome to Orion Shop in {group}.">
+                        </div>
+                        <button class="btn btn-primary" onclick="addBotCommand('${bot.id}')">+ Add Command</button>
+                    </div>
+
+                    <div class="panel-card">
+                        <h3 style="margin:0 0 12px 0; font-size:0.9rem; color:var(--text-white);">Registered Commands (${cmds.length})</h3>
+                        ${cmds.length === 0 ? '<p style="color:var(--text-muted); font-size:0.78rem;">No commands registered yet.</p>' : cmds.map((c, idx) => `
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; background:var(--bg-chat); border:1px solid var(--border-subtle); border-radius:8px; margin-bottom:8px;">
+                                <div>
+                                    <div style="font-size:0.81rem; font-weight:600; color:var(--accent); font-family:monospace;">${escapeHtml(prefix + c.trigger)}</div>
+                                    <div style="font-size:0.73rem; color:var(--text-muted);">${escapeHtml(c.description || '')}</div>
+                                    <div style="font-size:0.74rem; color:var(--text-white); margin-top:3px;">→ ${escapeHtml(c.response)}</div>
+                                </div>
+                                <button class="btn btn-danger-outline btn-sm" onclick="deleteBotCommand('${bot.id}', ${idx})">Delete</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            else if (selectedBotSubtab === 'api') {
+                const nodeSnippet = `// Node.js Bot Client for ${bot.name} (${bot.id})
+const BOT_ID = "${bot.id}";
+const BOT_TOKEN = process.env.ORION_BOT_TOKEN; // Paste your secret otk_... token
+const API_BASE = "${window.location.origin}";
+
+async function startBot() {
+  const conn = await fetch(\`\${API_BASE}/api/bot/connect\`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": \`Bearer \${BOT_TOKEN}\` },
+    body: JSON.stringify({ botId: BOT_ID, runtime: "Node.js" })
+  }).then(r => r.json());
+
+  if (!conn.success) throw new Error(conn.message);
+  console.log("Connected to Orion:", conn.status);
+
+  setInterval(async () => {
+    const hb = await fetch(\`\${API_BASE}/api/bot/heartbeat\`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": \`Bearer \${BOT_TOKEN}\` },
+      body: JSON.stringify({ botId: BOT_ID })
+    }).then(r => r.json());
+
+    for (const evt of (hb.events || [])) {
+      if (evt.type === "GROUP_MESSAGE" && evt.text === "!hello") {
+        await fetch(\`\${API_BASE}/api/bot/send-message\`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": \`Bearer \${BOT_TOKEN}\` },
+          body: JSON.stringify({ botId: BOT_ID, groupId: evt.groupId, text: \`Hello \${evt.senderName}!\` })
+        });
+      }
+    }
+  }, 4000);
+}
+startBot();`;
+
+                const pySnippet = `# Python Bot Client for ${bot.name} (${bot.id})
+import os, time, requests
+
+BOT_ID = "${bot.id}"
+BOT_TOKEN = os.environ.get("ORION_BOT_TOKEN", "YOUR_SECRET_TOKEN")
+API_BASE = "${window.location.origin}"
+HEADERS = {"Authorization": f"Bearer {BOT_TOKEN}", "Content-Type": "application/json"}
+
+res = requests.post(f"{API_BASE}/api/bot/connect", json={"botId": BOT_ID, "runtime": "Python"}, headers=HEADERS).json()
+print("Connected:", res)
+
+while True:
+    hb = requests.post(f"{API_BASE}/api/bot/heartbeat", json={"botId": BOT_ID}, headers=HEADERS).json()
+    for evt in hb.get("events", []):
+        if evt.get("type") == "GROUP_MESSAGE" and evt.get("text") == "!hello":
+            requests.post(f"{API_BASE}/api/bot/send-message", json={
+                "botId": BOT_ID,
+                "groupId": evt["groupId"],
+                "text": f"Hello {evt['senderName']} from Python!"
+            }, headers=HEADERS)
+    time.sleep(4)`;
+
+                const isRunningThisBot = activeRunnerBotId === bot.id;
+
+                panel.innerHTML = `
+                    <div class="panel-card" style="margin-bottom:16px;">
+                        <h3 style="margin:0 0 8px 0; font-size:0.95rem; color:var(--text-white);">Isolated Runtime Runner (Test Live Connection)</h3>
+                        <p style="margin:0 0 12px 0; font-size:0.78rem; color:var(--text-muted); line-height:1.45;">
+                            Runs an isolated background Web Worker client (never inside the main server process) that authenticates with your Bot Token, maintains live heartbeats so status becomes <strong>Online</strong>, and responds to group messages.
+                        </p>
+                        <div style="display:flex; gap:8px; margin-bottom:10px;">
+                            <input type="password" id="runnerTokenInput" placeholder="Paste your secret otk_... token here" style="flex:1;">
+                            ${isRunningThisBot
+                                ? `<button class="btn btn-danger" onclick="stopIsolatedBotRunner('${bot.id}')">Stop Bot Process</button>`
+                                : `<button class="btn btn-success" onclick="startIsolatedBotRunner('${bot.id}')">Start Bot Process</button>`
+                            }
+                        </div>
+                        <div id="runnerConsoleBox" style="background:var(--bg-chat); border:1px solid var(--border-subtle); border-radius:8px; padding:10px; font-family:monospace; font-size:0.73rem; max-height:140px; overflow-y:auto; color:var(--text-muted);">
+                            ${runnerConsoleLines.length ? runnerConsoleLines.map(l => `<div>${escapeHtml(l)}</div>`).join('') : 'Process idle. Enter your secret token and click Start Bot Process.'}
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h4 style="margin:0; font-size:0.86rem; color:var(--text-white);">Node.js / JavaScript SDK Example</h4>
+                            <button class="btn btn-secondary btn-sm" onclick="copyText(document.getElementById('codeNodeBot').innerText)">Copy Code</button>
+                        </div>
+                        <pre class="code-block" id="codeNodeBot">${escapeHtml(nodeSnippet)}</pre>
+
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h4 style="margin:0; font-size:0.86rem; color:var(--text-white);">Python SDK Example</h4>
+                            <button class="btn btn-secondary btn-sm" onclick="copyText(document.getElementById('codePyBot').innerText)">Copy Code</button>
+                        </div>
+                        <pre class="code-block" id="codePyBot">${escapeHtml(pySnippet)}</pre>
+                    </div>
+                `;
+            }
+
+            else if (selectedBotSubtab === 'activity') {
+                panel.innerHTML = `
+                    <div class="panel-card">
+                        <h3 style="margin:0 0 14px 0; font-size:0.95rem; color:var(--text-white);">Real-Time Bot Activity & Telemetry</h3>
+                        <div class="stats-grid" style="margin-bottom:0;">
+                            <div style="background:var(--bg-chat); padding:14px; border-radius:8px; border:1px solid var(--border-subtle);">
+                                <div class="stat-label">Current Status</div>
+                                <div style="margin-top:4px;"><span class="status-badge status-${bot.status}"><span class="status-dot"></span>${bot.status}</span></div>
+                            </div>
+                            <div style="background:var(--bg-chat); padding:14px; border-radius:8px; border:1px solid var(--border-subtle);">
+                                <div class="stat-label">Authorized Groups</div>
+                                <div class="stat-value" style="font-size:1.3rem;">${(bot.installedGroups || []).length}</div>
+                            </div>
+                            <div style="background:var(--bg-chat); padding:14px; border-radius:8px; border:1px solid var(--border-subtle);">
+                                <div class="stat-label">Messages Processed</div>
+                                <div class="stat-value" style="font-size:1.3rem;">${bot.messagesProcessed}</div>
+                            </div>
+                            <div style="background:var(--bg-chat); padding:14px; border-radius:8px; border:1px solid var(--border-subtle);">
+                                <div class="stat-label">Commands Executed</div>
+                                <div class="stat-value" style="font-size:1.3rem;">${bot.commandsExecuted}</div>
+                            </div>
+                            <div style="background:var(--bg-chat); padding:14px; border-radius:8px; border:1px solid var(--border-subtle);">
+                                <div class="stat-label">Created At</div>
+                                <div style="font-size:0.79rem; color:var(--text-white);">${formatDate(bot.createdAt)}</div>
+                            </div>
+                            <div style="background:var(--bg-chat); padding:14px; border-radius:8px; border:1px solid var(--border-subtle);">
+                                <div class="stat-label">Last Online</div>
+                                <div style="font-size:0.79rem; color:var(--text-white);">${formatDate(bot.lastOnline)}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            else if (selectedBotSubtab === 'logs') {
+                panel.innerHTML = `
+                    <div class="panel-card">
+                        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                            <h3 style="margin:0; font-size:0.95rem; color:var(--text-white);">System & Runtime Logs</h3>
+                            <button class="btn btn-secondary btn-sm" onclick="openBotDashboard('${bot.id}', 'logs')">Refresh Logs</button>
+                        </div>
+                        ${selectedBotLogs.length === 0 ? '<p style="color:var(--text-muted); font-size:0.78rem;">No log entries recorded yet.</p>' : `
+                            <div style="display:flex; flex-direction:column; gap:6px; max-height:420px; overflow-y:auto;">
+                                ${selectedBotLogs.map(l => `
+                                    <div style="background:var(--bg-chat); border:1px solid var(--border-subtle); border-radius:8px; padding:8px 11px; font-family:monospace; font-size:0.74rem;">
+                                        <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+                                            <span style="font-weight:700; color:${l.level === 'ERROR' ? '#f05a5a' : (l.level === 'WARN' ? '#e5a93b' : (l.level === 'SUCCESS' ? '#2ec26b' : '#3898ff'))};">[${l.level}] ${escapeHtml(l.event)}</span>
+                                            <span style="color:var(--text-muted);">${formatDate(l.created_at)}</span>
+                                        </div>
+                                        <div style="color:var(--text-main);">${escapeHtml(l.details)}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+                `;
+            }
+        }
+
+        // Bot Dashboard Mutation Actions
+        async function saveBotGeneral(botId) {
+            const name = document.getElementById('botGenName').value.trim();
+            const description = document.getElementById('botGenDesc').value.trim();
+            const language = document.getElementById('botGenLang').value;
+            const appId = document.getElementById('botGenAppId').value;
+            const avatar = window._editedBotAvatar;
+
+            const res = await fetch(`${BASE_URL}/api/developer/bots/${encodeURIComponent(botId)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ownerPhone: currentUser.phone, name, description, language, appId, avatar })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Bot general information saved.');
+                await loadSingleBotDetails(botId, true);
+            }
+        }
+
+        async function saveBotSettings(botId) {
+            const prefix = document.getElementById('botSetPrefix').value.trim() || '!';
+            const status = document.getElementById('botSetStatus').value;
+            const publicInvite = document.getElementById('botSetPublicInvite').checked;
+            const autoRespond = document.getElementById('botSetAutoRespond').checked;
+
+            const res = await fetch(`${BASE_URL}/api/developer/bots/${encodeURIComponent(botId)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    ownerPhone: currentUser.phone,
+                    status,
+                    settings: { prefix, publicInvite, autoRespond }
+                })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Bot settings updated.');
+                await syncNotifications();
+                await loadSingleBotDetails(botId, true);
+            }
+        }
+
+        async function markBotReady(botId) {
+            const res = await fetch(`${BASE_URL}/api/developer/bots/${encodeURIComponent(botId)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ownerPhone: currentUser.phone, status: 'Ready' })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Bot is now Ready for invitations!');
+                await syncNotifications();
+                await loadSingleBotDetails(botId, true);
+            }
+        }
+
+        async function regenerateBotToken(botId) {
+            if (!confirm('Regenerating the token will immediately invalidate the previous token and disconnect any running bot session. Continue?')) return;
+            const res = await fetch(`${BASE_URL}/api/developer/bots/${encodeURIComponent(botId)}/regenerate-token`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ownerPhone: currentUser.phone })
+            });
+            const data = await res.json();
+            if (data.success) {
+                document.getElementById('revealedSecretTokenText').innerText = data.secretToken;
+                openModal('modalSecretToken');
+                await syncNotifications();
+                await loadSingleBotDetails(botId, true);
+            }
+        }
+
+        function recalcBotPermInt() {
+            let total = 0;
+            document.querySelectorAll('.cb-bot-perm:checked').forEach(cb => {
+                total += Number(cb.dataset.bit || 0);
+            });
+            const el = document.getElementById('botPermIntDisplay');
+            if (el) el.innerText = String(total);
+            return total;
+        }
+
+        async function saveBotPermissions(botId) {
+            const perms = [];
+            document.querySelectorAll('.cb-bot-perm:checked').forEach(cb => perms.push(cb.value));
+            const permissionsInt = recalcBotPermInt();
+
+            const res = await fetch(`${BASE_URL}/api/developer/bots/${encodeURIComponent(botId)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ownerPhone: currentUser.phone, permissions: perms, permissionsInt })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Permissions saved.');
+                await loadSingleBotDetails(botId, true);
+            }
+        }
+
+        async function addBotCommand(botId) {
+            const bot = bots.find(b => b.id === botId);
+            if (!bot) return;
+            const trigger = document.getElementById('newCmdTrigger').value.trim().replace(/^[/!?.]+/, '');
+            const description = document.getElementById('newCmdDesc').value.trim();
+            const response = document.getElementById('newCmdResponse').value.trim();
+
+            if (!trigger || !response) return showToast('Trigger and response are required.', true);
+
+            const nextCommands = [...(bot.commands || []), { id: 'cmd_' + Date.now(), trigger, description, response }];
+            const res = await fetch(`${BASE_URL}/api/developer/bots/${encodeURIComponent(botId)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ownerPhone: currentUser.phone, commands: nextCommands })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast(`Command "${trigger}" added.`);
+                await loadSingleBotDetails(botId, true);
+            }
+        }
+
+        async function deleteBotCommand(botId, index) {
+            const bot = bots.find(b => b.id === botId);
+            if (!bot) return;
+            const nextCommands = (bot.commands || []).filter((_, i) => i !== index);
+            const res = await fetch(`${BASE_URL}/api/developer/bots/${encodeURIComponent(botId)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ownerPhone: currentUser.phone, commands: nextCommands })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Command removed.');
+                await loadSingleBotDetails(botId, true);
+            }
+        }
+
+        async function removeBotFromGroup(botId, groupId) {
+            if (!confirm('Remove this bot from the group?')) return;
+            const res = await fetch(`${BASE_URL}/api/invite/${encodeURIComponent(botId)}/remove`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userPhone: currentUser.phone, groupId })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Bot removed from group.');
+                await refreshAllData();
+                if (currentView === 'bot-detail') await loadSingleBotDetails(botId, true);
+                else renderCurrentView();
+            } else {
+                showToast(data.message || 'Could not remove bot.', true);
+            }
+        }
+
+        async function deleteBot(botId) {
+            if (!confirm('Permanently delete this bot? This cannot be undone.')) return;
+            if (activeRunnerBotId === botId) stopIsolatedBotRunner(botId, false);
+            const res = await fetch(`${BASE_URL}/api/developer/bots/${encodeURIComponent(botId)}`, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ownerPhone: currentUser.phone })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Bot deleted.');
+                await refreshAllData();
+                switchView('bots');
+            }
+        }
+
+        // Isolated Web Worker Bot Runner (executes completely outside the server process)
+        function appendRunnerLog(line) {
+            runnerConsoleLines.push(`[${new Date().toLocaleTimeString()}] ${line}`);
+            if (runnerConsoleLines.length > 40) runnerConsoleLines.shift();
+            const box = document.getElementById('runnerConsoleBox');
+            if (box) {
+                box.innerHTML = runnerConsoleLines.map(l => `<div>${escapeHtml(l)}</div>`).join('');
+                box.scrollTop = box.scrollHeight;
+            }
+        }
+
+        function startIsolatedBotRunner(botId) {
+            const token = document.getElementById('runnerTokenInput')?.value.trim();
+            if (!token) return showToast('Enter your secret Bot Token to start the isolated process.', true);
+
+            if (activeRunnerWorker) {
+                activeRunnerWorker.terminate();
+                activeRunnerWorker = null;
+            }
+
+            runnerConsoleLines = [];
+            appendRunnerLog(`Starting isolated worker process for ${botId}...`);
+
+            const workerCode = `
+                let timer = null;
+                self.onmessage = async (e) => {
+                    const { action, apiBase, botId, token } = e.data;
+                    if (action === 'start') {
+                        try {
+                            const res = await fetch(apiBase + '/api/bot/connect', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                                body: JSON.stringify({ botId, runtime: 'Isolated WebWorker Client' })
+                            });
+                            const data = await res.json();
+                            if (!data.success) {
+                                self.postMessage({ type: 'error', message: data.message || 'Auth failed' });
+                                return;
+                            }
+                            self.postMessage({ type: 'log', message: 'Authenticated & Online! Authorized groups: ' + (data.authorizedGroups || []).length });
+
+                            timer = setInterval(async () => {
+                                try {
+                                    const hbRes = await fetch(apiBase + '/api/bot/heartbeat', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                                        body: JSON.stringify({ botId })
+                                    });
+                                    const hb = await hbRes.json();
+                                    if (!hb.success) {
+                                        self.postMessage({ type: 'error', message: 'Heartbeat rejected (token invalidated).' });
+                                        clearInterval(timer);
+                                        return;
+                                    }
+                                    for (const evt of (hb.events || [])) {
+                                        self.postMessage({ type: 'log', message: 'Received group event in ' + evt.groupName + ': ' + evt.text });
+                                    }
+                                } catch (err) {
+                                    self.postMessage({ type: 'error', message: 'Heartbeat network error' });
+                                }
+                            }, 5000);
+                        } catch (err) {
+                            self.postMessage({ type: 'error', message: err.message });
+                        }
+                    } else if (action === 'stop') {
+                        if (timer) clearInterval(timer);
+                        await fetch(apiBase + '/api/bot/disconnect', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                            body: JSON.stringify({ botId })
+                        }).catch(() => {});
+                        self.postMessage({ type: 'stopped' });
+                    }
+                };
+            `;
+
+            const blob = new Blob([workerCode], { type: 'application/javascript' });
+            const workerUrl = URL.createObjectURL(blob);
+            activeRunnerWorker = new Worker(workerUrl);
+            activeRunnerBotId = botId;
+            window._activeRunnerToken = token;
+
+            activeRunnerWorker.onmessage = async (e) => {
+                if (e.data.type === 'log') {
+                    appendRunnerLog(e.data.message);
+                    await syncNotifications();
+                    await loadSingleBotDetails(botId, true);
+                } else if (e.data.type === 'error') {
+                    appendRunnerLog('ERROR: ' + e.data.message);
+                    showToast(e.data.message, true);
+                    activeRunnerWorker.terminate();
+                    activeRunnerWorker = null;
+                    activeRunnerBotId = null;
+                    await loadSingleBotDetails(botId, true);
+                }
+            };
+
+            activeRunnerWorker.postMessage({ action: 'start', apiBase: BASE_URL, botId, token });
+        }
+
+        async function stopIsolatedBotRunner(botId, refresh = true) {
+            if (activeRunnerWorker) {
+                activeRunnerWorker.postMessage({
+                    action: 'stop',
+                    apiBase: BASE_URL,
+                    botId,
+                    token: window._activeRunnerToken || ''
+                });
+                setTimeout(() => {
+                    if (activeRunnerWorker) {
+                        activeRunnerWorker.terminate();
+                        activeRunnerWorker = null;
+                    }
+                }, 400);
+            }
+            activeRunnerBotId = null;
+            appendRunnerLog('Bot process stopped cleanly (Offline).');
+            if (refresh) {
+                await syncNotifications();
+                await loadSingleBotDetails(botId, true);
+            }
+        }
+
+        // =====================================================================
+        // VIEW 5: GROUPS & BOT AUTHORIZATIONS
+        // =====================================================================
+        function renderGroupsView() {
+            const ws = document.getElementById('devWorkspace');
+            ws.innerHTML = `
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+                    <p style="margin:0; font-size:0.81rem; color:var(--text-muted);">Manage group bot permissions and authorized bots across your Orion groups.</p>
+                    <a href="/" class="btn btn-secondary btn-sm">Open Messenger Groups</a>
+                </div>
+                ${groups.length === 0 ? `
+                    <div class="panel-card" style="text-align:center; padding:32px; color:var(--text-muted);">
+                        You are not a member of any groups yet. Create one in Orion Messenger.
+                    </div>
+                ` : `
+                    <div class="cards-grid">
+                        ${groups.map(g => {
+                            const isAdmin = g.creator === currentUser.phone || (g.admins || []).includes(currentUser.phone);
+                            const installedBots = g.bots || [];
+                            const perms = g.permissions || { allowBotMessages: true, allowBotCommands: true, adminOnlyBotInstall: true };
+                            return `
+                                <div class="entity-card">
+                                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                                        <div>
+                                            <div style="font-weight:600; font-size:0.9rem; color:var(--text-white);">${escapeHtml(g.name)}</div>
+                                            <div style="font-size:0.69rem; color:var(--text-muted); font-family:monospace;">${g.id}</div>
+                                        </div>
+                                        <span style="font-size:0.68rem; background:var(--bg-chat); padding:3px 8px; border-radius:6px; border:1px solid var(--border-subtle);">${g.members.length} members</span>
+                                    </div>
+                                    <p style="margin:0; font-size:0.76rem; color:var(--text-muted);">${escapeHtml(g.description || 'No description.')}</p>
+
+                                    <div style="border-top:1px solid var(--border-subtle); padding-top:10px;">
+                                        <div style="font-size:0.72rem; font-weight:600; color:var(--text-white); margin-bottom:6px;">Authorized Bots (${installedBots.length})</div>
+                                        ${installedBots.length === 0 ? '<div style="font-size:0.72rem; color:var(--text-muted);">No bots installed in this group.</div>' : installedBots.map(b => `
+                                            <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-chat); padding:6px 9px; border-radius:6px; margin-bottom:5px; font-size:0.75rem;">
+                                                <div>
+                                                    <strong style="color:var(--text-white);">${escapeHtml(b.name)}</strong>
+                                                    <span style="font-family:monospace; font-size:0.66rem; color:var(--accent); margin-left:4px;">${b.id}</span>
+                                                </div>
+                                                ${isAdmin ? `<button class="btn btn-danger-outline btn-sm" style="padding:2px 7px; font-size:0.67rem;" onclick="removeBotFromGroup('${b.id}', '${g.id}')">Remove</button>` : ''}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+
+                                    ${isAdmin ? `
+                                        <div style="border-top:1px solid var(--border-subtle); padding-top:10px; display:flex; flex-direction:column; gap:6px; font-size:0.74rem;">
+                                            <div style="font-weight:600; color:var(--text-white);">Group Bot Permissions</div>
+                                            <label style="display:flex; align-items:center; gap:7px; cursor:pointer;">
+                                                <input type="checkbox" ${perms.allowBotMessages !== false ? 'checked' : ''} onchange="updateGroupBotPermission('${g.id}', 'allowBotMessages', this.checked)">
+                                                <span>Allow bots to send messages</span>
+                                            </label>
+                                            <label style="display:flex; align-items:center; gap:7px; cursor:pointer;">
+                                                <input type="checkbox" ${perms.allowBotCommands !== false ? 'checked' : ''} onchange="updateGroupBotPermission('${g.id}', 'allowBotCommands', this.checked)">
+                                                <span>Allow bots to process commands</span>
+                                            </label>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `}
+            `;
+        }
+
+        async function updateGroupBotPermission(groupId, key, val) {
+            const group = groups.find(g => g.id === groupId);
+            if (!group) return;
+            const nextPerms = { ...(group.permissions || {}), [key]: val };
+            const res = await fetch(`${BASE_URL}/api/groups/${encodeURIComponent(groupId)}/settings`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userPhone: currentUser.phone, permissions: nextPerms })
+            });
+            const data = await res.json();
+            if (data.success) {
+                group.permissions = nextPerms;
+                showToast('Group bot permissions updated.');
+            }
+        }
+
+        // =====================================================================
+        // VIEW 6: NOTIFICATIONS CENTER
+        // =====================================================================
+        function renderNotificationsView() {
+            const ws = document.getElementById('devWorkspace');
+            ws.innerHTML = `
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+                    <p style="margin:0; font-size:0.81rem; color:var(--text-muted);">
+                        Unread notifications: <strong style="color:var(--accent);">${unreadNotifCount}</strong> (click any notification to mark as read)
+                    </p>
+                    ${unreadNotifCount > 0 ? `<button class="btn btn-primary btn-sm" onclick="markAllNotificationsRead()">Mark All as Read</button>` : ''}
+                </div>
+
+                ${notifications.length === 0 ? `
+                    <div class="panel-card" style="text-align:center; padding:32px; color:var(--text-muted);">
+                        No notifications in your history yet.
+                    </div>
+                ` : notifications.map(n => {
+                    const isUnread = Number(n.read) === 0;
+                    return `
+                        <div class="notif-item ${isUnread ? 'unread' : ''}" onclick="markNotificationRead('${n.id}')">
+                            <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+                                ${isUnread ? '<span class="unread-blue-dot"></span>' : '<span style="width:9px;"></span>'}
+                                <div>
+                                    <div style="font-size:0.83rem; font-weight:600; color:var(--text-white);">${escapeHtml(n.title)}</div>
+                                    <div style="font-size:0.78rem; color:var(--text-main); margin-top:2px;">${escapeHtml(n.message)}</div>
+                                    <div style="font-size:0.68rem; color:var(--text-muted); margin-top:4px;">${formatDate(n.created_at)}</div>
+                                </div>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                                ${isUnread ? `<span style="font-size:0.68rem; color:var(--accent); font-weight:600;">Unread</span>` : `<span style="font-size:0.68rem; color:var(--text-muted);">Read</span>`}
+                                <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); deleteNotification('${n.id}')">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            `;
+        }
+
+        async function markNotificationRead(id) {
+            await fetch(`${BASE_URL}/api/developer/notifications/read`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userPhone: currentUser.phone, notificationId: id })
+            });
+            await syncNotifications();
+        }
+
+        async function markAllNotificationsRead() {
+            await fetch(`${BASE_URL}/api/developer/notifications/read`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userPhone: currentUser.phone, notificationId: 'ALL' })
+            });
+            await syncNotifications();
+            showToast('All notifications marked as read.');
+        }
+
+        async function deleteNotification(id) {
+            await fetch(`${BASE_URL}/api/developer/notifications/${encodeURIComponent(id)}?userPhone=${encodeURIComponent(currentUser.phone)}`, {
+                method: 'DELETE'
+            });
+            await syncNotifications();
+        }
+
+        // =====================================================================
+        // VIEW 7: API DOCUMENTATION (GET, POST, PUT, DELETE, AUTH, EXAMPLES, ERRORS)
+        // =====================================================================
+        function renderDocsView() {
+            const ws = document.getElementById('devWorkspace');
+            const origin = window.location.origin;
+
+            const authHeaderCode = `Authorization: Bearer otk_your_secret_bot_token_here
+Content-Type: application/json`;
+
+            const reqExample = `POST ${origin}/api/bot/send-message
+Authorization: Bearer otk_9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c
+Content-Type: application/json
+
+{
+  "botId": "OPP-20261120-1740-83921",
+  "groupId": "group_1732110000_ab12c",
+  "text": "Order #1042 confirmed on Orion Shop!"
+}`;
+
+            const resExample = `{
+  "success": true,
+  "messageId": "msg_1732110045_xy89z",
+  "groupId": "group_1732110000_ab12c"
+}`;
+
+            const jsFullExample = `// JavaScript / Node.js Complete Orion Bot Integration
+const ORION_URL = "${origin}";
+const BOT_ID = "OPP-20261120-1740-83921";
+const BOT_TOKEN = process.env.ORION_BOT_TOKEN;
+
+async function connectAndListen() {
+  // 1. Authenticate & set bot Online
+  const authRes = await fetch(\`\${ORION_URL}/api/bot/connect\`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": \`Bearer \${BOT_TOKEN}\`
+    },
+    body: JSON.stringify({ botId: BOT_ID, runtime: "Node.js" })
+  });
+  const session = await authRes.json();
+  if (!session.success) throw new Error(session.message);
+
+  // 2. Heartbeat & Group Event Loop
+  setInterval(async () => {
+    const hbRes = await fetch(\`\${ORION_URL}/api/bot/heartbeat\`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": \`Bearer \${BOT_TOKEN}\`
+      },
+      body: JSON.stringify({ botId: BOT_ID })
+    });
+    const { events } = await hbRes.json();
+
+    for (const event of events || []) {
+      if (event.type === "GROUP_MESSAGE" && event.text.startsWith("!status")) {
+        await fetch(\`\${ORION_URL}/api/bot/send-message\`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": \`Bearer \${BOT_TOKEN}\`
+          },
+          body: JSON.stringify({
+            botId: BOT_ID,
+            groupId: event.groupId,
+            text: "All Orion Shop services are operational."
+          })
+        });
+      }
+    }
+  }, 5000);
+}
+
+connectAndListen();`;
+
+            ws.innerHTML = `
+                <div class="panel-card" style="margin-bottom:18px;">
+                    <h2 style="margin:0 0 8px 0; font-size:1rem; color:var(--text-white);">Orion Developer REST API Reference</h2>
+                    <p style="margin:0 0 14px 0; font-size:0.8rem; color:var(--text-muted); line-height:1.5;">
+                        Build bots and integrations on top of Orion Shop & Orion Messenger. All bot runtime requests must authenticate using your secret Bot Token (<code style="color:var(--accent);">otk_...</code>) and permanent Bot ID (<code style="color:var(--accent);">OPP-YYYYMMDD-HHMM-XXXXX</code>).
+                    </p>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3 style="margin:0; font-size:0.86rem; color:var(--text-white);">Authentication Headers</h3>
+                        <button class="btn btn-secondary btn-sm" onclick="copyText(document.getElementById('docAuthCode').innerText)">Copy Code</button>
+                    </div>
+                    <pre class="code-block" id="docAuthCode">${escapeHtml(authHeaderCode)}</pre>
+                </div>
+
+                <div class="panel-card" style="margin-bottom:18px;">
+                    <h3 style="margin:0 0 12px 0; font-size:0.94rem; color:var(--text-white);">API Endpoints (GET, POST, PUT, DELETE)</h3>
+                    <div style="display:flex; flex-direction:column; gap:8px; font-size:0.79rem;">
+                        <div class="mono-box"><span><span class="method-badge method-GET">GET</span> &nbsp;/api/developer/applications?ownerPhone=...</span><span style="color:var(--text-muted);">List owner applications</span></div>
+                        <div class="mono-box"><span><span class="method-badge method-POST">POST</span> &nbsp;/api/developer/applications</span><span style="color:var(--text-muted);">Create a new application</span></div>
+                        <div class="mono-box"><span><span class="method-badge method-PUT">PUT</span> &nbsp;/api/developer/applications/:id</span><span style="color:var(--text-muted);">Update application metadata</span></div>
+                        <div class="mono-box"><span><span class="method-badge method-DELETE">DELETE</span> &nbsp;/api/developer/applications/:id</span><span style="color:var(--text-muted);">Delete application</span></div>
+                        <div class="mono-box"><span><span class="method-badge method-GET">GET</span> &nbsp;/api/developer/bots?ownerPhone=...</span><span style="color:var(--text-muted);">List bots & live statuses</span></div>
+                        <div class="mono-box"><span><span class="method-badge method-POST">POST</span> &nbsp;/api/developer/bots/create</span><span style="color:var(--text-muted);">Create bot & generate OPP ID</span></div>
+                        <div class="mono-box"><span><span class="method-badge method-PUT">PUT</span> &nbsp;/api/developer/bots/:botId</span><span style="color:var(--text-muted);">Update bot settings, permissions, commands</span></div>
+                        <div class="mono-box"><span><span class="method-badge method-DELETE">DELETE</span> &nbsp;/api/developer/bots/:botId</span><span style="color:var(--text-muted);">Delete bot permanently</span></div>
+                        <div class="mono-box"><span><span class="method-badge method-POST">POST</span> &nbsp;/api/bot/connect</span><span style="color:var(--text-muted);">Authenticate bot & set status Online</span></div>
+                        <div class="mono-box"><span><span class="method-badge method-POST">POST</span> &nbsp;/api/bot/heartbeat</span><span style="color:var(--text-muted);">Maintain Online state & poll group events</span></div>
+                        <div class="mono-box"><span><span class="method-badge method-POST">POST</span> &nbsp;/api/bot/send-message</span><span style="color:var(--text-muted);">Send message to an authorized group</span></div>
+                        <div class="mono-box"><span><span class="method-badge method-POST">POST</span> &nbsp;/api/bot/disconnect</span><span style="color:var(--text-muted);">Disconnect cleanly & set status Offline</span></div>
+                    </div>
+                </div>
+
+                <div class="panel-card" style="margin-bottom:18px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3 style="margin:0; font-size:0.92rem; color:var(--text-white);">Request Example</h3>
+                        <button class="btn btn-secondary btn-sm" onclick="copyText(document.getElementById('docReqEx').innerText)">Copy Code</button>
+                    </div>
+                    <pre class="code-block" id="docReqEx">${escapeHtml(reqExample)}</pre>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3 style="margin:0; font-size:0.92rem; color:var(--text-white);">Response Example</h3>
+                        <button class="btn btn-secondary btn-sm" onclick="copyText(document.getElementById('docResEx').innerText)">Copy Code</button>
+                    </div>
+                    <pre class="code-block" id="docResEx">${escapeHtml(resExample)}</pre>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3 style="margin:0; font-size:0.92rem; color:var(--text-white);">JavaScript Example</h3>
+                        <button class="btn btn-secondary btn-sm" onclick="copyText(document.getElementById('docJsEx').innerText)">Copy Code</button>
+                    </div>
+                    <pre class="code-block" id="docJsEx">${escapeHtml(jsFullExample)}</pre>
+                </div>
+
+                <div class="panel-card">
+                    <h3 style="margin:0 0 12px 0; font-size:0.94rem; color:var(--text-white);">Error Codes</h3>
+                    <div style="display:flex; flex-direction:column; gap:7px; font-size:0.78rem;">
+                        <div class="mono-box"><span><strong>400</strong> BAD_REQUEST / INVALID_PAYLOAD</span><span style="color:var(--text-muted);">Missing required fields (e.g., botId, groupId, or text).</span></div>
+                        <div class="mono-box"><span><strong>401</strong> UNAUTHORIZED / INVALID_TOKEN</span><span style="color:var(--text-muted);">Missing or invalid Bot Token or user session.</span></div>
+                        <div class="mono-box"><span><strong>403</strong> FORBIDDEN / BOT_NOT_IN_GROUP</span><span style="color:var(--text-muted);">Bot is not authorized in the target group or user is not owner.</span></div>
+                        <div class="mono-box"><span><strong>404</strong> BOT_NOT_FOUND / NOT_FOUND</span><span style="color:var(--text-muted);">The requested OPP Bot ID, Application ID, or Group ID does not exist.</span></div>
+                        <div class="mono-box"><span><strong>429</strong> RATE_LIMITED</span><span style="color:var(--text-muted);">API request rate limit exceeded. Back off and retry.</span></div>
+                        <div class="mono-box"><span><strong>500</strong> SERVER_ERROR</span><span style="color:var(--text-muted);">Internal server error while processing the request.</span></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // VIEW 8: DEVELOPER SETTINGS
+        // =====================================================================
+        function renderSettingsView() {
+            const ws = document.getElementById('devWorkspace');
+            ws.innerHTML = `
+                <div class="panel-card" style="max-width:560px;">
+                    <h3 style="margin:0 0 12px 0; font-size:0.96rem; color:var(--text-white);">Developer Account & Security</h3>
+                    <div class="form-group">
+                        <label>Signed-in Account Name</label>
+                        <input type="text" value="${escapeHtml(currentUser.name)}" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label>Account Phone / Owner Identifier</label>
+                        <input type="text" value="${escapeHtml(currentUser.phone)}" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label>Interface Theme</label>
+                        <button class="btn btn-secondary" onclick="toggleTheme()">Toggle Dark / Light Theme</button>
+                    </div>
+                    <div style="border-top:1px solid var(--border-subtle); padding-top:14px; margin-top:14px; display:flex; gap:10px;">
+                        <a href="/" class="btn btn-primary">Return to Orion Messenger</a>
+                        <button class="btn btn-danger-outline" onclick="localStorage.removeItem('orion_user'); location.reload();">Sign Out</button>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

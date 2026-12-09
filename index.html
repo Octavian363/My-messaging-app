@@ -3995,6 +3995,70 @@ body.v9-blurred > * { filter: blur(16px) !important; }
 @media (min-width: 721px) {
     html[data-layout="whatsapp"] .v8-composer-bar { background: transparent !important; border-top: none !important; }
 }
+
+/* =========================================================================
+   PHONE: message actions no longer squeeze the bubble, lighter WhatsApp-like
+   palette (dark and light), round send button
+   ========================================================================= */
+@media (max-width: 768px), (hover: none) {
+    .msg-bubble-row { position: relative; }
+    .msg-actions-bar {
+        position: absolute; bottom: 100%; margin-bottom: 4px; z-index: 6;
+        max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none;
+    }
+    .msg-actions-bar::-webkit-scrollbar { display: none; }
+    .msg-wrapper.received .msg-actions-bar { left: 0; }
+    .msg-wrapper.sent .msg-actions-bar { right: 0; }
+    .msg-wrapper:hover .msg-actions-bar { opacity: 0; pointer-events: none; }
+    .msg-wrapper.v9-actions-open .msg-actions-bar { opacity: 1; pointer-events: auto; }
+    .msg-wrapper.v9-actions-open { z-index: 7; position: relative; }
+    .msg-wrapper.v9-actions-below .msg-actions-bar { bottom: auto; top: 100%; margin-bottom: 0; margin-top: 4px; }
+    .msg-row-outer { max-width: 88%; }
+    .msg-bubble { min-width: 0; max-width: 100%; }
+}
+@media (max-width: 768px) {
+    html:root {
+        --bg-main: #0b141a; --bg-panels: #111b21; --bg-headers: #1f2c34; --bg-chat: #0b141a;
+        --bg-input-surface: #202c33; --bg-hover: #202c33;
+        --bg-bubble-sent: #005c4b; --bg-bubble-received: #202c33;
+        --border-subtle: rgba(134, 150, 160, 0.16); --border-strong: rgba(134, 150, 160, 0.3);
+        --text-main: #e9edef; --text-muted: #8696a0; --text-white: #e9edef;
+        --accent: #00a884; --accent-soft: rgba(0, 168, 132, 0.16);
+    }
+    html[data-theme="light"] {
+        --bg-main: #ffffff; --bg-panels: #ffffff; --bg-headers: #f0f2f5; --bg-chat: #efeae2;
+        --bg-input-surface: #f0f2f5; --bg-hover: #f5f6f6;
+        --bg-bubble-sent: #d9fdd3; --bg-bubble-received: #ffffff;
+        --border-subtle: rgba(11, 20, 26, 0.1); --border-strong: rgba(11, 20, 26, 0.2);
+        --text-main: #111b21; --text-muted: #667781; --text-white: #111b21;
+        --accent: #00a884; --accent-soft: rgba(0, 168, 132, 0.12);
+    }
+    body, .app-wrapper, .sidebar { background: var(--bg-panels) !important; }
+    .main-content { background-color: var(--bg-chat) !important; background-image: radial-gradient(rgba(134, 150, 160, 0.1) 1px, transparent 1.2px) !important; background-size: 22px 22px !important; }
+    .main-header { background: var(--bg-headers) !important; border-bottom: 1px solid var(--border-subtle) !important; }
+    .mobile-back-btn { color: var(--text-main) !important; }
+    .msg-wrapper.sent .msg-bubble { background: var(--bg-bubble-sent) !important; color: var(--text-main) !important; border-radius: 12px 2px 12px 12px; }
+    .msg-wrapper.received .msg-bubble { background: var(--bg-bubble-received) !important; color: var(--text-main) !important; border: none; border-radius: 2px 12px 12px 12px; }
+    .input-area, .chat-input-area, .main-footer { background: var(--bg-headers) !important; }
+    #userInput { background: var(--bg-panels) !important; color: var(--text-main) !important; border: 1px solid var(--border-subtle) !important; border-radius: 24px !important; min-width: 0; }
+    .chat-input-row { gap: 8px; align-items: center; padding: 8px !important; background: var(--bg-headers) !important; }
+    .chat-input-row > * { flex-shrink: 0; }
+    .chat-input-row > #userInput, .chat-input-row > .chat-input-wrap { flex: 1 1 auto; flex-shrink: 1; }
+    .v8-composer-bar { background: var(--bg-headers) !important; border-top: none !important; }
+    .v8-smart-pill { color: var(--text-main); background: var(--accent-soft); border-color: transparent; }
+    .v8-tool-chip { background: var(--bg-panels); color: var(--text-main); border-color: var(--border-subtle); }
+    .contact-item { border-bottom: 1px solid var(--border-subtle); }
+    .contact-item.active { background: var(--accent-soft); }
+    #btnSendMsg {
+        width: 44px; height: 44px; min-width: 44px; padding: 0; border-radius: 50% !important; font-size: 0 !important; color: transparent !important;
+        background-color: var(--accent) !important; position: relative; flex: 0 0 44px;
+    }
+    #btnSendMsg::before {
+        content: ''; position: absolute; inset: 0; background: #fff;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12l16-8-6 16-3-7z' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") center / 22px no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12l16-8-6 16-3-7z' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") center / 22px no-repeat;
+    }
+}
 </style>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4c7ef3">
@@ -13309,6 +13373,24 @@ function setOrionLayout(mode) {
     document.querySelectorAll('[data-layout-pick]').forEach(b => b.classList.toggle('active', b.dataset.layoutPick === mode));
 }
 document.addEventListener('DOMContentLoaded', () => setOrionLayout(document.documentElement.getAttribute('data-layout')));
+</script>
+<script>
+// Phones: tap a message to show its action bar (react, reply, forward...)
+document.addEventListener('click', (e) => {
+    const bubble = e.target.closest && e.target.closest('.msg-bubble');
+    const open = document.querySelector('.msg-wrapper.v9-actions-open');
+    if (!window.matchMedia('(max-width: 768px), (hover: none)').matches) return;
+    if (e.target.closest('.msg-actions-bar')) { setTimeout(() => open && open.classList.remove('v9-actions-open'), 0); return; }
+    if (!bubble || e.target.closest('a, button, input, audio, video, img, .reaction-pill')) { if (open) open.classList.remove('v9-actions-open'); return; }
+    const wrap = bubble.closest('.msg-wrapper');
+    if (!wrap) return;
+    if (open && open !== wrap) open.classList.remove('v9-actions-open');
+    wrap.classList.toggle('v9-actions-open');
+    wrap.classList.remove('v9-actions-below');
+    const bar = wrap.querySelector('.msg-actions-bar');
+    const box = document.getElementById('messagesContainer') || wrap.closest('.messages-container');
+    if (bar && box && bar.getBoundingClientRect().top < box.getBoundingClientRect().top) wrap.classList.add('v9-actions-below');
+});
 </script>
 </body>
 </html>

@@ -4,3 +4,12 @@ database.sqlite
 smth.txt
 uploads
 .session_secret
+database.db
+groups.txt
+messages.txt
+*.bak
+build_v7.py
+server - Copy.js
+invite - Copy.html
+
+client_secret_*.json

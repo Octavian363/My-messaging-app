@@ -4236,6 +4236,53 @@ html:not([data-layout="discord"]) .chat-input-row #btnSendMsg::before {
 /* empty: mic; with text: send */
 html:not([data-layout="discord"]) .chat-input-row:not(.has-text) > #btnSendMsg { display: none !important; }
 html:not([data-layout="discord"]) .chat-input-row.has-text > #btnVoiceRecord { display: none !important; }
+
+/* =========================================================================
+   EMOJI / GIF / STICKER PICKER + STICKER CREATOR (drawn icons, no effects)
+   ========================================================================= */
+.chat-input-row > #btnPickerToggle { order: 1; }
+#v10Picker {
+    display: none; position: absolute; left: 0; bottom: calc(100% + 8px); width: min(400px, 100%); height: 380px; z-index: 60;
+    background: var(--bg-panels); border: 1px solid var(--border-subtle); border-radius: 18px; flex-direction: column; overflow: hidden;
+}
+#v10Picker.open { display: flex; }
+.v10-top { padding: 10px 10px 6px; flex: 0 0 auto; }
+.v10-search { width: 100%; box-sizing: border-box; background: var(--bg-input-surface, var(--bg-hover)); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 9px 14px; font-size: 0.9rem; outline: none; }
+.v10-search:focus { border-color: var(--accent); }
+.v10-chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px 4px; flex: 0 0 auto; scrollbar-width: none; }
+.v10-chips::-webkit-scrollbar { display: none; }
+.v10-chip { flex: 0 0 auto; background: transparent; border: 1px solid var(--border-subtle); color: var(--text-muted); border-radius: 999px; padding: 4px 11px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+.v10-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.v10-body { flex: 1 1 auto; overflow-y: auto; padding: 8px 10px 10px; min-height: 0; }
+.v10-emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; }
+.v10-emoji { background: transparent; border: none; font-size: 1.5rem; line-height: 1; padding: 6px 0; border-radius: 8px; cursor: pointer; font-family: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; }
+.v10-emoji:hover { background: var(--bg-hover); }
+.v10-section { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 8px 2px 6px; }
+.v10-tile-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.v10-tile { position: relative; aspect-ratio: 1 / 1; border-radius: 12px; background: var(--bg-hover); border: none; padding: 0; cursor: pointer; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.7rem; font-weight: 600; flex-direction: column; gap: 4px; }
+.v10-tile img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.v10-tile.gif img { object-fit: cover; }
+.v10-tile.create { border: 1px dashed var(--border-subtle); background: transparent; }
+.v10-tile .v10-del { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,0.55); color: #fff; display: none; align-items: center; justify-content: center; font-size: 0.8rem; line-height: 1; }
+.v10-tile:hover .v10-del, .v10-tile:focus-within .v10-del { display: flex; }
+@media (hover: none) { .v10-tile .v10-del { display: flex; } }
+.v10-note { font-size: 0.8rem; color: var(--text-muted); padding: 10px 4px; line-height: 1.45; }
+.v10-tabs { display: flex; flex: 0 0 auto; border-top: 1px solid var(--border-subtle); }
+.v10-tab { flex: 1; background: transparent; border: none; color: var(--text-muted); padding: 10px 0; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.82rem; }
+.v10-tab.active { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
+.v10-tab svg { width: 22px; height: 22px; }
+.msg-bubble.v10-sticker { background: transparent !important; box-shadow: none !important; border: none !important; padding: 0 !important; }
+.msg-bubble.v10-sticker .msg-media-image { width: 170px; max-width: 55vw; max-height: none; border-radius: 0; background: transparent; margin: 0; }
+#modalStickerMaker .v10-maker { width: min(360px, 94vw); }
+#v10MakerCanvas { width: 100%; max-width: 300px; aspect-ratio: 1/1; display: block; margin: 8px auto; border-radius: 14px; touch-action: none; cursor: grab; background-color: var(--bg-hover); background-image: linear-gradient(45deg, rgba(128,128,128,0.18) 25%, transparent 25%, transparent 75%, rgba(128,128,128,0.18) 75%), linear-gradient(45deg, rgba(128,128,128,0.18) 25%, transparent 25%, transparent 75%, rgba(128,128,128,0.18) 75%); background-size: 20px 20px; background-position: 0 0, 10px 10px; }
+.v10-seg { display: flex; gap: 6px; margin: 6px 0; }
+.v10-seg button { flex: 1; }
+.v10-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 0.85rem; color: var(--text-main); }
+.v10-row input[type=range] { flex: 1; }
+.v10-row input[type=text] { flex: 1; background: var(--bg-input-surface, var(--bg-hover)); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 8px 10px; }
+.v10-actions { display: flex; gap: 8px; margin-top: 10px; }
+.v10-actions button { flex: 1; }
+@media (max-width: 768px) { #v10Picker { width: 100%; height: min(380px, 55vh); } }
 </style>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4c7ef3">
@@ -13617,6 +13664,360 @@ document.addEventListener('click', (e) => {
     document.addEventListener('input',function(e){ if(e.target&&e.target.id==='userInput') sync(); });
     setInterval(sync,250);
     sync();
+})();
+</script>
+<script>
+/* ===== Emoji / GIF / Sticker picker ===== */
+(function () {
+    'use strict';
+    var LS_STICKERS = 'orion_stickers', LS_GIFS = 'orion_my_gifs', LS_RECENT = 'orion_recent_emoji';
+    var panel, bodyEl, searchEl, chipsEl, state = { tab: 'emoji', cat: 'recent', q: '' };
+
+    function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+    function toast(m, bad) { if (typeof showToast === 'function') showToast(m, !!bad); }
+    function cp(n) { return String.fromCodePoint(n) + (n < 0x10000 ? '️' : ''); }
+    function range(list) {
+        var out = [];
+        list.forEach(function (r) {
+            if (typeof r === 'number') out.push(cp(r));
+            else for (var i = r[0]; i <= r[1]; i++) out.push(cp(i));
+        });
+        return out;
+    }
+    var CATS = [
+        { id: 'popular', name: 'Popular', list: [0x1F602,0x1F923,0x1F60A,0x1F60D,0x1F970,0x1F618,0x1F60E,0x1F914,0x1F644,0x1F62D,0x1F621,0x1F44D,0x1F44E,0x1F64F,0x1F44F,0x1F525,0x2764,0x1F4AF,0x1F389,0x1F440,0x1F60F,0x1F973,0x1F629,0x1F631,0x1F634,0x1F92F,0x1F917,0x1F642,0x1F643,0x1F609,0x2728,0x1F4A9] },
+        { id: 'smileys', name: 'Smileys', list: [[0x1F600, 0x1F64F]] },
+        { id: 'gestures', name: 'Gestures', list: [[0x1F446, 0x1F450], [0x1F918, 0x1F91F], 0x1F4AA, 0x1F64C, 0x1F64F, 0x270A, 0x270B, 0x1F590] },
+        { id: 'hearts', name: 'Hearts', list: [[0x1F493, 0x1F49F], 0x2764, 0x1F90D, 0x1F90E, 0x1F5A4, 0x1F9E1, 0x1F4A5, 0x1F4AB, 0x1F4A4, 0x1F4A6] },
+        { id: 'animals', name: 'Animals', list: [[0x1F400, 0x1F43F], [0x1F980, 0x1F9AE]] },
+        { id: 'food', name: 'Food', list: [[0x1F345, 0x1F37F], [0x1F950, 0x1F96B]] },
+        { id: 'activity', name: 'Activity', list: [[0x1F3A0, 0x1F3CA], 0x26BD, 0x26BE] },
+        { id: 'party', name: 'Party', list: [[0x1F380, 0x1F393], 0x1F973, 0x1F37E, 0x1F942] },
+        { id: 'travel', name: 'Travel', list: [[0x1F300, 0x1F320], [0x1F680, 0x1F6A5]] },
+        { id: 'objects', name: 'Objects', list: [[0x1F4A1, 0x1F4A3], [0x1F4B0, 0x1F4C0], [0x1F4F1, 0x1F4F7], [0x1F50B, 0x1F52E]] }
+    ];
+    CATS.forEach(function (c) { c.emoji = range(c.list); });
+    var KEYWORDS = {
+        love: 'hearts', heart: 'hearts', hearts: 'hearts', happy: 'smileys', smile: 'smileys', face: 'smileys', sad: 'smileys', cry: 'smileys',
+        laugh: 'smileys', angry: 'smileys', hand: 'gestures', hands: 'gestures', thumb: 'gestures', clap: 'gestures', animal: 'animals',
+        dog: 'animals', cat: 'animals', food: 'food', eat: 'food', pizza: 'food', fruit: 'food', party: 'party', birthday: 'party', gift: 'party',
+        sport: 'activity', ball: 'activity', game: 'activity', car: 'travel', travel: 'travel', sun: 'travel', moon: 'travel', star: 'travel',
+        phone: 'objects', money: 'objects', light: 'objects', camera: 'objects', fire: 'popular', cool: 'popular', top: 'popular'
+    };
+
+    function recent() { return lsGet(LS_RECENT, []); }
+    function pushRecent(e) { var r = recent().filter(function (x) { return x !== e; }); r.unshift(e); lsSet(LS_RECENT, r.slice(0, 24)); }
+
+    var SVG = {
+        smile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14.2c1 1.4 2.4 2.1 4 2.1s3-.7 4-2.1"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>',
+        sticker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h5.5"/><path d="M20 12.5c-4.2.2-7.3 2.4-7.5 7.5"/><path d="M9 9.5h.01M15 9.5h.01"/><path d="M8.5 14c.8.8 1.8 1.1 3 .9"/></svg>',
+        plus: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
+    };
+
+    function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+
+    function build() {
+        var row = document.querySelector('.chat-input-row'), attach = document.getElementById('btnAttachTrigger');
+        if (!row || !attach || document.getElementById('v10Picker')) return;
+        var btn = el('button', 'composer-tool-btn', SVG.smile);
+        btn.type = 'button'; btn.id = 'btnPickerToggle'; btn.title = 'Emoji, GIFs and stickers';
+        btn.onclick = function (e) { e.stopPropagation(); toggle(); };
+        attach.insertAdjacentElement('afterend', btn);
+
+        panel = el('div'); panel.id = 'v10Picker';
+        var top = el('div', 'v10-top');
+        searchEl = el('input', 'v10-search'); searchEl.type = 'text'; searchEl.placeholder = 'Search';
+        searchEl.addEventListener('input', function () { state.q = searchEl.value.trim().toLowerCase(); if (state.tab === 'gif') debouncedGif(); else render(); });
+        top.appendChild(searchEl);
+        chipsEl = el('div', 'v10-chips');
+        bodyEl = el('div', 'v10-body');
+        var tabs = el('div', 'v10-tabs');
+        [['emoji', SVG.smile], ['gif', 'GIF'], ['sticker', SVG.sticker]].forEach(function (t) {
+            var b = el('button', 'v10-tab', t[1]); b.type = 'button'; b.dataset.tab = t[0];
+            b.onclick = function () { state.tab = t[0]; state.q = ''; searchEl.value = ''; render(); if (t[0] === 'gif') loadGifs(); };
+            tabs.appendChild(b);
+        });
+        panel.appendChild(top); panel.appendChild(chipsEl); panel.appendChild(bodyEl); panel.appendChild(tabs);
+        panel.addEventListener('click', function (e) { e.stopPropagation(); });
+        row.appendChild(panel);
+        document.addEventListener('click', function (e) { if (panel.classList.contains('open') && !e.target.closest('#btnPickerToggle')) close(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    }
+
+    function open() {
+        if (typeof activeChat === 'undefined' || !activeChat) return toast('Select a chat first.', true);
+        build(); panel.classList.add('open'); render();
+    }
+    function close() { if (panel) panel.classList.remove('open'); }
+    function toggle() { build(); if (panel.classList.contains('open')) close(); else open(); }
+
+    function render() {
+        if (!panel) return;
+        Array.prototype.forEach.call(panel.querySelectorAll('.v10-tab'), function (b) { b.classList.toggle('active', b.dataset.tab === state.tab); });
+        searchEl.placeholder = state.tab === 'emoji' ? 'Search emoji (heart, party, dog...)' : state.tab === 'gif' ? 'Search GIFs' : 'Search';
+        searchEl.style.display = state.tab === 'sticker' ? 'none' : '';
+        chipsEl.style.display = state.tab === 'emoji' && !state.q ? 'flex' : 'none';
+        if (state.tab === 'emoji') renderEmoji();
+        else if (state.tab === 'gif') renderGifShell();
+        else renderStickers();
+    }
+
+    /* ---- emoji ---- */
+    function renderEmoji() {
+        chipsEl.innerHTML = '';
+        [{ id: 'recent', name: 'Recent' }].concat(CATS).forEach(function (c) {
+            var b = el('button', 'v10-chip' + (state.cat === c.id ? ' active' : ''), c.name); b.type = 'button';
+            b.onclick = function () { state.cat = c.id; renderEmoji(); bodyEl.scrollTop = 0; };
+            chipsEl.appendChild(b);
+        });
+        var list = [];
+        if (state.q) {
+            var q = state.q, hit = KEYWORDS[q] || '';
+            if (!hit) Object.keys(KEYWORDS).some(function (k) { if (k.indexOf(q) === 0) { hit = KEYWORDS[k]; return true; } });
+            CATS.forEach(function (c) { if (c.id === hit || c.name.toLowerCase().indexOf(q) === 0) list = list.concat(c.emoji); });
+            if (!list.length) { bodyEl.innerHTML = '<div class="v10-note">No emoji found. Try: heart, happy, dog, food, party, sport.</div>'; return; }
+        } else if (state.cat === 'recent') {
+            list = recent();
+            if (!list.length) list = CATS[0].emoji;
+        } else {
+            list = (CATS.filter(function (c) { return c.id === state.cat; })[0] || CATS[0]).emoji;
+        }
+        bodyEl.innerHTML = '';
+        var grid = el('div', 'v10-emoji-grid');
+        list.forEach(function (e) {
+            var b = el('button', 'v10-emoji', e); b.type = 'button';
+            b.onclick = function () { insertEmoji(e); };
+            grid.appendChild(b);
+        });
+        bodyEl.appendChild(grid);
+    }
+    function insertEmoji(e) {
+        var inp = document.getElementById('userInput'); if (!inp) return;
+        var s = inp.selectionStart == null ? inp.value.length : inp.selectionStart, t = inp.selectionEnd == null ? s : inp.selectionEnd;
+        inp.value = inp.value.slice(0, s) + e + inp.value.slice(t);
+        var pos = s + e.length; try { inp.setSelectionRange(pos, pos); } catch (x) {}
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        pushRecent(e);
+    }
+
+    /* ---- sending ---- */
+    function sendImage(dataUrl, name) {
+        if (typeof activeChat === 'undefined' || !activeChat) return toast('Select a chat first.', true);
+        if (activeChat.type === 'ai') return toast('Stickers and GIFs are available in user and group chats.', true);
+        close();
+        sendRichAttachmentMessage('image', dataUrl, name, Math.round(dataUrl.length * 0.75));
+    }
+
+    /* ---- stickers ---- */
+    function renderStickers() {
+        var list = lsGet(LS_STICKERS, []);
+        bodyEl.innerHTML = '';
+        var grid = el('div', 'v10-tile-grid');
+        var c = el('button', 'v10-tile create', SVG.plus + '<span>Create</span>'); c.type = 'button';
+        c.onclick = openMaker; grid.appendChild(c);
+        list.forEach(function (s) {
+            var t = el('button', 'v10-tile'); t.type = 'button';
+            var img = el('img'); img.src = s.data; img.alt = 'Sticker'; t.appendChild(img);
+            var d = el('span', 'v10-del', '&times;'); d.title = 'Delete sticker';
+            d.onclick = function (ev) {
+                ev.stopPropagation();
+                lsSet(LS_STICKERS, lsGet(LS_STICKERS, []).filter(function (x) { return x.id !== s.id; })); renderStickers();
+            };
+            t.appendChild(d);
+            t.onclick = function () { sendImage(s.data, 'sticker.webp'); };
+            grid.appendChild(t);
+        });
+        bodyEl.appendChild(grid);
+        if (!list.length) bodyEl.appendChild(el('div', 'v10-note', 'You have no stickers yet. Tap Create, pick a picture from your gallery and make your first one. Tap a sticker to send it.'));
+    }
+
+    /* ---- GIFs ---- */
+    var gifTimer = null;
+    function debouncedGif() { clearTimeout(gifTimer); gifTimer = setTimeout(loadGifs, 350); }
+    function renderGifShell() {
+        bodyEl.innerHTML = '';
+        var mine = lsGet(LS_GIFS, []);
+        var top = el('div', 'v10-section', 'My GIFs');
+        bodyEl.appendChild(top);
+        var grid = el('div', 'v10-tile-grid');
+        var add = el('button', 'v10-tile create', SVG.plus + '<span>Add GIF</span>'); add.type = 'button';
+        add.onclick = function () { pickFile('image/gif', function (f) {
+            if (f.size > 2.5 * 1024 * 1024) return toast('GIF is too big (max 2.5 MB).', true);
+            var r = new FileReader();
+            r.onload = function () {
+                var list = lsGet(LS_GIFS, []); list.unshift({ id: 'g' + Date.now(), data: r.result });
+                if (!lsSet(LS_GIFS, list.slice(0, 12))) { toast('Not enough browser storage for this GIF.', true); return; }
+                renderGifShell(); loadGifs();
+            };
+            r.readAsDataURL(f);
+        }); };
+        grid.appendChild(add);
+        mine.forEach(function (g) {
+            var t = el('button', 'v10-tile gif'); t.type = 'button';
+            var img = el('img'); img.src = g.data; img.alt = 'GIF'; t.appendChild(img);
+            var d = el('span', 'v10-del', '&times;');
+            d.onclick = function (ev) { ev.stopPropagation(); lsSet(LS_GIFS, lsGet(LS_GIFS, []).filter(function (x) { return x.id !== g.id; })); renderGifShell(); loadGifs(); };
+            t.appendChild(d);
+            t.onclick = function () { sendImage(g.data, 'animated.gif'); };
+            grid.appendChild(t);
+        });
+        bodyEl.appendChild(grid);
+        var holder = el('div'); holder.id = 'v10GifResults'; bodyEl.appendChild(holder);
+    }
+    function loadGifs() {
+        if (state.tab !== 'gif') return;
+        var holder = document.getElementById('v10GifResults'); if (!holder) { renderGifShell(); holder = document.getElementById('v10GifResults'); }
+        holder.innerHTML = '<div class="v10-note">Loading...</div>';
+        var url = state.q ? BASE_URL + '/api/gifs/search?q=' + encodeURIComponent(state.q) : BASE_URL + '/api/gifs/trending';
+        authFetch(url).then(function (r) { return r.json(); }).then(function (d) {
+            var h = document.getElementById('v10GifResults'); if (!h) return;
+            h.innerHTML = '';
+            if (!d.configured) { h.appendChild(el('div', 'v10-note', 'GIF search is not set up on this server yet. The server owner can enable it with a free GIPHY key (variable GIPHY_API_KEY). You can still add your own GIFs above.')); return; }
+            if (!d.gifs || !d.gifs.length) { h.appendChild(el('div', 'v10-note', 'No GIFs found.')); return; }
+            h.appendChild(el('div', 'v10-section', state.q ? 'Results' : 'Trending'));
+            var grid = el('div', 'v10-tile-grid');
+            d.gifs.forEach(function (g) {
+                var t = el('button', 'v10-tile gif'); t.type = 'button';
+                var img = el('img'); img.src = g.preview; img.loading = 'lazy'; img.alt = 'GIF'; t.appendChild(img);
+                t.onclick = function () { sendImage(g.url, 'animated.gif'); };
+                grid.appendChild(t);
+            });
+            h.appendChild(grid);
+        }).catch(function () {
+            var h = document.getElementById('v10GifResults');
+            if (h) h.innerHTML = '<div class="v10-note">Could not load GIFs. Check your connection.</div>';
+        });
+    }
+
+    function pickFile(accept, cb) {
+        var i = document.createElement('input'); i.type = 'file'; i.accept = accept;
+        i.onchange = function () { if (i.files && i.files[0]) cb(i.files[0]); };
+        i.click();
+    }
+
+    /* ---- sticker maker ---- */
+    var S = 384, mk = { img: null, zoom: 1, ox: 0, oy: 0, shape: 'rounded', outline: true, text: '' };
+    function makerModal() {
+        var m = document.getElementById('modalStickerMaker'); if (m) return m;
+        m = el('div', 'custom-gui-modal'); m.id = 'modalStickerMaker'; m.style.display = 'none'; m.style.zIndex = '10600';
+        m.innerHTML = '<div class="modal-content v10-maker"><h3>Create sticker</h3>' +
+            '<p class="modal-subtitle">Pick a picture, drag it to move it and use the slider to zoom.</p>' +
+            '<canvas id="v10MakerCanvas" width="' + S + '" height="' + S + '"></canvas>' +
+            '<div class="v10-seg" id="v10Shapes"></div>' +
+            '<div class="v10-row"><span>Zoom</span><input type="range" id="v10Zoom" min="0.4" max="3" step="0.01" value="1"></div>' +
+            '<div class="v10-row"><label><input type="checkbox" id="v10Outline" checked> White outline</label></div>' +
+            '<div class="v10-row"><input type="text" id="v10Caption" maxlength="24" placeholder="Text on sticker (optional)"></div>' +
+            '<div class="v10-actions"><button type="button" class="btn-secondary" id="v10Pick">Choose picture</button><button type="button" class="btn-secondary" id="v10Cancel">Cancel</button></div>' +
+            '<div class="v10-actions"><button type="button" class="btn-primary" id="v10Save">Save</button><button type="button" class="btn-primary" id="v10SaveSend">Save and send</button></div></div>';
+        document.body.appendChild(m);
+        var shapes = [['rounded', 'Rounded'], ['circle', 'Circle'], ['free', 'Cutout']];
+        var seg = m.querySelector('#v10Shapes');
+        shapes.forEach(function (s) {
+            var b = el('button', 'v10-chip', s[1]); b.type = 'button'; b.dataset.shape = s[0]; b.style.flex = '1';
+            b.onclick = function () { mk.shape = s[0]; draw(); syncShapes(); };
+            seg.appendChild(b);
+        });
+        m.querySelector('#v10Zoom').oninput = function (e) { mk.zoom = parseFloat(e.target.value); draw(); };
+        m.querySelector('#v10Outline').onchange = function (e) { mk.outline = e.target.checked; draw(); };
+        m.querySelector('#v10Caption').oninput = function (e) { mk.text = e.target.value; draw(); };
+        m.querySelector('#v10Pick').onclick = pickPicture;
+        m.querySelector('#v10Cancel').onclick = function () { m.style.display = 'none'; };
+        m.querySelector('#v10Save').onclick = function () { save(false); };
+        m.querySelector('#v10SaveSend').onclick = function () { save(true); };
+        var cv = m.querySelector('#v10MakerCanvas'), drag = null;
+        cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, ox: mk.ox, oy: mk.oy }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+        cv.addEventListener('pointermove', function (e) {
+            if (!drag) return; var k = S / cv.getBoundingClientRect().width;
+            mk.ox = drag.ox + (e.clientX - drag.x) * k; mk.oy = drag.oy + (e.clientY - drag.y) * k; draw();
+        });
+        cv.addEventListener('pointerup', function () { drag = null; cv.style.cursor = 'grab'; });
+        cv.addEventListener('wheel', function (e) { e.preventDefault(); mk.zoom = Math.min(3, Math.max(0.4, mk.zoom + (e.deltaY < 0 ? 0.06 : -0.06))); m.querySelector('#v10Zoom').value = mk.zoom; draw(); }, { passive: false });
+        return m;
+    }
+    function syncShapes() {
+        Array.prototype.forEach.call(document.querySelectorAll('#v10Shapes .v10-chip'), function (b) { b.classList.toggle('active', b.dataset.shape === mk.shape); });
+    }
+    function openMaker() {
+        close();
+        var m = makerModal();
+        mk = { img: null, zoom: 1, ox: 0, oy: 0, shape: 'rounded', outline: true, text: '' };
+        m.querySelector('#v10Zoom').value = 1; m.querySelector('#v10Outline').checked = true; m.querySelector('#v10Caption').value = '';
+        syncShapes(); draw(); m.style.display = 'flex';
+        pickPicture();
+    }
+    function pickPicture() {
+        pickFile('image/*', function (f) {
+            if (f.size > 15 * 1024 * 1024) return toast('Picture is too big.', true);
+            var url = URL.createObjectURL(f), im = new Image();
+            im.onload = function () { mk.img = im; mk.zoom = 1; mk.ox = 0; mk.oy = 0; document.getElementById('v10Zoom').value = 1; draw(); URL.revokeObjectURL(url); };
+            im.onerror = function () { toast('Could not open this picture.', true); };
+            im.src = url;
+        });
+    }
+    function roundRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+    function paint(ctx) {
+        ctx.clearRect(0, 0, S, S);
+        var im = mk.img;
+        if (!im) { ctx.fillStyle = 'rgba(128,128,128,0.9)'; ctx.font = '600 ' + S * 0.05 + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Choose a picture', S / 2, S / 2); return; }
+        var iw = im.naturalWidth, ih = im.naturalHeight, pad = S * 0.04;
+        if (mk.shape === 'free') {
+            var sc = Math.min((S - pad * 4) / iw, (S - pad * 4) / ih) * mk.zoom, w = iw * sc, h = ih * sc, x = (S - w) / 2 + mk.ox, y = (S - h) / 2 + mk.oy;
+            if (mk.outline) {
+                var t = document.createElement('canvas'); t.width = Math.ceil(w); t.height = Math.ceil(h);
+                var tc = t.getContext('2d'); tc.drawImage(im, 0, 0, t.width, t.height); tc.globalCompositeOperation = 'source-in'; tc.fillStyle = '#fff'; tc.fillRect(0, 0, t.width, t.height);
+                var r = S * 0.022;
+                for (var a = 0; a < 24; a++) ctx.drawImage(t, x + Math.cos(a / 24 * 6.2832) * r, y + Math.sin(a / 24 * 6.2832) * r);
+            }
+            ctx.drawImage(im, x, y, w, h);
+        } else {
+            var box = S - pad * 2, base = Math.max(box / iw, box / ih) * mk.zoom, w2 = iw * base, h2 = ih * base, x2 = (S - w2) / 2 + mk.ox, y2 = (S - h2) / 2 + mk.oy;
+            ctx.save();
+            if (mk.shape === 'circle') { ctx.beginPath(); ctx.arc(S / 2, S / 2, box / 2, 0, 6.2832); ctx.closePath(); } else roundRectPath(ctx, pad, pad, box, box, S * 0.14);
+            ctx.clip(); ctx.drawImage(im, x2, y2, w2, h2); ctx.restore();
+            if (mk.outline) {
+                ctx.lineWidth = S * 0.035; ctx.strokeStyle = '#fff';
+                if (mk.shape === 'circle') { ctx.beginPath(); ctx.arc(S / 2, S / 2, box / 2 - ctx.lineWidth / 2, 0, 6.2832); ctx.stroke(); }
+                else { roundRectPath(ctx, pad + ctx.lineWidth / 2, pad + ctx.lineWidth / 2, box - ctx.lineWidth, box - ctx.lineWidth, S * 0.12); ctx.stroke(); }
+            }
+        }
+        if (mk.text) {
+            ctx.font = '800 ' + S * 0.11 + 'px Inter, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+            ctx.lineWidth = S * 0.025; ctx.strokeStyle = '#111'; ctx.strokeText(mk.text, S / 2, S * 0.93, S * 0.9);
+            ctx.fillStyle = '#fff'; ctx.fillText(mk.text, S / 2, S * 0.93, S * 0.9);
+        }
+    }
+    function draw() { var cv = document.getElementById('v10MakerCanvas'); if (cv) paint(cv.getContext('2d')); }
+    function save(send) {
+        if (!mk.img) return toast('Choose a picture first.', true);
+        var cv = document.getElementById('v10MakerCanvas'), data = cv.toDataURL('image/webp', 0.85);
+        if (data.indexOf('data:image/webp') !== 0) data = cv.toDataURL('image/png');
+        var list = lsGet(LS_STICKERS, []); list.unshift({ id: 's' + Date.now(), data: data });
+        if (list.length > 40) list = list.slice(0, 40);
+        if (!lsSet(LS_STICKERS, list)) return toast('Not enough browser storage. Delete some stickers and try again.', true);
+        document.getElementById('modalStickerMaker').style.display = 'none';
+        if (send) sendImage(data, 'sticker.webp');
+        else { toast('Sticker saved.'); state.tab = 'sticker'; open(); }
+    }
+
+    /* ---- show stickers without a bubble ---- */
+    function styleStickers() {
+        Array.prototype.forEach.call(document.querySelectorAll('.msg-bubble:not([data-v10])'), function (b) {
+            var img = b.querySelector('img.msg-media-image'); b.dataset.v10 = '1';
+            if (img && /^sticker/i.test(img.alt || '')) b.classList.add('v10-sticker');
+        });
+    }
+    var cont = null;
+    function watch() {
+        var c = document.getElementById('messagesContainer') || document.querySelector('.messages-container');
+        if (!c || c === cont) return; cont = c;
+        new MutationObserver(styleStickers).observe(c, { childList: true, subtree: true }); styleStickers();
+    }
+    setInterval(function () { build(); watch(); }, 1500);
+    document.addEventListener('DOMContentLoaded', function () { build(); watch(); });
 })();
 </script>
 </body>

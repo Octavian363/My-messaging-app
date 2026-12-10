@@ -346,6 +346,27 @@ function generate2FACode() {
 
 let smtpTransporter = null;
 
+let gmailToken = { value: '', expiresAt: 0 };
+async function getGmailAccessToken() {
+    if (gmailToken.value && Date.now() < gmailToken.expiresAt - 60000) return gmailToken.value;
+    const resp = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+            client_id: process.env.GMAIL_CLIENT_ID,
+            client_secret: process.env.GMAIL_CLIENT_SECRET,
+            refresh_token: process.env.GMAIL_REFRESH_TOKEN,
+            grant_type: 'refresh_token'
+        }),
+        signal: AbortSignal.timeout(15000)
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok || !data.access_token) throw new Error(`token request failed: ${data.error_description || data.error || resp.status}`);
+    gmailToken = { value: data.access_token, expiresAt: Date.now() + Number(data.expires_in || 3000) * 1000 };
+    return gmailToken.value;
+}
+
+
 // Sends the email without making the person wait for the mail server
 function send2FAEmailInBackground(...args) {
     send2FAEmail(...args).catch(err => console.error('[EMAIL ERROR]', err?.message || err));
@@ -387,7 +408,49 @@ async function send2FAEmail(toEmail, code, userName = 'User', purpose = 'login')
         </div>
     `;
 
-    if (process.env.SMTP_USER && process.env.SMTP_PASS) {
+    // Gmail API over HTTPS: works on hosts that block SMTP (Railway free/hobby plans)
+    if (process.env.GMAIL_CLIENT_ID && process.env.GMAIL_CLIENT_SECRET && process.env.GMAIL_REFRESH_TOKEN) {
+        try {
+            const sender = process.env.GMAIL_SENDER || process.env.SMTP_USER || '';
+            const fromHeader = process.env.SMTP_FROM || (sender ? `Orion Messenger <${sender}>` : 'Orion Messenger');
+            const accessToken = await getGmailAccessToken();
+            const boundary = `orion_${crypto.randomBytes(8).toString('hex')}`;
+            const mime = [
+                `From: ${fromHeader}`,
+                `To: ${recipient}`,
+                `Subject: =?UTF-8?B?${Buffer.from(subject, 'utf8').toString('base64')}?=`,
+                'MIME-Version: 1.0',
+                `Content-Type: multipart/alternative; boundary="${boundary}"`,
+                '',
+                `--${boundary}`,
+                'Content-Type: text/plain; charset="UTF-8"',
+                'Content-Transfer-Encoding: base64',
+                '',
+                Buffer.from(textBody, 'utf8').toString('base64'),
+                `--${boundary}`,
+                'Content-Type: text/html; charset="UTF-8"',
+                'Content-Transfer-Encoding: base64',
+                '',
+                Buffer.from(htmlBody, 'utf8').toString('base64'),
+                `--${boundary}--`
+            ].join('\r\n');
+            const resp = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ raw: Buffer.from(mime, 'utf8').toString('base64url') }),
+                signal: AbortSignal.timeout(15000)
+            });
+            if (resp.ok) {
+                console.log(`[EMAIL SENT via Gmail API] To: ${recipient} | Purpose: ${purpose}`);
+                return { sent: true, provider: 'gmail-api' };
+            }
+            console.error(`[GMAIL API ERROR] To: ${recipient} -> ${resp.status} ${(await resp.text()).slice(0, 300)}`);
+        } catch (err) {
+            console.error(`[GMAIL API ERROR] To: ${recipient} ->`, err?.message || err);
+        }
+    }
+
+    if (process.env.SMTP_USER && process.env.SMTP_PASS && !process.env.GMAIL_REFRESH_TOKEN) {
         try {
             if (!smtpTransporter) {
                 const nodemailerMod = await import('nodemailer');
@@ -1285,6 +1348,36 @@ app.post('/api/contacts/save', requireAuth, async (req, res) => {
         res.status(500).json({ success: false, message: 'Could not update the contact.' });
     }
 });
+
+
+// GIF search through GIPHY (needs the GIPHY_API_KEY environment variable)
+const gifRate = new Map();
+async function giphyList(kind, q, phone, res) {
+    const key = String(process.env.GIPHY_API_KEY || '').trim();
+    if (!key) return res.json({ success: true, configured: false, gifs: [] });
+    const now = Date.now();
+    const hits = (gifRate.get(phone) || []).filter(t => now - t < 60000);
+    if (hits.length >= 40) return res.status(429).json({ success: false, configured: true, gifs: [] });
+    hits.push(now); gifRate.set(phone, hits);
+    try {
+        const url = kind === 'search'
+            ? `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(key)}&q=${encodeURIComponent(q)}&limit=24&rating=pg-13`
+            : `https://api.giphy.com/v1/gifs/trending?api_key=${encodeURIComponent(key)}&limit=24&rating=pg-13`;
+        const r = await fetch(url, { signal: AbortSignal.timeout(6000) });
+        if (!r.ok) return res.json({ success: false, configured: true, gifs: [] });
+        const data = await r.json();
+        const gifs = (data.data || []).map(g => ({
+            id: String(g.id),
+            preview: g.images && g.images.fixed_width_small && g.images.fixed_width_small.url,
+            url: g.images && (g.images.fixed_width ? g.images.fixed_width.url : (g.images.original && g.images.original.url))
+        })).filter(g => g.preview && g.url && /^https:\/\//.test(g.url));
+        res.json({ success: true, configured: true, gifs });
+    } catch {
+        res.json({ success: false, configured: true, gifs: [] });
+    }
+}
+app.get('/api/gifs/search', requireAuth, (req, res) => giphyList('search', String(req.query.q || '').slice(0, 60), req.authUser.phone, res));
+app.get('/api/gifs/trending', requireAuth, (req, res) => giphyList('trending', '', req.authUser.phone, res));
 
 app.get('/api/accounts/list', requireAuth, (req, res) => {
     db.all("SELECT id, phone, name, avatar, description, last_seen FROM accounts", [], (err, rows) => {

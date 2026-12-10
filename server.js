@@ -968,14 +968,16 @@ async function getActiveGroqModels() {
                     );
                 })
                 .sort((a, b) => {
+                    // fast models first; "thinking" models (qwen, gpt-oss-120b) are slow, so they go last
                     const score = (id) => {
                         const l = id.toLowerCase();
-                        if (l.includes('qwen')) return 1;
-                        if (l.includes('gpt-oss-120b')) return 2;
-                        if (l.includes('gpt-oss')) return 3;
-                        if (l.includes('llama-3.3')) return 4;
-                        if (l.includes('llama')) return 5;
-                        return 10;
+                        if (l.includes('llama-3.3')) return 1;
+                        if (l.includes('llama-3.1-8b')) return 2;
+                        if (l.includes('llama')) return 3;
+                        if (l.includes('gpt-oss-20b')) return 4;
+                        if (l.includes('qwen')) return 9;
+                        if (l.includes('gpt-oss')) return 8;
+                        return 6;
                     };
                     return score(a) - score(b);
                 });
@@ -990,16 +992,27 @@ async function getActiveGroqModels() {
         console.error("[GROQ MODELS LIST ERROR]:", err?.message || err);
     }
 
-    return ['qwen/qwen3.8-27b', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.3-70b-versatile'];
+    return ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'openai/gpt-oss-20b', 'openai/gpt-oss-120b'];
 }
 
+let lastGoodGroqModel = '';
+const badGroqModels = new Map();
+let warnedNoGroqKey = false;
+
 async function askOrionAI(chatMessages) {
+    if (!apiKey && !warnedNoGroqKey) {
+        warnedNoGroqKey = true;
+        console.warn('[ORION AI] GROQ_API_KEY is not set, so the slow backup engine is used. Add GROQ_API_KEY to the environment variables for fast answers.');
+    }
     if (apiKey) {
-        const models = await getActiveGroqModels();
-        for (const modelId of models) {
+        const all = await getActiveGroqModels();
+        const now = Date.now();
+        let models = all.filter(id => (badGroqModels.get(id) || 0) < now);
+        if (lastGoodGroqModel && models.includes(lastGoodGroqModel)) models = [lastGoodGroqModel, ...models.filter(id => id !== lastGoodGroqModel)];
+        for (const modelId of models.slice(0, 3)) {
             try {
                 const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 12000);
+                const timer = setTimeout(() => controller.abort(), 9000);
                 const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
                     method: 'POST',
                     headers: {
@@ -1009,7 +1022,9 @@ async function askOrionAI(chatMessages) {
                     body: JSON.stringify({
                         model: modelId,
                         messages: chatMessages,
-                        temperature: 0.5
+                        temperature: 0.5,
+                        max_tokens: 900,
+                        ...(/gpt-oss/i.test(modelId) ? { reasoning_effort: 'low' } : {})
                     }),
                     signal: controller.signal
                 });
@@ -1020,17 +1035,24 @@ async function askOrionAI(chatMessages) {
                     const data = JSON.parse(rawText);
                     const content = cleanModelOutput(data?.choices?.[0]?.message?.content);
                     if (content) {
+                        lastGoodGroqModel = modelId;
                         console.log(`[ORION AI] Replied using Groq (${modelId})`);
                         return content;
                     }
+                } else {
+                    console.warn(`[ORION AI] Groq ${modelId} answered ${resp.status}`);
+                    if (resp.status === 401 || resp.status === 403) break; // wrong key: do not waste time on other models
+                    badGroqModels.set(modelId, Date.now() + (resp.status === 429 ? 60 * 1000 : 30 * 60 * 1000));
                 }
-            } catch {}
+            } catch (err) {
+                badGroqModels.set(modelId, Date.now() + 60 * 1000);
+            }
         }
     }
 
     try {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 15000);
+        const timer = setTimeout(() => controller.abort(), 12000);
         const resp = await fetch('https://text.pollinations.ai/openai', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1275,7 +1297,7 @@ app.get('/api/contacts/list', requireAuth, (req, res) => {
                 id: 'usr_orion',
                 phone: 'orion',
                 name: 'OrionAI',
-                avatar: 'OrionAI.png',
+                avatar: 'OrionAI.webp',
                 description: 'System AI Assistant',
                 online: true,
                 lastSeen: Date.now()
@@ -1392,7 +1414,7 @@ app.get('/api/accounts/list', requireAuth, (req, res) => {
             lastSeen: Number(r.last_seen || 0)
         }));
         if (!accounts.some(a => a.phone === 'orion')) {
-            accounts.push({ id: 'usr_orion', phone: 'orion', name: 'OrionAI', avatar: 'OrionAI.png', description: 'System AI Assistant', online: true, lastSeen: Date.now() });
+            accounts.push({ id: 'usr_orion', phone: 'orion', name: 'OrionAI', avatar: 'OrionAI.webp', description: 'System AI Assistant', online: true, lastSeen: Date.now() });
         }
         res.json({ success: true, accounts });
     });
@@ -1400,7 +1422,7 @@ app.get('/api/accounts/list', requireAuth, (req, res) => {
 
 app.get('/api/accounts/check', requireAuth, (req, res) => {
     const targetPhone = req.query.phone ? req.query.phone.trim() : '';
-    if (targetPhone === 'orion') return res.json({ success: true, user: { id: 'usr_orion', phone: 'orion', name: 'OrionAI', avatar: 'OrionAI.png', description: 'System AI Assistant', online: true } });
+    if (targetPhone === 'orion') return res.json({ success: true, user: { id: 'usr_orion', phone: 'orion', name: 'OrionAI', avatar: 'OrionAI.webp', description: 'System AI Assistant', online: true } });
 
     db.get("SELECT id, phone, name, avatar, description, last_seen FROM accounts WHERE phone = ?", [targetPhone], (err, row) => {
         if (row) {

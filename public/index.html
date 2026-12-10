@@ -4249,8 +4249,9 @@ html:not([data-layout="discord"]) .chat-input-row.has-text > #btnVoiceRecord { d
 .v10-top { padding: 10px 10px 6px; flex: 0 0 auto; }
 .v10-search { width: 100%; box-sizing: border-box; background: var(--bg-input-surface, var(--bg-hover)); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 9px 14px; font-size: 0.9rem; outline: none; }
 .v10-search:focus { border-color: var(--accent); }
-.v10-chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px 4px; flex: 0 0 auto; scrollbar-width: none; }
-.v10-chips::-webkit-scrollbar { display: none; }
+.v10-chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px 6px; flex: 0 0 auto; scrollbar-width: thin; scrollbar-color: var(--border-subtle) transparent; user-select: none; }
+.v10-chips::-webkit-scrollbar { height: 5px; }
+.v10-chips::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 4px; }
 .v10-chip { flex: 0 0 auto; background: transparent; border: 1px solid var(--border-subtle); color: var(--text-muted); border-radius: 999px; padding: 4px 11px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
 .v10-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 .v10-body { flex: 1 1 auto; overflow-y: auto; padding: 8px 10px 10px; min-height: 0; }
@@ -4581,7 +4582,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 </div>
                 <h2>Say hello on Orion</h2>
                 <p>Pick a friend or group on the left to catch up, or start a conversation with OrionAI.</p>
-                <button type="button" class="empty-welcome-btn" onclick="selectChat('ai', 'orion', 'OrionAI', 'OrionAI.png')">Chat with OrionAI</button>
+                <button type="button" class="empty-welcome-btn" onclick="selectChat('ai', 'orion', 'OrionAI', 'OrionAI.webp')">Chat with OrionAI</button>
             </div>
 
             <div class="messages-container" id="messagesContainer"></div>
@@ -6722,7 +6723,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
             container.innerHTML = '';
 
             if (!filterQuery || 'orionai'.includes(filterQuery) || 'ai'.includes(filterQuery)) {
-                appendSidebarItem('ai', 'orion', 'OrionAI', 'OrionAI.png', 'AI Assistant', true);
+                appendSidebarItem('ai', 'orion', 'OrionAI', 'OrionAI.webp', 'AI Assistant', true);
             }
 
             groups.forEach(g => {
@@ -7061,7 +7062,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
            MESSAGE RENDERING (WITH CHECKMARKS, REACTIONS, QUOTES, MEDIA & PAGINATION)
            ========================================================================= */
         function getUserAvatarByPhone(phone) {
-            if (phone === 'orion') return 'OrionAI.png';
+            if (phone === 'orion') return 'OrionAI.webp';
             const found = allAccounts.find(u => u.phone === phone) || contacts.find(u => u.phone === phone);
             return found ? found.avatar : '';
         }
@@ -8561,7 +8562,7 @@ function notifyIncomingMessage(msg) {
         const body = blurred ? 'New message'
             : msg.msgType === 'image' ? 'Photo' : msg.msgType === 'audio' ? 'Voice note' : msg.msgType === 'poll' ? 'Poll'
             : orionPlainText(msg.text).startsWith('[ORION_') ? 'New message' : (orionPlainText(msg.text) || 'Attachment');
-        const n = new Notification(headline || msg.senderName || 'New message', { body, icon: '/OrionAI.png' });
+        const n = new Notification(headline || msg.senderName || 'New message', { body, icon: '/OrionAI.webp' });
         n.onclick = () => window.focus();
     }
 }
@@ -13731,6 +13732,14 @@ document.addEventListener('click', (e) => {
         searchEl.addEventListener('input', function () { state.q = searchEl.value.trim().toLowerCase(); if (state.tab === 'gif') debouncedGif(); else render(); });
         top.appendChild(searchEl);
         chipsEl = el('div', 'v10-chips');
+        chipsEl.addEventListener('wheel', function (e) { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { chipsEl.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+        (function () {
+            var down = null, moved = false;
+            chipsEl.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') { down = { x: e.clientX, left: chipsEl.scrollLeft }; moved = false; } });
+            window.addEventListener('pointermove', function (e) { if (!down) return; var dx = e.clientX - down.x; if (Math.abs(dx) > 4) moved = true; chipsEl.scrollLeft = down.left - dx; });
+            window.addEventListener('pointerup', function () { down = null; });
+            chipsEl.addEventListener('click', function (e) { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+        })();
         bodyEl = el('div', 'v10-body');
         var tabs = el('div', 'v10-tabs');
         [['emoji', SVG.smile], ['gif', 'GIF'], ['sticker', SVG.sticker]].forEach(function (t) {

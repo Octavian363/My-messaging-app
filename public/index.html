@@ -4582,7 +4582,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 </div>
                 <h2>Say hello on Orion</h2>
                 <p>Pick a friend or group on the left to catch up, or start a conversation with OrionAI.</p>
-                <button type="button" class="empty-welcome-btn" onclick="selectChat('ai', 'orion', 'OrionAI', 'OrionAI.webp')">Chat with OrionAI</button>
+                <button type="button" class="empty-welcome-btn" onclick="selectChat('ai', 'orion', 'OrionAI', 'OrionAI.png?v=3')">Chat with OrionAI</button>
             </div>
 
             <div class="messages-container" id="messagesContainer"></div>
@@ -6723,7 +6723,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
             container.innerHTML = '';
 
             if (!filterQuery || 'orionai'.includes(filterQuery) || 'ai'.includes(filterQuery)) {
-                appendSidebarItem('ai', 'orion', 'OrionAI', 'OrionAI.webp', 'AI Assistant', true);
+                appendSidebarItem('ai', 'orion', 'OrionAI', 'OrionAI.png?v=3', 'AI Assistant', true);
             }
 
             groups.forEach(g => {
@@ -7062,7 +7062,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
            MESSAGE RENDERING (WITH CHECKMARKS, REACTIONS, QUOTES, MEDIA & PAGINATION)
            ========================================================================= */
         function getUserAvatarByPhone(phone) {
-            if (phone === 'orion') return 'OrionAI.webp';
+            if (phone === 'orion') return 'OrionAI.png?v=3';
             const found = allAccounts.find(u => u.phone === phone) || contacts.find(u => u.phone === phone);
             return found ? found.avatar : '';
         }
@@ -8562,7 +8562,7 @@ function notifyIncomingMessage(msg) {
         const body = blurred ? 'New message'
             : msg.msgType === 'image' ? 'Photo' : msg.msgType === 'audio' ? 'Voice note' : msg.msgType === 'poll' ? 'Poll'
             : orionPlainText(msg.text).startsWith('[ORION_') ? 'New message' : (orionPlainText(msg.text) || 'Attachment');
-        const n = new Notification(headline || msg.senderName || 'New message', { body, icon: '/OrionAI.webp' });
+        const n = new Notification(headline || msg.senderName || 'New message', { body, icon: '/OrionAI.png?v=3' });
         n.onclick = () => window.focus();
     }
 }

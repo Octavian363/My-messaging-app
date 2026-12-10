@@ -1297,7 +1297,7 @@ app.get('/api/contacts/list', requireAuth, (req, res) => {
                 id: 'usr_orion',
                 phone: 'orion',
                 name: 'OrionAI',
-                avatar: 'OrionAI.webp',
+                avatar: 'OrionAI.png?v=3',
                 description: 'System AI Assistant',
                 online: true,
                 lastSeen: Date.now()
@@ -1414,7 +1414,7 @@ app.get('/api/accounts/list', requireAuth, (req, res) => {
             lastSeen: Number(r.last_seen || 0)
         }));
         if (!accounts.some(a => a.phone === 'orion')) {
-            accounts.push({ id: 'usr_orion', phone: 'orion', name: 'OrionAI', avatar: 'OrionAI.webp', description: 'System AI Assistant', online: true, lastSeen: Date.now() });
+            accounts.push({ id: 'usr_orion', phone: 'orion', name: 'OrionAI', avatar: 'OrionAI.png?v=3', description: 'System AI Assistant', online: true, lastSeen: Date.now() });
         }
         res.json({ success: true, accounts });
     });
@@ -1422,7 +1422,7 @@ app.get('/api/accounts/list', requireAuth, (req, res) => {
 
 app.get('/api/accounts/check', requireAuth, (req, res) => {
     const targetPhone = req.query.phone ? req.query.phone.trim() : '';
-    if (targetPhone === 'orion') return res.json({ success: true, user: { id: 'usr_orion', phone: 'orion', name: 'OrionAI', avatar: 'OrionAI.webp', description: 'System AI Assistant', online: true } });
+    if (targetPhone === 'orion') return res.json({ success: true, user: { id: 'usr_orion', phone: 'orion', name: 'OrionAI', avatar: 'OrionAI.png?v=3', description: 'System AI Assistant', online: true } });
 
     db.get("SELECT id, phone, name, avatar, description, last_seen FROM accounts WHERE phone = ?", [targetPhone], (err, row) => {
         if (row) {

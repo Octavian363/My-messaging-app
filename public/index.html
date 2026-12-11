@@ -5157,6 +5157,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 ringtoneAudioCtx = new AudioCtx();
                 const playChime = () => {
                     if (!ringtoneAudioCtx) return;
+                    if (!incomingOfferPayload) { stopIncomingRingtone(); return; }
                     if (window.orionPlayCallSound && window.orionPlayCallSound()) return;
                     const now = ringtoneAudioCtx.currentTime;
                     [523.25, 659.25].forEach((freq, idx) => {
@@ -5174,7 +5175,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                     });
                 };
                 playChime();
-                ringtoneInterval = setInterval(playChime, 2200);
+                ringtoneInterval = setInterval(playChime, 2600);
             } catch {}
         }
 
@@ -14052,26 +14053,26 @@ document.addEventListener('click', (e) => {
 /* ===== call sound (ringing + connected), header three-dots menu, profile picture refresh ===== */
 (function () {
     'use strict';
-    var SOUND_URL = '/call-sound.mp3', soundOk = true, outTimer = null, connectedFor = null;
+    var SOUND_URL = '/call-sound.mp3', soundOk = true, connectedFor = null, playing = [];
+    function stopAll() { playing.forEach(function (a) { try { a.pause(); a.currentTime = 0; } catch (e) {} }); playing = []; }
     window.orionPlayCallSound = function () {
         if (!soundOk) return false;
         try {
             var a = new Audio(SOUND_URL); a.volume = 0.9;
             a.addEventListener('error', function () { soundOk = false; });
+            a.addEventListener('ended', function () { playing = playing.filter(function (x) { return x !== a; }); });
+            playing.push(a);
             var p = a.play(); if (p && p.catch) p.catch(function () {});
             return true;
         } catch (e) { return false; }
     };
-    window.orionStartOutgoingRing = function () {
-        window.orionStopOutgoingRing(); connectedFor = null;
-        window.orionPlayCallSound();
-        outTimer = setInterval(window.orionPlayCallSound, 2200);
-    };
-    window.orionStopOutgoingRing = function () { if (outTimer) { clearInterval(outTimer); outTimer = null; } };
+    /* outgoing call: the sound is played ONCE when the call starts, no loop */
+    window.orionStartOutgoingRing = function () { connectedFor = null; window.orionPlayCallSound(); };
+    window.orionStopOutgoingRing = function () { stopAll(); };
+    /* connected: played once per call */
     window.orionCallConnected = function () {
         if (typeof activeCall === 'undefined' || !activeCall || connectedFor === activeCall.callId) return;
-        connectedFor = activeCall.callId;
-        window.orionStopOutgoingRing(); window.orionPlayCallSound();
+        connectedFor = activeCall.callId; window.orionPlayCallSound();
     };
 
     /* three-dots menu */

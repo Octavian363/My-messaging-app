@@ -4294,6 +4294,52 @@ html:not([data-layout="discord"]) .chat-input-row.has-text > #btnVoiceRecord { d
 #v10MoreMenu button { display: flex; align-items: center; gap: 12px; width: 100%; background: transparent; border: none; color: var(--text-main); font-size: 0.92rem; padding: 10px 12px; border-radius: 10px; cursor: pointer; text-align: left; }
 #v10MoreMenu button:hover { background: var(--bg-hover); }
 #v10MoreMenu button svg, #v10MoreMenu button .orion-icon { width: 20px; height: 20px; color: var(--text-muted); flex-shrink: 0; }
+
+/* =========================================================================
+   POLISH: WhatsApp and Discord layouts (desktop only, no animations)
+   ========================================================================= */
+@media (min-width: 721px) {
+    /* ---------- WhatsApp ---------- */
+    html[data-layout="whatsapp"] #messagesContainer {
+        background-color: var(--bg-chat) !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320' fill='none' stroke='%238696a0' stroke-opacity='0.075' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M40 52c-12-9-20-17-20-26a11 11 0 0 1 20-6 11 11 0 0 1 20 6c0 9-8 17-20 26z' transform='translate(0 8)'/%3E%3Cpath d='M150 36l6 13 14 2-10 10 3 14-13-7-13 7 3-14-10-10 14-2z'/%3E%3Cpath d='M250 30h40a8 8 0 0 1 8 8v22a8 8 0 0 1-8 8h-22l-12 10v-10h-6a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8z'/%3E%3Ccircle cx='60' cy='150' r='22'/%3E%3Cpath d='M50 157c3 5 7 7 10 7s7-2 10-7M52 142h.01M68 142h.01'/%3E%3Cpath d='M130 130h20l5-8h22l5 8h20a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6h-72a6 6 0 0 1-6-6v-36a6 6 0 0 1 6-6z'/%3E%3Ccircle cx='166' cy='154' r='12'/%3E%3Cpath d='M262 120v50M262 120l24-6v44'/%3E%3Ccircle cx='254' cy='172' r='8'/%3E%3Ccircle cx='278' cy='160' r='8'/%3E%3Cpath d='M40 250l34-16-14 40-8-16z'/%3E%3Cpath d='M150 270a22 22 0 0 1 44 0v10h-44zM164 288a8 8 0 0 0 16 0'/%3E%3Cpath d='M250 250c0-12 22-12 22 0 0 8-11 8-11 18M261 282h.01'/%3E%3C/svg%3E") !important;
+        background-size: 230px 230px !important;
+    }
+    html[data-layout="whatsapp"][data-theme="light"] #messagesContainer { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320' fill='none' stroke='%23667781' stroke-opacity='0.1' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M40 52c-12-9-20-17-20-26a11 11 0 0 1 20-6 11 11 0 0 1 20 6c0 9-8 17-20 26z' transform='translate(0 8)'/%3E%3Cpath d='M150 36l6 13 14 2-10 10 3 14-13-7-13 7 3-14-10-10 14-2z'/%3E%3Cpath d='M250 30h40a8 8 0 0 1 8 8v22a8 8 0 0 1-8 8h-22l-12 10v-10h-6a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8z'/%3E%3Ccircle cx='60' cy='150' r='22'/%3E%3Cpath d='M50 157c3 5 7 7 10 7s7-2 10-7M52 142h.01M68 142h.01'/%3E%3Cpath d='M130 130h20l5-8h22l5 8h20a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6h-72a6 6 0 0 1-6-6v-36a6 6 0 0 1 6-6z'/%3E%3Ccircle cx='166' cy='154' r='12'/%3E%3Cpath d='M262 120v50M262 120l24-6v44'/%3E%3Ccircle cx='254' cy='172' r='8'/%3E%3Ccircle cx='278' cy='160' r='8'/%3E%3Cpath d='M40 250l34-16-14 40-8-16z'/%3E%3Cpath d='M150 270a22 22 0 0 1 44 0v10h-44zM164 288a8 8 0 0 0 16 0'/%3E%3Cpath d='M250 250c0-12 22-12 22 0 0 8-11 8-11 18M261 282h.01'/%3E%3C/svg%3E") !important; }
+    /* solid bubbles with small tails, like the app */
+    html[data-layout="whatsapp"] .msg-bubble:not(.v10-sticker) { position: relative; box-shadow: var(--shadow-bubble) !important; }
+    html[data-layout="whatsapp"] .msg-row-outer.sent .msg-bubble:not(.v10-sticker) { background: var(--bg-bubble-sent) !important; color: var(--text-main); border-top-right-radius: 2px !important; }
+    html[data-layout="whatsapp"] .msg-row-outer.received .msg-bubble:not(.v10-sticker) { background: var(--bg-bubble-received) !important; border-top-left-radius: 2px !important; }
+    html[data-layout="whatsapp"] .msg-row-outer.sent .msg-bubble:not(.v10-sticker)::before,
+    html[data-layout="whatsapp"] .msg-row-outer.received .msg-bubble:not(.v10-sticker)::before { content: ''; position: absolute; top: 0; width: 9px; height: 12px; }
+    html[data-layout="whatsapp"] .msg-row-outer.sent .msg-bubble:not(.v10-sticker)::before { right: -8px; background: var(--bg-bubble-sent); clip-path: polygon(0 0, 100% 0, 0 100%); }
+    html[data-layout="whatsapp"] .msg-row-outer.received .msg-bubble:not(.v10-sticker)::before { left: -8px; background: var(--bg-bubble-received); clip-path: polygon(100% 0, 0 0, 100% 100%); }
+    /* chat list: full-width rows with hairlines, like the app */
+    html[data-layout="whatsapp"] #sidebarContactContainer .contact-item { position: relative; margin: 0 !important; border-radius: 0 !important; padding: 10px 16px !important; border: none !important; }
+    html[data-layout="whatsapp"] #sidebarContactContainer .contact-item::after { content: ''; position: absolute; left: 74px; right: 0; bottom: 0; border-bottom: 1px solid var(--border-subtle); }
+    html[data-layout="whatsapp"] #sidebarContactContainer .contact-item.active { background: var(--bg-active) !important; }
+    html[data-layout="whatsapp"] #sidebarContactContainer .contact-item.active .contact-name { color: var(--text-main) !important; }
+    html[data-layout="whatsapp"] #sidebarContactContainer .contact-item:hover:not(.active) { background: var(--bg-hover) !important; }
+    html[data-layout="whatsapp"] .main-header, html[data-layout="whatsapp"] .sidebar-header-row { box-shadow: none !important; }
+
+    /* ---------- Discord ---------- */
+    html[data-layout="discord"] { --accent: #5865f2; --accent-hover: #4752c4; --accent-soft: rgba(88, 101, 242, 0.18); }
+    html[data-layout="discord"] .v9-rail { padding-top: 12px; gap: 8px; }
+    html[data-layout="discord"] .v9-rail button { position: relative; border-radius: 50% !important; background: var(--bg-hover); }
+    html[data-layout="discord"] .v9-rail button:hover { border-radius: 16px !important; background: var(--accent); color: #fff; }
+    html[data-layout="discord"] .v9-rail .v9-rail-home { border-radius: 16px !important; }
+    html[data-layout="discord"] .v9-rail .v9-rail-home::before { content: ''; position: absolute; left: -12px; top: 50%; transform: translateY(-50%); width: 4px; height: 36px; border-radius: 0 4px 4px 0; background: var(--text-main); }
+    html[data-layout="discord"] #sidebarContactContainer::before { content: 'Direct messages'; display: block; padding: 14px 14px 6px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); }
+    html[data-layout="discord"] #sidebarContactContainer .contact-item { border-radius: 6px !important; margin: 1px 8px !important; }
+    html[data-layout="discord"] #sidebarContactContainer .contact-item:hover:not(.active) { background: var(--bg-hover) !important; }
+    html[data-layout="discord"] #sidebarContactContainer .contact-item.active { background: var(--bg-active) !important; }
+    html[data-layout="discord"] #sidebarContactContainer .contact-item.active .contact-name { color: var(--text-white) !important; }
+    html[data-layout="discord"] .main-header { box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18) !important; }
+    html[data-layout="discord"] .msg-row-outer { border-radius: 0; padding-top: 2px; padding-bottom: 2px; }
+    html[data-layout="discord"] .msg-row-outer:hover { background: rgba(127, 127, 127, 0.07); }
+    html[data-layout="discord"] .msg-sender-name { font-weight: 600; }
+    html[data-layout="discord"] .chat-input-row { border-radius: 8px !important; margin: 0 16px 18px !important; }
+}
 </style>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4c7ef3">

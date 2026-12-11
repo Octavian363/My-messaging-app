@@ -281,6 +281,15 @@ function pushRealtimeEvent(targetPhones, eventName, payload) {
     }
 }
 
+function broadcastEventToAll(eventName, payload) {
+    const serialized = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
+    for (const [, clients] of sseClients.entries()) {
+        for (const res of clients) {
+            try { res.write(serialized); } catch { clients.delete(res); }
+        }
+    }
+}
+
 function broadcastPresence(phone, online, lastSeen) {
     const serialized = `event: presence\ndata: ${JSON.stringify({ phone, online, lastSeen })}\n\n`;
     for (const [, clients] of sseClients.entries()) {
@@ -921,7 +930,8 @@ setInterval(async () => {
 // =========================================================================
 // ORION AI ENGINE
 // =========================================================================
-const apiKey = (process.env.GROQ_API_KEY || '').trim();
+const apiKey = (process.env.GROQ_API_KEY || '').trim().replace(/^["']+|["']+$/g, '').trim();
+let groqKeyBadUntil = 0;
 let cachedChatModels = [];
 let lastModelsFetchTime = 0;
 const inFlightAiRequests = new Set();
@@ -1004,7 +1014,7 @@ async function askOrionAI(chatMessages) {
         warnedNoGroqKey = true;
         console.warn('[ORION AI] GROQ_API_KEY is not set, so the slow backup engine is used. Add GROQ_API_KEY to the environment variables for fast answers.');
     }
-    if (apiKey) {
+    if (apiKey && Date.now() > groqKeyBadUntil) {
         const all = await getActiveGroqModels();
         const now = Date.now();
         let models = all.filter(id => (badGroqModels.get(id) || 0) < now);
@@ -1041,13 +1051,45 @@ async function askOrionAI(chatMessages) {
                     }
                 } else {
                     console.warn(`[ORION AI] Groq ${modelId} answered ${resp.status}`);
-                    if (resp.status === 401 || resp.status === 403) break; // wrong key: do not waste time on other models
+                    if (resp.status === 401 || resp.status === 403) {
+                        // wrong or revoked key: stop asking Groq for 10 minutes instead of failing on every message
+                        groqKeyBadUntil = Date.now() + 10 * 60 * 1000;
+                        console.error('[ORION AI] Groq rejected GROQ_API_KEY (401). Create a new key at console.groq.com and set it as GROQ_API_KEY (without quotes).');
+                        break;
+                    }
                     badGroqModels.set(modelId, Date.now() + (resp.status === 429 ? 60 * 1000 : 30 * 60 * 1000));
                 }
             } catch (err) {
                 badGroqModels.set(modelId, Date.now() + 60 * 1000);
             }
         }
+    }
+
+    if (process.env.GEMINI_API_KEY) {
+        try {
+            const sys = chatMessages.filter(m => m.role === 'system').map(m => m.content).join('\n');
+            const contents = chatMessages.filter(m => m.role !== 'system').map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m.content || '') }] }));
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    ...(sys ? { systemInstruction: { parts: [{ text: sys }] } } : {}),
+                    contents,
+                    generationConfig: { temperature: 0.5, maxOutputTokens: 900, thinkingConfig: { thinkingBudget: 0 } }
+                }),
+                signal: AbortSignal.timeout(10000)
+            });
+            if (resp.ok) {
+                const data = await resp.json();
+                const content = cleanModelOutput(data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join(''));
+                if (content) {
+                    console.log('[ORION AI] Replied using Gemini');
+                    return content;
+                }
+            } else {
+                console.warn(`[ORION AI] Gemini answered ${resp.status}`);
+            }
+        } catch {}
     }
 
     try {
@@ -1827,6 +1869,7 @@ app.post('/api/accounts/update', requireAuth, (req, res) => {
 
         db.run("UPDATE accounts SET name = ?, avatar = ?, description = ? WHERE phone = ?", [name, avatar, description, phone], function(err) {
             if (err || this.changes === 0) return res.json({ success: false });
+            broadcastEventToAll('profile_updated', { phone });
             res.json({
                 success: true,
                 user: {

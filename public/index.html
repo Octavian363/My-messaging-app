@@ -4284,6 +4284,16 @@ html:not([data-layout="discord"]) .chat-input-row.has-text > #btnVoiceRecord { d
 .v10-actions { display: flex; gap: 8px; margin-top: 10px; }
 .v10-actions button { flex: 1; }
 @media (max-width: 768px) { #v10Picker { width: 100%; height: min(380px, 55vh); } }
+
+/* chat header: only call + video call are visible, everything else is in the three-dots menu */
+#headerCallActions > button.v10-hide { display: none !important; }
+#headerCallActions { position: relative; }
+#v10MoreBtn svg { width: 20px; height: 20px; }
+#v10MoreMenu { display: none; position: absolute; top: calc(100% + 8px); right: 0; min-width: 220px; z-index: 80; background: var(--bg-panels); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 6px; }
+#v10MoreMenu.open { display: block; }
+#v10MoreMenu button { display: flex; align-items: center; gap: 12px; width: 100%; background: transparent; border: none; color: var(--text-main); font-size: 0.92rem; padding: 10px 12px; border-radius: 10px; cursor: pointer; text-align: left; }
+#v10MoreMenu button:hover { background: var(--bg-hover); }
+#v10MoreMenu button svg, #v10MoreMenu button .orion-icon { width: 20px; height: 20px; color: var(--text-muted); flex-shrink: 0; }
 </style>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4c7ef3">
@@ -5147,6 +5157,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 ringtoneAudioCtx = new AudioCtx();
                 const playChime = () => {
                     if (!ringtoneAudioCtx) return;
+                    if (window.orionPlayCallSound && window.orionPlayCallSound()) return;
                     const now = ringtoneAudioCtx.currentTime;
                     [523.25, 659.25].forEach((freq, idx) => {
                         const osc = ringtoneAudioCtx.createOscillator();
@@ -5168,6 +5179,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
         }
 
         function stopIncomingRingtone() {
+            try { window.orionStopOutgoingRing && window.orionStopOutgoingRing(); } catch {}
             if (ringtoneInterval) {
                 clearInterval(ringtoneInterval);
                 ringtoneInterval = null;
@@ -6054,6 +6066,10 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 } catch {}
             });
 
+            sseSource.addEventListener('profile_updated', () => {
+                try { window.orionRefreshAvatars && window.orionRefreshAvatars(); } catch {}
+            });
+
             sseSource.addEventListener('sidebar_refresh', async () => {
                 await fetchInitialLists();
                 renderSidebar();
@@ -6705,6 +6721,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                     updateProfileHeaderUI();
                     closeModal('modalSettings');
                     showToast("Profile updated!");
+                    try { window.orionRefreshAvatars && window.orionRefreshAvatars(); } catch {}
                 } else {
                     showToast("Failed to save profile.", true);
                 }
@@ -8054,6 +8071,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 renderRemotePeerTile(peerPhone, rStream);
 
                 if (activeCall) {
+                    try { window.orionCallConnected && window.orionCallConnected(); } catch {}
                     const count = remoteStreams.size;
                     document.getElementById('callStatusText').innerText = activeCall.isGroup
                         ? `Group Call (${count + 1} participants)`
@@ -8129,6 +8147,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
 
                 clearAllRemotePeerTiles();
                 showCallOverlay(activeChat.name, activeChat.avatar, isGroup ? `Calling ${targetPeers.length} group member(s)...` : 'Calling...');
+                try { window.orionStartOutgoingRing && window.orionStartOutgoingRing(); } catch {}
 
                 const localVid = document.getElementById('localVideoElement');
                 if (actualVideo) {
@@ -14027,6 +14046,91 @@ document.addEventListener('click', (e) => {
     }
     setInterval(function () { build(); watch(); }, 1500);
     document.addEventListener('DOMContentLoaded', function () { build(); watch(); });
+})();
+</script>
+<script>
+/* ===== call sound (ringing + connected), header three-dots menu, profile picture refresh ===== */
+(function () {
+    'use strict';
+    var SOUND_URL = '/call-sound.mp3', soundOk = true, outTimer = null, connectedFor = null;
+    window.orionPlayCallSound = function () {
+        if (!soundOk) return false;
+        try {
+            var a = new Audio(SOUND_URL); a.volume = 0.9;
+            a.addEventListener('error', function () { soundOk = false; });
+            var p = a.play(); if (p && p.catch) p.catch(function () {});
+            return true;
+        } catch (e) { return false; }
+    };
+    window.orionStartOutgoingRing = function () {
+        window.orionStopOutgoingRing(); connectedFor = null;
+        window.orionPlayCallSound();
+        outTimer = setInterval(window.orionPlayCallSound, 2200);
+    };
+    window.orionStopOutgoingRing = function () { if (outTimer) { clearInterval(outTimer); outTimer = null; } };
+    window.orionCallConnected = function () {
+        if (typeof activeCall === 'undefined' || !activeCall || connectedFor === activeCall.callId) return;
+        connectedFor = activeCall.callId;
+        window.orionStopOutgoingRing(); window.orionPlayCallSound();
+    };
+
+    /* three-dots menu */
+    var DOTS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+    function icon(n) { try { return typeof orionIcon === 'function' ? orionIcon(n) : ''; } catch (e) { return ''; } }
+    function buildMore() {
+        var box = document.getElementById('headerCallActions');
+        if (!box || document.getElementById('v10MoreBtn')) return;
+        var btns = box.querySelectorAll('button.call-icon-btn');
+        var items = [];
+        Array.prototype.forEach.call(btns, function (b) {
+            var t = b.getAttribute('title') || '';
+            if (/Voice Call|Video Call/i.test(t)) return;
+            b.classList.add('v10-hide');
+            var label = t.replace(/\s*\(.*\)\s*$/, '');
+            if (/AI Summary/i.test(t)) label = 'AI summary';
+            else if (/Statistics/i.test(t)) label = 'Chat statistics';
+            else if (/Export/i.test(t)) label = 'Export chat';
+            items.push({ label: label, icon: (b.querySelector('[data-icon]') || {}).dataset ? b.querySelector('[data-icon]').dataset.icon : '', run: b });
+        });
+        var more = document.createElement('button'); more.type = 'button'; more.className = 'call-icon-btn'; more.id = 'v10MoreBtn'; more.title = 'More'; more.innerHTML = DOTS;
+        var menu = document.createElement('div'); menu.id = 'v10MoreMenu';
+        items.forEach(function (it) {
+            var r = document.createElement('button'); r.type = 'button'; r.innerHTML = icon(it.icon) + '<span>' + it.label + '</span>';
+            r.onclick = function (e) { e.stopPropagation(); menu.classList.remove('open'); it.run.click(); };
+            menu.appendChild(r);
+        });
+        more.onclick = function (e) { e.stopPropagation(); menu.classList.toggle('open'); };
+        box.appendChild(more); box.appendChild(menu);
+        document.addEventListener('click', function (e) { if (!e.target.closest('#v10MoreMenu')) menu.classList.remove('open'); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menu.classList.remove('open'); });
+        try { if (typeof orionHydrateIcons === 'function') orionHydrateIcons(menu); } catch (e) {}
+    }
+    setInterval(buildMore, 1000); document.addEventListener('DOMContentLoaded', buildMore);
+
+    /* change of profile picture / name: refresh it everywhere */
+    window.orionRefreshAvatars = async function () {
+        try { await fetchInitialLists(); } catch (e) {}
+        try {
+            var me = allAccounts.find(function (x) { return x.phone === currentUser.phone; });
+            if (me && (me.avatar !== currentUser.avatar || me.name !== currentUser.name)) {
+                currentUser.avatar = me.avatar; currentUser.name = me.name;
+                var tm = document.getElementById('topMainAvatar'); if (tm) tm.style.backgroundImage = 'url(' + (me.avatar || '2.png') + ')';
+                var tn = document.getElementById('topMainName'); if (tn) tn.innerText = me.name;
+            }
+            if (activeChat && activeChat.type === 'user') {
+                var u = allAccounts.find(function (x) { return x.phone === activeChat.id; }) || contacts.find(function (x) { return x.phone === activeChat.id; });
+                if (u) {
+                    activeChat.avatar = u.avatar; activeChat.name = u.name || activeChat.name;
+                    var av = document.getElementById('currentChatAvatar'), nm = document.getElementById('currentChatName');
+                    if (nm) nm.innerText = activeChat.name;
+                    if (av) { if (u.avatar) { av.style.backgroundImage = 'url(' + u.avatar + ')'; av.innerText = ''; } else { av.style.backgroundImage = 'none'; av.innerText = String(activeChat.name || '?').charAt(0).toUpperCase(); } }
+                }
+            }
+        } catch (e) {}
+        try { renderSidebar(); } catch (e) {}
+        try { renderMessages(false); } catch (e) {}
+        try { if (window.loadStoriesStrip) window.loadStoriesStrip(); } catch (e) {}
+    };
 })();
 </script>
 </body>

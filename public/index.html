@@ -4806,6 +4806,9 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
             <button class="call-btn" id="btnToggleMic" title="Mute / Unmute Mic" onclick="toggleCallMic()">
                 <img src="4.png" alt="Mute / Unmute" class="call-overlay-icon">
             </button>
+            <button class="call-btn" id="btnToggleDeafen" title="Deafen / Undeafen" onclick="toggleCallDeafen()">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>
+            </button>
             <button class="call-btn" id="btnToggleCam" title="Toggle Video" onclick="toggleCallCam()">
                 <img src="1.png" alt="Toggle Video" class="call-overlay-icon">
             </button>
@@ -5047,6 +5050,13 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 <div class="twofa-header-row">
                     <span style="font-size:0.8rem; font-weight:600; color:var(--text-white);">App Lock PIN</span><button type="button" onclick="configureAppLockPin()" class="btn btn-secondary" style="width:auto; padding:5px 10px; font-size:0.74rem; margin-right:6px;">Set PIN</button></div><div class="twofa-header-row" style="margin-top:8px;"><span style="font-size:0.8rem; font-weight:600; color:var(--text-white);">Browser Notifications</span>
                     <button type="button" onclick="requestBrowserNotifications()" class="btn btn-secondary" style="width:auto; padding:5px 10px; font-size:0.74rem;">Enable</button>
+                </div>
+                <div style="border-top:1px solid var(--border-subtle); margin-top:10px; padding-top:10px;">
+                    <div class="twofa-header-row">
+                        <span style="font-size:0.8rem; font-weight:600; color:var(--text-white);">Sound effects</span>
+                        <button type="button" id="sfxToggleBtn" class="btn btn-secondary" style="width:auto; padding:5px 10px; font-size:0.74rem;">On</button>
+                    </div>
+                    <input type="range" id="sfxVolume" min="0" max="100" value="60" aria-label="Sound effects volume" style="width:100%; margin-top:8px;">
                 </div>
                 <div style="border-top:1px solid var(--border-subtle); margin-top:10px; padding-top:10px;">
                     <div class="twofa-header-row">
@@ -6306,6 +6316,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 if (grpData.success) {
                     groups = grpData.groups.filter(g => g.members.includes(currentUser.phone));
                 }
+                try { window.orionFillDefaultAvatars && window.orionFillDefaultAvatars(); } catch {}
                 renderSidebar();
             } catch {}
         }
@@ -6340,7 +6351,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
             if (!currentUser) return;
             document.getElementById('topMainName').innerText = currentUser.name;
             document.getElementById('topMainPhone').innerText = currentUser.phone;
-            const av = currentUser.avatar || '2.png';
+            const av = currentUser.avatar || (window.orionDefaultAvatar ? window.orionDefaultAvatar(currentUser.phone) : '2.png');
             document.getElementById('topMainAvatar').style.backgroundImage = `url(${av})`;
             document.getElementById('settingsAvatarPreview').style.backgroundImage = `url(${av})`;
             document.getElementById('settingsName').value = currentUser.name;
@@ -8383,6 +8394,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
             isMicMuted = !isMicMuted;
             localStream.getAudioTracks().forEach(track => { track.enabled = !isMicMuted; });
             document.getElementById('btnToggleMic').classList.toggle('disabled-state', isMicMuted);
+            try { window.orionSfx && window.orionSfx.play(isMicMuted ? 'mute' : 'unmute'); } catch {}
         }
 
         async function toggleCallCam() {
@@ -8414,6 +8426,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
         }
 
         function endCurrentCall(notifyPeers = true) {
+            try { window.orionCallEnded && window.orionCallEnded(); } catch {}
             stopIncomingRingtone();
             if (screenStream) {
                 screenStream.getTracks().forEach(t => t.stop());
@@ -8584,23 +8597,12 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
 <script>
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 
-function playNotificationSound(isMention = false) {
+function playNotificationSound(isMention = false, chatId = null, fromAi = false) {
     try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
-        (isMention ? [660, 880] : [587.33]).forEach((f, i) => {
-            const osc = ctx.createOscillator(), gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(f, now + i * 0.1);
-            gain.gain.setValueAtTime(0.001, now + i * 0.1);
-            gain.gain.exponentialRampToValueAtTime(0.08, now + i * 0.1 + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.22);
-            osc.connect(gain); gain.connect(ctx.destination);
-            osc.start(now + i * 0.1); osc.stop(now + i * 0.1 + 0.24);
-        });
-        setTimeout(() => ctx.close().catch(() => {}), 500);
+        if (window.orionSfx) {
+            const inChat = chatId && typeof activeChat !== 'undefined' && activeChat && String(activeChat.id) === String(chatId) && !document.hidden;
+            window.orionSfx.play(fromAi ? 'ai' : isMention ? 'mention' : inChat ? 'receive' : 'notify');
+        }
     } catch {}
 }
 
@@ -8621,7 +8623,7 @@ function notifyIncomingMessage(msg) {
     const headline = kind === 'everyone' ? `${msg.senderName} mentioned everyone`
         : kind === 'admins' ? `${msg.senderName} called the admins`
         : kind ? `${msg.senderName} mentioned you` : '';
-    playNotificationSound(Boolean(kind));
+    playNotificationSound(Boolean(kind), chatId, msg.sender === 'orion');
     if (headline) showToast(`${headline}!`);
     if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
         const blurred = localStorage.getItem('orion_privacy_blur') === '1';
@@ -12626,6 +12628,7 @@ async function revokeOtherSessions() {
             });
             const data = await res.json();
             out.textContent = data.result || 'Could not generate summary.';
+            if (data.result && window.orionSfx) window.orionSfx.play('ai');
         } catch {
             out.textContent = 'Error contacting Orion AI.';
         }
@@ -14161,7 +14164,7 @@ document.addEventListener('click', (e) => {
             var me = allAccounts.find(function (x) { return x.phone === currentUser.phone; });
             if (me && (me.avatar !== currentUser.avatar || me.name !== currentUser.name)) {
                 currentUser.avatar = me.avatar; currentUser.name = me.name;
-                var tm = document.getElementById('topMainAvatar'); if (tm) tm.style.backgroundImage = 'url(' + (me.avatar || '2.png') + ')';
+                var tm = document.getElementById('topMainAvatar'); if (tm) tm.style.backgroundImage = 'url(' + (me.avatar || window.orionDefaultAvatar(currentUser.phone)) + ')';
                 var tn = document.getElementById('topMainName'); if (tn) tn.innerText = me.name;
             }
             if (activeChat && activeChat.type === 'user') {
@@ -14177,6 +14180,134 @@ document.addEventListener('click', (e) => {
         try { renderSidebar(); } catch (e) {}
         try { renderMessages(false); } catch (e) {}
         try { if (window.loadStoriesStrip) window.loadStoriesStrip(); } catch (e) {}
+    };
+})();
+</script>
+<script>
+/* ===== default avatars, sound effects, deafen ===== */
+(function () {
+    'use strict';
+
+    /* ---------- default avatars (cobalt, white, gold) ---------- */
+    function hash(str) { var h = 0; str = String(str); for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0; return h; }
+    window.orionDefaultAvatar = function (seed) { return '/avatars/d' + (hash(seed) % 4 + 1) + '.svg'; };
+    window.orionFillDefaultAvatars = function () {
+        try { (allAccounts || []).forEach(function (a) { if (a && !a.avatar) a.avatar = window.orionDefaultAvatar(a.phone); }); } catch (e) {}
+        try { (contacts || []).forEach(function (a) { if (a && !a.avatar) a.avatar = window.orionDefaultAvatar(a.phone); }); } catch (e) {}
+        try { (groups || []).forEach(function (g) { if (g && !g.avatar) g.avatar = window.orionDefaultAvatar('g' + (g.id || g.name)); }); } catch (e) {}
+    };
+    var baseSidebar = window.renderSidebar;
+    if (typeof baseSidebar === 'function') window.renderSidebar = function () { window.orionFillDefaultAvatars(); return baseSidebar.apply(this, arguments); };
+
+    /* ---------- sound effects (synthesised, no audio files) ---------- */
+    var ctx = null, master = null;
+    function enabled() { try { return localStorage.getItem('orion_sfx') !== '0'; } catch (e) { return true; } }
+    function volume() { try { var v = parseInt(localStorage.getItem('orion_sfx_vol'), 10); return isNaN(v) ? 0.6 : v / 100; } catch (e) { return 0.6; } }
+    function ac() {
+        if (!ctx) {
+            var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+            ctx = new C(); master = ctx.createGain(); master.connect(ctx.destination);
+        }
+        if (ctx.state === 'suspended') ctx.resume().catch(function () {});
+        master.gain.value = volume();
+        return ctx;
+    }
+    function tone(f, t0, dur, o) {
+        o = o || {};
+        var osc = ctx.createOscillator(), g = ctx.createGain(), v = o.vol || 0.1;
+        osc.type = o.type || 'sine';
+        osc.frequency.setValueAtTime(f, t0);
+        if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(v, t0 + (o.attack || 0.008));
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g); g.connect(master); osc.start(t0); osc.stop(t0 + dur + 0.03);
+    }
+    function bell(f, t0, dur, v) { tone(f, t0, dur, { vol: v }); tone(f * 2.76, t0, dur * 0.55, { vol: v * 0.3 }); }
+    var SOUNDS = {
+        send: function (t) { tone(540, t, 0.1, { to: 360, vol: 0.11 }); },
+        receive: function (t) { tone(620, t, 0.12, { to: 900, vol: 0.1 }); },
+        notify: function (t) { tone(784, t, 0.3, { type: 'triangle', vol: 0.09 }); tone(1047, t + 0.11, 0.42, { type: 'triangle', vol: 0.09 }); },
+        mention: function (t) { [784, 1047, 1319].forEach(function (f, i) { tone(f, t + i * 0.1, 0.34, { type: 'triangle', vol: 0.1 }); }); },
+        join: function (t) { [440, 587, 784].forEach(function (f, i) { tone(f, t + i * 0.085, 0.16, { type: 'sine', vol: 0.11 }); }); },
+        leave: function (t) { [784, 587, 392].forEach(function (f, i) { tone(f, t + i * 0.085, 0.16, { type: 'sine', vol: 0.11 }); }); },
+        mute: function (t) { tone(330, t, 0.07, { to: 210, type: 'triangle', vol: 0.14 }); },
+        unmute: function (t) { tone(420, t, 0.07, { to: 640, type: 'triangle', vol: 0.14 }); },
+        deafen: function (t) { tone(280, t, 0.07, { to: 190, type: 'triangle', vol: 0.14 }); tone(240, t + 0.1, 0.08, { to: 160, type: 'triangle', vol: 0.14 }); },
+        undeafen: function (t) { tone(380, t, 0.07, { to: 520, type: 'triangle', vol: 0.14 }); tone(520, t + 0.1, 0.08, { to: 720, type: 'triangle', vol: 0.14 }); },
+        ai: function (t) { [1047, 1319, 1568, 2093].forEach(function (f, i) { bell(f, t + i * 0.07, 0.6, 0.06); }); }
+    };
+    window.orionSfx = {
+        play: function (name) {
+            if (!enabled() || !SOUNDS[name]) return false;
+            try { var c = ac(); if (!c) return false; SOUNDS[name](c.currentTime + 0.01); return true; } catch (e) { return false; }
+        }
+    };
+
+    /* settings: on/off + volume */
+    function bindSettings() {
+        var btn = document.getElementById('sfxToggleBtn'), rng = document.getElementById('sfxVolume');
+        if (!btn || btn.dataset.bound) return; btn.dataset.bound = '1';
+        function paint() { btn.textContent = enabled() ? 'On' : 'Off'; }
+        paint();
+        try { rng.value = String(Math.round(volume() * 100)); } catch (e) {}
+        btn.onclick = function () { try { localStorage.setItem('orion_sfx', enabled() ? '0' : '1'); } catch (e) {} paint(); window.orionSfx.play('notify'); };
+        rng.oninput = function () { try { localStorage.setItem('orion_sfx_vol', rng.value); } catch (e) {} };
+        rng.onchange = function () { window.orionSfx.play('send'); };
+    }
+    setInterval(bindSettings, 1000);
+
+    /* ---------- hooks: sent message ---------- */
+    function wrap(name, test) {
+        var f = window[name]; if (typeof f !== 'function' || f.__sfx) return;
+        var w = function () {
+            var play = test ? test.apply(this, arguments) : true;
+            var r = f.apply(this, arguments);
+            if (play) window.orionSfx.play('send');
+            return r;
+        };
+        w.__sfx = true; window[name] = w;
+    }
+    function wrapAll() {
+        wrap('sendMessage', function () { var i = document.getElementById('userInput'); return !!(i && i.value.trim()); });
+        wrap('sendRichAttachmentMessage');
+    }
+    wrapAll(); setInterval(wrapAll, 1500);
+
+    /* ---------- call: join / leave sounds ---------- */
+    window.orionCallConnected = function () {
+        if (typeof activeCall === 'undefined' || !activeCall || window.__orionJoined === activeCall.callId) return;
+        window.__orionJoined = activeCall.callId;
+        if (window.orionStopOutgoingRing) window.orionStopOutgoingRing();
+        window.orionSfx.play('join');
+    };
+    window.orionCallEnded = function () {
+        var had = (typeof activeCall !== 'undefined' && activeCall);
+        window.orionResetDeafen();
+        if (had) window.orionSfx.play('leave');
+    };
+
+    /* ---------- deafen (mutes everyone you hear, and your own microphone) ---------- */
+    var deafened = false, micBefore = false;
+    function applyDeafen() {
+        Array.prototype.forEach.call(document.querySelectorAll('#remoteParticipantsGrid video, #remoteParticipantsGrid audio'), function (v) { v.muted = deafened; });
+    }
+    setInterval(function () { if (deafened) applyDeafen(); }, 700);
+    window.toggleCallDeafen = function () {
+        if (typeof localStream === 'undefined' || !localStream) return;
+        deafened = !deafened;
+        var micBtn = document.getElementById('btnToggleMic'), dBtn = document.getElementById('btnToggleDeafen');
+        if (deafened) { micBefore = isMicMuted; isMicMuted = true; }
+        else { isMicMuted = micBefore; }
+        localStream.getAudioTracks().forEach(function (t) { t.enabled = !isMicMuted; });
+        if (micBtn) micBtn.classList.toggle('disabled-state', isMicMuted);
+        if (dBtn) dBtn.classList.toggle('disabled-state', deafened);
+        applyDeafen();
+        window.orionSfx.play(deafened ? 'deafen' : 'undeafen');
+    };
+    window.orionResetDeafen = function () {
+        if (!deafened) return; deafened = false; applyDeafen();
+        var dBtn = document.getElementById('btnToggleDeafen'); if (dBtn) dBtn.classList.remove('disabled-state');
     };
 })();
 </script>

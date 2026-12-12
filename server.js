@@ -1150,7 +1150,27 @@ setInterval(() => {
 // =========================================================================
 const publicDir = path.join(__dirname, 'public');
 if (fs.existsSync(publicDir)) {
-    app.use(express.static(publicDir));
+    
+// Default avatars (cobalt, white, gold) for users and groups without a picture
+const DEFAULT_AVATARS = (() => {
+    const sp = (x, y, r, fill) => `<path d="M0 -1C.07 -.4 .4 -.07 1 0C.4 .07 .07 .4 0 1C-.07 .4 -.4 .07 -1 0C-.4 -.07 -.07 -.4 0 -1Z" transform="translate(${x} ${y}) scale(${r})" fill="${fill}"/>`;
+    const wrap = (body, defs = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs>${defs}</defs>${body}</svg>`;
+    const cobalt = '<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a56cf"/><stop offset="1" stop-color="#173a9b"/></linearGradient>';
+    const gold = '<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc83d"/><stop offset="1" stop-color="#f0a81a"/></linearGradient>';
+    return {
+        'd1.svg': wrap(`<rect width="128" height="128" fill="url(#g)"/>${sp(64, 64, 38, '#fff')}<circle cx="100" cy="28" r="5" fill="#f5b82e"/><circle cx="28" cy="100" r="3.5" fill="#f5b82e"/>`, cobalt),
+        'd2.svg': wrap(`<rect width="128" height="128" fill="#f3f6ff"/><circle cx="62" cy="66" r="34" fill="#1f47b4"/><circle cx="78" cy="54" r="30" fill="#f3f6ff"/>${sp(92, 88, 11, '#f5b82e')}${sp(40, 30, 6, '#f5b82e')}`),
+        'd3.svg': wrap(`<rect width="128" height="128" fill="url(#g)"/><ellipse cx="64" cy="66" rx="50" ry="17" fill="none" stroke="#f5b82e" stroke-width="5" transform="rotate(-24 64 66)"/><circle cx="64" cy="64" r="24" fill="#fff"/><circle cx="104" cy="44" r="6" fill="#f5b82e"/>`, cobalt),
+        'd4.svg': wrap(`<rect width="128" height="128" fill="url(#g)"/><circle cx="64" cy="64" r="34" fill="#fff"/>${sp(64, 64, 22, '#1f47b4')}<circle cx="100" cy="100" r="5" fill="#fff"/><circle cx="26" cy="30" r="4" fill="#fff"/>`, gold)
+    };
+})();
+app.get('/avatars/:file', (req, res) => {
+    const svg = Object.prototype.hasOwnProperty.call(DEFAULT_AVATARS, req.params.file) ? DEFAULT_AVATARS[req.params.file] : null;
+    if (!svg) return res.status(404).end();
+    res.set('Content-Type', 'image/svg+xml; charset=utf-8').set('Cache-Control', 'public, max-age=86400').send(svg);
+});
+
+app.use(express.static(publicDir));
 }
 // Only images, the pages and scripts of the site, the manifest and the service worker are public. The database, smth.txt, server.js and .env must never be downloadable.
 const PUBLIC_FILE = /^\/(sw\.js|manifest\.json|app\.js|developer\.js|peerjs\.min\.js|style\.css|developer\.html|invite\.html|[\w.-]+\.(png|jpe?g|gif|webp|svg|ico|mp3|wav|ogg))$/i;

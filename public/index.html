@@ -4340,6 +4340,52 @@ html:not([data-layout="discord"]) .chat-input-row.has-text > #btnVoiceRecord { d
     html[data-layout="discord"] .msg-sender-name { font-weight: 600; }
     html[data-layout="discord"] .chat-input-row { border-radius: 8px !important; margin: 0 16px 18px !important; }
 }
+
+/* ===== DISCORD-STYLE CALL UI (flat: no animation, no blur, no shadow) ===== */
+html .call-overlay { background: #1e1f22; }
+html .call-overlay .remote-video-container { background: #1e1f22; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+html .dc-call-top { position: absolute; top: 0; left: 0; right: 0; height: 48px; z-index: 6; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: #1e1f22; border-bottom: 1px solid #111214; color: #b5bac1; font-size: 0.95rem; }
+html .dc-call-top svg { flex: 0 0 auto; color: #b5bac1; }
+html .dc-call-title { color: #f2f3f5; font-weight: 600; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .dc-call-sep { width: 1px; height: 20px; background: #3f4147; }
+html .dc-call-time { color: #b5bac1; font-variant-numeric: tabular-nums; }
+html .dc-call-time.live { color: #23a559; }
+html .call-overlay .remote-participants-grid { position: absolute; inset: 48px 0 0 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; padding: 12px 12px 108px; }
+html .call-overlay .remote-peer-tile { background: #2b2d31; border-radius: 8px; border: none; box-shadow: none; flex: 1 1 320px; max-width: 760px; min-height: 180px; max-height: 70vh; aspect-ratio: 16 / 9; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+html .call-overlay .remote-peer-tile video { border-radius: 8px; }
+html .call-overlay .remote-peer-tile .peer-audio-avatar { width: 96px !important; height: 96px !important; border: none !important; font-size: 2.4rem; }
+html .call-overlay .remote-peer-badge { backdrop-filter: none; -webkit-backdrop-filter: none; left: 8px; bottom: 8px; background: #111214; color: #f2f3f5; border: none; border-radius: 4px; padding: 3px 8px; font-size: 0.85rem; font-weight: 600; box-shadow: none; }
+html .call-overlay .call-center-info { top: 50%; left: 50%; transform: translate(-50%, -50%); gap: 10px; }
+html .call-overlay .call-center-info .avatar-img { width: 120px !important; height: 120px !important; border: none !important; font-size: 3rem; }
+html .call-overlay #callPeerName { color: #f2f3f5 !important; font-size: 1.35rem !important; font-weight: 700 !important; }
+html .call-overlay .call-status-text { animation: none; color: #b5bac1; font-size: 0.95rem; }
+html .call-overlay #localVideoElement { bottom: 100px; right: 16px; width: 200px; height: 112px; border-radius: 8px; border: none; box-shadow: none; object-fit: cover; }
+html .call-overlay #localVideoElement.screen-share-mode { width: 240px; height: 135px; }
+html .call-overlay .call-control-bar { position: absolute; left: 0; right: 0; bottom: 0; transform: none; margin: 0; width: auto; height: 92px; padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 12px; background: #1e1f22; border: none; border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html .call-overlay .call-btn { width: 52px; height: 52px; border-radius: 50%; background: #2b2d31; color: #f2f3f5; border: none; box-shadow: none; transition: none; transform: none; display: inline-flex; align-items: center; justify-content: center; }
+html .call-overlay .call-btn:hover { background: #3a3c42; transform: none; }
+html .call-overlay .call-btn.disabled-state { background: #f2f3f5; color: #1e1f22; }
+html .call-overlay .call-btn.disabled-state .call-overlay-icon { filter: invert(1); }
+html .call-overlay .call-btn.disabled-state::after { background: #da373c; }
+html .call-overlay .call-btn.active-screen { background: #23a559; color: #fff; }
+html .call-overlay .call-btn.end-call { background: #da373c; color: #fff; width: 60px; border-radius: 26px; }
+html .call-overlay .call-btn.end-call:hover { background: #a12828; }
+html #modalIncomingCall .modal-content.dc-incoming { background: #111214; border: none; border-radius: 8px; box-shadow: none; max-width: 340px; padding: 28px 24px 22px; }
+html #modalIncomingCall .dc-incoming #incomingCallerAvatar { width: 96px !important; height: 96px !important; margin: 0 auto 14px auto !important; border: none; }
+html #modalIncomingCall .dc-incoming h3 { color: #f2f3f5; font-size: 1.3rem; margin: 0 0 4px; }
+html #modalIncomingCall .dc-incoming #incomingCallTypeLabel { color: #b5bac1 !important; font-weight: 500 !important; margin: 0 0 20px; }
+html #modalIncomingCall .dc-incoming .btn { border-radius: 24px; border: none; box-shadow: none; transition: none; padding: 11px 14px; font-weight: 600; }
+html #modalIncomingCall .dc-incoming .btn:hover { transform: none; filter: brightness(0.9); }
+html #modalIncomingCall .dc-incoming .btn[onclick^="acceptIncomingCall"] { background: #23a559 !important; }
+html #modalIncomingCall .dc-incoming .btn-danger { background: #da373c !important; color: #fff !important; }
+@media (max-width: 720px) {
+  html .call-overlay .remote-participants-grid { padding: 8px 8px 100px; }
+  html .call-overlay .remote-peer-tile { flex: 1 1 100%; max-width: none; aspect-ratio: auto; min-height: 160px; }
+  html .call-overlay #localVideoElement { width: 112px; height: 150px; right: 10px; bottom: 98px; }
+  html .call-overlay .call-control-bar { gap: 8px; padding: 0 8px; }
+  html .call-overlay .call-btn { width: 46px; height: 46px; }
+  html .call-overlay .call-btn.end-call { width: 54px; }
+}
 </style>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4c7ef3">
@@ -4776,7 +4822,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
 
     <!-- INCOMING CALL MODAL -->
     <div class="custom-gui-modal" id="modalIncomingCall" style="display: none; z-index: 19000;">
-        <div class="modal-content" style="text-align: center;">
+        <div class="modal-content dc-incoming" style="text-align: center;">
             <div class="avatar-img" id="incomingCallerAvatar" style="width: 72px; height: 72px; margin: 0 auto 14px auto;"></div>
             <h3 id="incomingCallerName">Caller</h3>
             <p id="incomingCallTypeLabel" class="modal-subtitle" style="color: var(--accent); font-weight: 500;">Incoming Call...</p>
@@ -4793,6 +4839,12 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
 
     <!-- FULLSCREEN ACTIVE CALL OVERLAY (WITH SCREEN SHARE) -->
     <div class="call-overlay" id="callOverlay">
+        <div class="dc-call-top" id="dcCallTop">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+            <span class="dc-call-title" id="dcCallTitle">Call</span>
+            <span class="dc-call-sep"></span>
+            <span class="dc-call-time" id="dcCallTime"></span>
+        </div>
         <div class="remote-video-container">
             <div class="remote-participants-grid" id="remoteParticipantsGrid"></div>
             <div class="call-center-info" id="callCenterInfo">
@@ -14309,6 +14361,24 @@ document.addEventListener('click', (e) => {
         if (!deafened) return; deafened = false; applyDeafen();
         var dBtn = document.getElementById('btnToggleDeafen'); if (dBtn) dBtn.classList.remove('disabled-state');
     };
+})();
+</script>
+<script>
+/* Discord-style call header: title + live timer (polling, no hooks into call logic) */
+(function () {
+    var t0 = 0;
+    function fmt(ms) { var x = Math.floor(ms / 1000), m = Math.floor(x / 60), h = Math.floor(m / 60); x %= 60; m %= 60;
+        var p = function (n) { return (n < 10 ? '0' : '') + n; }; return (h ? h + ':' + p(m) : m) + ':' + p(x); }
+    setInterval(function () {
+        var ov = document.getElementById('callOverlay'); if (!ov) return;
+        var on = ov.style.display && ov.style.display !== 'none';
+        var time = document.getElementById('dcCallTime'), title = document.getElementById('dcCallTitle');
+        if (!on) { t0 = 0; if (time) { time.textContent = ''; time.classList.remove('live'); } return; }
+        var nm = document.getElementById('callPeerName'); if (nm && title && title.textContent !== nm.textContent) title.textContent = nm.textContent;
+        var tiles = document.querySelectorAll('#remoteParticipantsGrid .remote-peer-tile').length;
+        if (tiles > 0) { if (!t0) t0 = Date.now(); time.textContent = fmt(Date.now() - t0); time.classList.add('live'); }
+        else { t0 = 0; var st = document.getElementById('callStatusText'); time.textContent = st ? st.textContent : ''; time.classList.remove('live'); }
+    }, 500);
 })();
 </script>
 </body>

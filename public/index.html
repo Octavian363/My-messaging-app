@@ -4386,6 +4386,24 @@ html #modalIncomingCall .dc-incoming .btn-danger { background: #da373c !importan
   html .call-overlay .call-btn { width: 46px; height: 46px; }
   html .call-overlay .call-btn.end-call { width: 54px; }
 }
+
+/* ===== ADD PEOPLE TO CALL (flat, Discord-like) ===== */
+html .dc-call-top { }
+html .dc-call-top-btn { margin-left: auto; width: 34px; height: 34px; border-radius: 6px; border: none; background: transparent; color: #b5bac1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+html .dc-call-top-btn:hover { background: #2b2d31; color: #f2f3f5; }
+html .dc-invite { position: absolute; top: 54px; right: 12px; width: 330px; max-width: calc(100% - 24px); max-height: 60vh; z-index: 8; background: #111214; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; color: #f2f3f5; }
+html .dc-invite-head { font-weight: 700; font-size: 0.98rem; }
+html .dc-invite-search { background: #1e1f22; border: none; border-radius: 4px; color: #f2f3f5; padding: 9px 10px; font-size: 0.9rem; outline: none; }
+html .dc-invite-list { overflow-y: auto; display: flex; flex-direction: column; gap: 2px; min-height: 40px; }
+html .dc-invite-row { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 4px; }
+html .dc-invite-row:hover { background: #1e1f22; }
+html .dc-invite-av { width: 32px; height: 32px; border-radius: 50%; background-size: cover; background-position: center; background-color: #2b2d31; flex: 0 0 auto; }
+html .dc-invite-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.92rem; }
+html .dc-invite-btn { border: none; border-radius: 4px; padding: 6px 12px; font-size: 0.82rem; font-weight: 600; background: #5865f2; color: #fff; cursor: pointer; flex: 0 0 auto; }
+html .dc-invite-btn:hover { background: #4752c4; }
+html .dc-invite-btn[disabled] { background: #2b2d31; color: #b5bac1; cursor: default; }
+html .dc-invite-empty { color: #b5bac1; font-size: 0.88rem; padding: 10px 6px; }
+@media (max-width: 720px) { html .dc-invite { left: 8px; right: 8px; width: auto; max-width: none; } }
 </style>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4c7ef3">
@@ -4844,6 +4862,14 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
             <span class="dc-call-title" id="dcCallTitle">Call</span>
             <span class="dc-call-sep"></span>
             <span class="dc-call-time" id="dcCallTime"></span>
+            <button class="dc-call-top-btn" id="dcAddPeopleTop" title="Add people to the call" onclick="orionToggleInvite()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            </button>
+        </div>
+        <div class="dc-invite" id="dcInvite" style="display:none;">
+            <div class="dc-invite-head">Add people to the call</div>
+            <input type="text" class="dc-invite-search" id="dcInviteSearch" placeholder="Search friends" autocomplete="off">
+            <div class="dc-invite-list" id="dcInviteList"></div>
         </div>
         <div class="remote-video-container">
             <div class="remote-participants-grid" id="remoteParticipantsGrid"></div>
@@ -4866,6 +4892,9 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
             </button>
             <button class="call-btn" id="btnShareScreen" title="Share Screen" onclick="toggleScreenShare()">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </button>
+            <button class="call-btn" id="btnAddPeople" title="Add people" onclick="orionToggleInvite()">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
             </button>
             <button class="call-btn end-call" title="End Call" onclick="endCurrentCall(true)">
                 <img src="3.png" alt="Hang Up" class="call-overlay-icon">
@@ -8340,10 +8369,19 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                     sdp: answer
                 });
 
-                if (isGroup && signal.groupId) {
+                const queuedMesh = (window.__meshQueue || []).filter(q => q.signal && q.signal.callId === signal.callId);
+                window.__meshQueue = [];
+                const queuedFrom = new Set(queuedMesh.map(q => q.from));
+                let meshPeers = null;
+                if (isGroup && Array.isArray(signal.participants)) {
+                    meshPeers = signal.participants.filter(p => p && p !== currentUser.phone && p !== from);
+                } else if (isGroup && signal.groupId) {
                     const grp = groups.find(g => g.id === signal.groupId);
-                    if (grp) {
-                        const otherPeers = grp.members.filter(p => p && p !== currentUser.phone && p !== from);
+                    if (grp) meshPeers = grp.members.filter(p => p && p !== currentUser.phone && p !== from);
+                }
+                if (meshPeers) {
+                    {
+                        const otherPeers = meshPeers.filter(p => !queuedFrom.has(p));
                         for (const otherPhone of otherPeers) {
                             const meshPc = createPeerConnection(otherPhone);
                             const meshOffer = await meshPc.createOffer();
@@ -8358,6 +8396,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                         }
                     }
                 }
+                for (const q of queuedMesh) { try { await handleIncomingSignal(q); } catch {} }
             } catch (err) {
                 showToast(err.message || "Failed to join call.", true);
                 endCurrentCall(true);
@@ -8370,6 +8409,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 sendCallSignal(incomingOfferPayload.from, { type: 'reject', callId: incomingOfferPayload.signal.callId });
                 incomingOfferPayload = null;
             }
+            window.__meshQueue = [];
             closeModal('modalIncomingCall');
         }
 
@@ -8479,6 +8519,8 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
 
         function endCurrentCall(notifyPeers = true) {
             try { window.orionCallEnded && window.orionCallEnded(); } catch {}
+            try { window.orionInviteReset && window.orionInviteReset(); } catch {}
+            window.__meshQueue = [];
             stopIncomingRingtone();
             if (screenStream) {
                 screenStream.getTracks().forEach(t => t.stop());
@@ -8539,10 +8581,14 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 }
                 incomingOfferPayload = { from, signal };
                 const isGroup = Boolean(signal.isGroup);
-                document.getElementById('incomingCallerName').innerText = isGroup
+                document.getElementById('incomingCallerName').innerText = signal.invited
+                    ? (signal.callerName || from)
+                    : isGroup
                     ? `${signal.callerName || from} in ${signal.groupName || 'Group'}`
                     : (signal.callerName || from);
-                document.getElementById('incomingCallTypeLabel').innerText = isGroup
+                document.getElementById('incomingCallTypeLabel').innerText = signal.invited
+                    ? (signal.isVideo ? 'Invited you to a group video call...' : 'Invited you to a group voice call...')
+                    : isGroup
                     ? (signal.isVideo ? 'Incoming Group Video Call...' : 'Incoming Group Voice Call...')
                     : (signal.isVideo ? 'Incoming Video Call...' : 'Incoming Voice Call...');
 
@@ -8561,7 +8607,16 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 openModal('modalIncomingCall');
                 startIncomingRingtone();
             } else if (signal.type === 'group-mesh-offer') {
-                if (!activeCall || activeCall.callId !== signal.callId) return;
+                if (!activeCall || activeCall.callId !== signal.callId) {
+                    if (incomingOfferPayload && incomingOfferPayload.signal.callId === signal.callId) {
+                        (window.__meshQueue = window.__meshQueue || []).push(pkt);
+                    }
+                    return;
+                }
+                if (!activeCall.isGroup) {
+                    activeCall.isGroup = true;
+                    try { window.orionCallBecameGroup && window.orionCallBecameGroup(); } catch {}
+                }
                 const pc = createPeerConnection(from);
                 await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
                 await flushPendingIceCandidates(from, pc);
@@ -14379,6 +14434,114 @@ document.addEventListener('click', (e) => {
         if (tiles > 0) { if (!t0) t0 = Date.now(); time.textContent = fmt(Date.now() - t0); time.classList.add('live'); }
         else { t0 = 0; var st = document.getElementById('callStatusText'); time.textContent = st ? st.textContent : ''; time.classList.remove('live'); }
     }, 500);
+})();
+</script>
+<script>
+/* ===== Add people to an active call ===== */
+(function () {
+    var MAX_PEOPLE = 8, RING_MS = 40000;
+    var invited = {}; /* phone -> timer */
+    function el(id) { return document.getElementById(id); }
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function avatarOf(u) { return u.avatar || (window.orionDefaultAvatar ? window.orionDefaultAvatar(u.phone) : ''); }
+
+    function render() {
+        var list = el('dcInviteList'); if (!list) return;
+        var q = ((el('dcInviteSearch') || {}).value || '').trim().toLowerCase();
+        var me = currentUser && currentUser.phone;
+        var seen = {}, rows = [];
+        (contacts || []).forEach(function (u) {
+            if (!u || !u.phone || u.phone === me || seen[u.phone]) return; seen[u.phone] = 1;
+            if (q && String(u.name || '').toLowerCase().indexOf(q) === -1 && String(u.phone).indexOf(q) === -1) return;
+            rows.push(u);
+        });
+        if (!rows.length) { list.innerHTML = '<div class="dc-invite-empty">' + (q ? 'No friends match.' : 'You have no friends to invite yet.') + '</div>'; return; }
+        list.innerHTML = rows.map(function (u) {
+            var inCall = !!(activeCall && (peerConnections.has(u.phone) || (!activeCall.isGroup && activeCall.peerPhone === u.phone)));
+            var ringing = !!invited[u.phone];
+            var label = ringing ? 'Ringing...' : inCall ? 'In call' : 'Invite';
+            return '<div class="dc-invite-row"><div class="dc-invite-av" style="background-image:url(\'' + esc(avatarOf(u)) + '\')"></div>' +
+                '<div class="dc-invite-name">' + esc(u.name || u.phone) + '</div>' +
+                '<button class="dc-invite-btn" data-phone="' + esc(u.phone) + '"' + (ringing || inCall ? ' disabled' : '') + '>' + label + '</button></div>';
+        }).join('');
+    }
+
+    window.orionToggleInvite = function () {
+        var box = el('dcInvite'); if (!box) return;
+        if (!activeCall) return;
+        var open = box.style.display !== 'none';
+        box.style.display = open ? 'none' : 'flex';
+        if (!open) { var s = el('dcInviteSearch'); if (s) { s.value = ''; } render(); }
+    };
+
+    window.orionInviteReset = function () {
+        Object.keys(invited).forEach(function (k) { clearTimeout(invited[k]); });
+        invited = {};
+        var box = el('dcInvite'); if (box) box.style.display = 'none';
+    };
+
+    window.orionCallBecameGroup = function () {
+        var nm = el('callPeerName'); if (nm && activeCall && !activeCall.groupId) nm.innerText = 'Group call';
+    };
+
+    async function invite(phone) {
+        if (!activeCall || !localStream) return;
+        if (peerConnections.has(phone) || invited[phone]) return;
+        if (peerConnections.size + 2 > MAX_PEOPLE) { showToast('A call can have at most ' + MAX_PEOPLE + ' people.', true); return; }
+        var participants = Array.from(peerConnections.keys());
+        var callId = activeCall.callId;
+        var wasOneToOne = !activeCall.isGroup;
+        if (wasOneToOne) {
+            activeCall.isGroup = true;
+            /* make sure the other person's end knows the call is now a group call */
+            try { window.orionCallBecameGroup && window.orionCallBecameGroup(); } catch (e) {}
+        }
+        var info = getContactDisplayInfo(phone);
+        try {
+            var pc = createPeerConnection(phone);
+            var offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+            sendCallSignal(phone, {
+                type: 'offer', callId: callId, isGroup: true, invited: true,
+                groupId: activeCall.groupId || null,
+                groupName: activeCall.groupName || 'Group call',
+                groupAvatar: activeCall.groupId ? (activeCall.peerAvatar || '') : '',
+                callerName: currentUser.name, callerAvatar: currentUser.avatar || '',
+                isVideo: !!activeCall.isVideo,
+                participants: participants,
+                sdp: offer
+            });
+            invited[phone] = setTimeout(function () {
+                delete invited[phone];
+                if (!activeCall || activeCall.callId !== callId) return;
+                if (remoteStreams.has(phone)) return;
+                var p = peerConnections.get(phone);
+                if (p) { try { p.close(); } catch (e) {} peerConnections.delete(phone); }
+                sendCallSignal(phone, { type: 'end', callId: callId });
+                showToast(info.name + ' did not answer.');
+                render();
+            }, RING_MS);
+            showToast('Inviting ' + info.name + '...');
+        } catch (e) {
+            showToast('Could not invite ' + info.name + '.', true);
+            if (peerConnections.has(phone)) { try { peerConnections.get(phone).close(); } catch (x) {} peerConnections.delete(phone); }
+        }
+        render();
+    }
+
+    document.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('.dc-invite-btn');
+        if (b && b.dataset.phone) { invite(b.dataset.phone); return; }
+        var box = el('dcInvite');
+        if (box && box.style.display !== 'none' && !e.target.closest('#dcInvite') && !e.target.closest('#btnAddPeople') && !e.target.closest('#dcAddPeopleTop')) box.style.display = 'none';
+    });
+    document.addEventListener('input', function (e) { if (e.target && e.target.id === 'dcInviteSearch') render(); });
+
+    /* once someone joins, clear their "ringing" state and refresh the list */
+    setInterval(function () {
+        Object.keys(invited).forEach(function (ph) { if (remoteStreams.has(ph)) { clearTimeout(invited[ph]); delete invited[ph]; } });
+        var box = el('dcInvite'); if (box && box.style.display !== 'none') render();
+    }, 1500);
 })();
 </script>
 </body>

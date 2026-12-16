@@ -4404,6 +4404,32 @@ html .dc-invite-btn:hover { background: #4752c4; }
 html .dc-invite-btn[disabled] { background: #2b2d31; color: #b5bac1; cursor: default; }
 html .dc-invite-empty { color: #b5bac1; font-size: 0.88rem; padding: 10px 6px; }
 @media (max-width: 720px) { html .dc-invite { left: 8px; right: 8px; width: auto; max-width: none; } }
+
+/* ===== WHATSAPP-STYLE STICKERS, GIFS AND PHOTOS ===== */
+.msg-bubble.v10-sticker { position: relative; }
+.msg-wrapper.sent .msg-bubble.v10-sticker, .msg-wrapper.received .msg-bubble.v10-sticker { background: transparent !important; padding: 0 !important; border: none !important; box-shadow: none !important; border-radius: 0 !important; }
+.msg-bubble.v10-sticker.wa-gif .msg-media-image { width: auto; max-width: min(260px, 66vw); max-height: 300px; border-radius: 12px; display: block; margin: 0; }
+html:not([data-layout="discord"]) .msg-wrapper.wa-chip-media { gap: 3px; }
+html:not([data-layout="discord"]) .msg-wrapper.wa-chip-media .msg-meta-footer { width: fit-content; margin: 3px 0 0 auto; padding: 2px 9px; border-radius: 12px; gap: 4px; background: var(--bg-bubble-received); }
+html:not([data-layout="discord"]) .msg-wrapper.wa-chip-media.sent .msg-meta-footer { background: var(--bg-bubble-sent); }
+html:not([data-layout="discord"]) .msg-wrapper.wa-chip-media .msg-time { color: var(--text-main); opacity: 0.85; }
+html:not([data-layout="discord"]) .msg-wrapper.wa-photo .msg-bubble { padding: 3px !important; position: relative; }
+html:not([data-layout="discord"]) .msg-wrapper.wa-photo .msg-media-image { margin: 0; border-radius: 10px; max-width: min(300px, 70vw); max-height: 420px; }
+html:not([data-layout="discord"]) .msg-wrapper.wa-photo .msg-meta-footer { position: absolute; right: 9px; bottom: 8px; padding: 1px 7px; border-radius: 10px; background: rgba(0, 0, 0, 0.4); gap: 4px; }
+html:not([data-layout="discord"]) .msg-wrapper.wa-photo .msg-time { color: #fff; }
+html:not([data-layout="discord"]) .msg-wrapper.wa-photo .msg-read-ticks { color: #fff; }
+html:not([data-layout="discord"]) .msg-wrapper.wa-photo .msg-read-ticks.read { color: #53bdeb; }
+.wa-fwd-btn { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; border: none; background: rgba(120, 130, 145, 0.28); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.wa-fwd-btn:hover { background: rgba(120, 130, 145, 0.45); }
+.wa-fwd-btn .orion-icon, .wa-fwd-btn svg { width: 17px; height: 17px; }
+.v10-snd-play { position: absolute; top: 8px; left: 8px; width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(0, 0, 0, 0.55); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.v10-snd-play.playing { background: var(--accent); }
+.v10-snd-badge { position: absolute; left: 4px; bottom: 4px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0, 0, 0, 0.6); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+.v10-snd-badge svg { width: 12px; height: 12px; }
+.v10-snd-row { flex-wrap: wrap; gap: 6px; }
+.v10-snd-row > span { flex: 0 0 100%; }
+.v10-snd-row .v10-chip { flex: 1 1 auto; }
+.v10-snd-info { font-size: 0.8rem; color: var(--text-muted); }
 </style>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4c7ef3">
@@ -5846,7 +5872,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
             reader.readAsDataURL(file);
         }
 
-        async function sendRichAttachmentMessage(msgType, mediaUrl, fileName, fileSize) {
+        async function sendRichAttachmentMessage(msgType, mediaUrl, fileName, fileSize, extra) {
             if (!currentUser || !activeChat) return;
             const receiver = activeChat.type === 'ai' ? 'orion' : activeChat.id;
             const replyPayload = activeReplyTarget ? { ...activeReplyTarget } : null;
@@ -5864,7 +5890,8 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                         mediaUrl,
                         fileName,
                         fileSize,
-                        replyTo: replyPayload
+                        replyTo: replyPayload,
+                        ...(extra && typeof extra === 'object' ? extra : {})
                     })
                 });
                 const data = await res.json();
@@ -7536,6 +7563,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 }
 
                 wrapper.appendChild(footer);
+                try { window.orionMediaStyle && window.orionMediaStyle(m, wrapper, bubble, isSent); } catch (e) {}
                 outerRow.appendChild(wrapper);
                 container.appendChild(outerRow);
             });
@@ -13889,6 +13917,7 @@ document.addEventListener('click', (e) => {
     var SVG = {
         smile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14.2c1 1.4 2.4 2.1 4 2.1s3-.7 4-2.1"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>',
         sticker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h5.5"/><path d="M20 12.5c-4.2.2-7.3 2.4-7.5 7.5"/><path d="M9 9.5h.01M15 9.5h.01"/><path d="M8.5 14c.8.8 1.8 1.1 3 .9"/></svg>',
+        speaker: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',
         plus: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
     };
 
@@ -13987,11 +14016,11 @@ document.addEventListener('click', (e) => {
     }
 
     /* ---- sending ---- */
-    function sendImage(dataUrl, name) {
+    function sendImage(dataUrl, name, audio) {
         if (typeof activeChat === 'undefined' || !activeChat) return toast('Select a chat first.', true);
         if (activeChat.type === 'ai') return toast('Stickers and GIFs are available in user and group chats.', true);
         close();
-        sendRichAttachmentMessage('image', dataUrl, name, Math.round(dataUrl.length * 0.75));
+        sendRichAttachmentMessage('image', dataUrl, name, Math.round(dataUrl.length * 0.75), audio ? { stickerAudio: audio } : null);
     }
 
     /* ---- stickers ---- */
@@ -14004,13 +14033,14 @@ document.addEventListener('click', (e) => {
         list.forEach(function (s) {
             var t = el('button', 'v10-tile'); t.type = 'button';
             var img = el('img'); img.src = s.data; img.alt = 'Sticker'; t.appendChild(img);
+            if (s.audio) t.appendChild(el('span', 'v10-snd-badge', SVG.speaker));
             var d = el('span', 'v10-del', '&times;'); d.title = 'Delete sticker';
             d.onclick = function (ev) {
                 ev.stopPropagation();
                 lsSet(LS_STICKERS, lsGet(LS_STICKERS, []).filter(function (x) { return x.id !== s.id; })); renderStickers();
             };
             t.appendChild(d);
-            t.onclick = function () { sendImage(s.data, 'sticker.webp'); };
+            t.onclick = function () { sendImage(s.data, 'sticker.webp', s.audio || ''); };
             grid.appendChild(t);
         });
         bodyEl.appendChild(grid);
@@ -14082,7 +14112,7 @@ document.addEventListener('click', (e) => {
     }
 
     /* ---- sticker maker ---- */
-    var S = 384, mk = { img: null, zoom: 1, ox: 0, oy: 0, shape: 'rounded', outline: true, text: '' };
+    var S = 384, mk = { img: null, zoom: 1, ox: 0, oy: 0, shape: 'rounded', outline: true, text: '', audio: '', busy: false };
     function makerModal() {
         var m = document.getElementById('modalStickerMaker'); if (m) return m;
         m = el('div', 'custom-gui-modal'); m.id = 'modalStickerMaker'; m.style.display = 'none'; m.style.zIndex = '10600';
@@ -14093,6 +14123,13 @@ document.addEventListener('click', (e) => {
             '<div class="v10-row"><span>Zoom</span><input type="range" id="v10Zoom" min="0.4" max="3" step="0.01" value="1"></div>' +
             '<div class="v10-row"><label><input type="checkbox" id="v10Outline" checked> White outline</label></div>' +
             '<div class="v10-row"><input type="text" id="v10Caption" maxlength="24" placeholder="Text on sticker (optional)"></div>' +
+            '<div class="v10-row v10-snd-row"><span>Sound</span>' +
+              '<button type="button" class="v10-chip" id="v10SndRec">Record</button>' +
+              '<button type="button" class="v10-chip" id="v10SndFile">Choose audio</button>' +
+              '<button type="button" class="v10-chip" id="v10SndPlay" style="display:none">Play</button>' +
+              '<button type="button" class="v10-chip" id="v10SndDel" style="display:none">Remove</button></div>' +
+            '<div class="v10-row v10-snd-info" id="v10SndInfo" style="display:none"></div>' +
+            '<div class="v10-row" id="v10SndTrim" style="display:none"><span>Start</span><input type="range" id="v10SndStart" min="0" max="0" step="0.1" value="0"></div>' +
             '<div class="v10-actions"><button type="button" class="btn-secondary" id="v10Pick">Choose picture</button><button type="button" class="btn-secondary" id="v10Cancel">Cancel</button></div>' +
             '<div class="v10-actions"><button type="button" class="btn-primary" id="v10Save">Save</button><button type="button" class="btn-primary" id="v10SaveSend">Save and send</button></div></div>';
         document.body.appendChild(m);
@@ -14107,6 +14144,11 @@ document.addEventListener('click', (e) => {
         m.querySelector('#v10Outline').onchange = function (e) { mk.outline = e.target.checked; draw(); };
         m.querySelector('#v10Caption').oninput = function (e) { mk.text = e.target.value; draw(); };
         m.querySelector('#v10Pick').onclick = pickPicture;
+        m.querySelector('#v10SndRec').onclick = toggleRecord;
+        m.querySelector('#v10SndFile').onclick = chooseSound;
+        m.querySelector('#v10SndPlay').onclick = function () { if (mk.audio) playData(mk.audio); };
+        m.querySelector('#v10SndDel').onclick = function () { clearSound(); };
+        m.querySelector('#v10SndStart').onchange = function (e) { if (srcBuf) encodeFromBuffer(parseFloat(e.target.value) || 0); };
         m.querySelector('#v10Cancel').onclick = function () { m.style.display = 'none'; };
         m.querySelector('#v10Save').onclick = function () { save(false); };
         m.querySelector('#v10SaveSend').onclick = function () { save(true); };
@@ -14126,7 +14168,8 @@ document.addEventListener('click', (e) => {
     function openMaker() {
         close();
         var m = makerModal();
-        mk = { img: null, zoom: 1, ox: 0, oy: 0, shape: 'rounded', outline: true, text: '' };
+        mk = { img: null, zoom: 1, ox: 0, oy: 0, shape: 'rounded', outline: true, text: '', audio: '', busy: false };
+        clearSound();
         m.querySelector('#v10Zoom').value = 1; m.querySelector('#v10Outline').checked = true; m.querySelector('#v10Caption').value = '';
         syncShapes(); draw(); m.style.display = 'flex';
         pickPicture();
@@ -14176,15 +14219,114 @@ document.addEventListener('click', (e) => {
         }
     }
     function draw() { var cv = document.getElementById('v10MakerCanvas'); if (cv) paint(cv.getContext('2d')); }
+
+    /* ---- sticker sound: record or choose, keep max 6 s, store small (opus) ---- */
+    var MAX_SEC = 6, recording = null, srcBuf = null, curAudio = null;
+    function qs(id) { return document.getElementById(id); }
+    function pickMime() {
+        var list = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
+        for (var i = 0; i < list.length; i++) { try { if (window.MediaRecorder && MediaRecorder.isTypeSupported(list[i])) return list[i]; } catch (e) {} }
+        return '';
+    }
+    function blobToData(blob, cb) { var r = new FileReader(); r.onload = function () { cb(String(r.result || '')); }; r.onerror = function () { cb(''); }; r.readAsDataURL(blob); }
+    function playData(d) { try { if (curAudio) curAudio.pause(); curAudio = new Audio(d); curAudio.play().catch(function () {}); } catch (e) {} }
+    function setSndUi(info, opts) {
+        opts = opts || {};
+        var i = qs('v10SndInfo'); if (i) { i.style.display = info ? '' : 'none'; i.textContent = info || ''; }
+        var has = !!mk.audio;
+        var pl = qs('v10SndPlay'), dl = qs('v10SndDel'), tr = qs('v10SndTrim');
+        if (pl) pl.style.display = has ? '' : 'none';
+        if (dl) dl.style.display = (has || srcBuf) ? '' : 'none';
+        if (tr) tr.style.display = srcBuf && srcBuf.duration > MAX_SEC + 0.2 ? '' : 'none';
+        var rb = qs('v10SndRec'); if (rb) rb.textContent = recording ? ('Stop ' + (opts.left != null ? opts.left : '')) : 'Record';
+        if (rb) rb.classList.toggle('active', !!recording);
+    }
+    function clearSound() {
+        if (recording) { try { recording.cancel = true; recording.rec.stop(); } catch (e) {} recording = null; }
+        mk.audio = ''; mk.busy = false; srcBuf = null; if (curAudio) { try { curAudio.pause(); } catch (e) {} }
+        var st = qs('v10SndStart'); if (st) { st.value = 0; st.max = 0; }
+        setSndUi('');
+    }
+    function toggleRecord() {
+        if (recording) { try { recording.rec.stop(); } catch (e) {} return; }
+        if (!navigator.mediaDevices || !window.MediaRecorder) return toast('Recording is not available in this browser.', true);
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+            clearSound();
+            var mime = pickMime(), rec;
+            try { rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : undefined); } catch (e) { stream.getTracks().forEach(function (t) { t.stop(); }); return toast('Recording is not available in this browser.', true); }
+            var chunks = [], t0 = Date.now(), timer = null;
+            recording = { rec: rec, cancel: false };
+            rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+            rec.onstop = function () {
+                clearInterval(timer); stream.getTracks().forEach(function (t) { t.stop(); });
+                var cancel = recording && recording.cancel; recording = null;
+                if (cancel) return setSndUi('');
+                mk.busy = true; setSndUi('Preparing sound...');
+                blobToData(new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' }), function (d) {
+                    mk.busy = false;
+                    if (!d || d.length > 350000) { mk.audio = ''; setSndUi(''); return toast('The sound is too long. Try a shorter one.', true); }
+                    mk.audio = d; setSndUi('Sound ready (' + Math.min(MAX_SEC, (Date.now() - t0) / 1000).toFixed(1) + ' s). Tap Play to listen.');
+                });
+            };
+            rec.start();
+            timer = setInterval(function () {
+                var left = Math.max(0, Math.ceil(MAX_SEC - (Date.now() - t0) / 1000));
+                setSndUi('Recording... speak now', { left: left });
+                if (Date.now() - t0 >= MAX_SEC * 1000) { try { rec.stop(); } catch (e) {} }
+            }, 200);
+            setSndUi('Recording... speak now', { left: MAX_SEC });
+        }).catch(function () { toast('Microphone permission denied.', true); });
+    }
+    function chooseSound() {
+        pickFile('audio/*', function (f) {
+            if (f.size > 12 * 1024 * 1024) return toast('This audio file is too big.', true);
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC || !window.MediaRecorder) return toast('Audio files are not supported in this browser.', true);
+            clearSound(); mk.busy = true; setSndUi('Reading audio...');
+            f.arrayBuffer().then(function (ab) {
+                var c = new AC();
+                return new Promise(function (ok, bad) { c.decodeAudioData(ab, function (b) { try { c.close(); } catch (e) {} ok(b); }, bad); });
+            }).then(function (buf) {
+                srcBuf = buf;
+                var st = qs('v10SndStart'); if (st) { st.max = Math.max(0, (buf.duration - MAX_SEC)).toFixed(1); st.value = 0; }
+                encodeFromBuffer(0);
+            }).catch(function () { mk.busy = false; srcBuf = null; setSndUi(''); toast('Could not read this audio file.', true); });
+        });
+    }
+    function encodeFromBuffer(start) {
+        if (!srcBuf) return;
+        var AC = window.AudioContext || window.webkitAudioContext, c = new AC();
+        try { c.resume && c.resume(); } catch (e) {}
+        var dest = c.createMediaStreamDestination(), src = c.createBufferSource(), mime = pickMime(), rec;
+        var dur = Math.min(MAX_SEC, srcBuf.duration - start);
+        src.buffer = srcBuf; src.connect(dest);
+        try { rec = new MediaRecorder(dest.stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : undefined); } catch (e) { mk.busy = false; return toast('Audio files are not supported in this browser.', true); }
+        var chunks = [], myBuf = srcBuf;
+        mk.busy = true; mk.audio = ''; setSndUi('Preparing sound... ' + Math.ceil(dur) + ' s');
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = function () {
+            try { c.close(); } catch (e) {}
+            if (myBuf !== srcBuf) return; /* a newer choice replaced this one */
+            blobToData(new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' }), function (d) {
+                mk.busy = false;
+                if (!d || d.length > 350000) { setSndUi(''); return toast('The sound is too big. Try another part.', true); }
+                mk.audio = d; setSndUi('Sound ready (' + dur.toFixed(1) + ' s). Tap Play to listen.');
+            });
+        };
+        rec.start(); src.start(0, start, dur);
+        src.onended = function () { setTimeout(function () { try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {} }, 120); };
+    }
+    window.orionPlayStickerSound = playData;
     function save(send) {
         if (!mk.img) return toast('Choose a picture first.', true);
+        if (mk.busy || recording) return toast('Wait until the sound is ready.', true);
         var cv = document.getElementById('v10MakerCanvas'), data = cv.toDataURL('image/webp', 0.85);
         if (data.indexOf('data:image/webp') !== 0) data = cv.toDataURL('image/png');
-        var list = lsGet(LS_STICKERS, []); list.unshift({ id: 's' + Date.now(), data: data });
+        var list = lsGet(LS_STICKERS, []), entry = { id: 's' + Date.now(), data: data }; if (mk.audio) entry.audio = mk.audio; list.unshift(entry);
         if (list.length > 40) list = list.slice(0, 40);
         if (!lsSet(LS_STICKERS, list)) return toast('Not enough browser storage. Delete some stickers and try again.', true);
         document.getElementById('modalStickerMaker').style.display = 'none';
-        if (send) sendImage(data, 'sticker.webp');
+        if (send) sendImage(data, 'sticker.webp', mk.audio || '');
         else { toast('Sticker saved.'); state.tab = 'sticker'; open(); }
     }
 
@@ -14542,6 +14684,58 @@ document.addEventListener('click', (e) => {
         Object.keys(invited).forEach(function (ph) { if (remoteStreams.has(ph)) { clearTimeout(invited[ph]); delete invited[ph]; } });
         var box = el('dcInvite'); if (box && box.style.display !== 'none') render();
     }, 1500);
+})();
+</script>
+<script>
+/* ===== photo / sticker / GIF layout helpers and sticker sound playback ===== */
+(function () {
+    var sndSvg = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+    var cur = null, curBtn = null;
+    function stop() { if (cur) { try { cur.pause(); } catch (e) {} } cur = null; if (curBtn) curBtn.classList.remove('playing'); curBtn = null; }
+    function play(src, btn) {
+        if (curBtn === btn && cur && !cur.paused) { stop(); return; }
+        stop();
+        try {
+            cur = new Audio(src); curBtn = btn; if (btn) btn.classList.add('playing');
+            cur.onended = function () { if (btn) btn.classList.remove('playing'); cur = null; curBtn = null; };
+            cur.play().catch(function () { if (btn) btn.classList.remove('playing'); });
+        } catch (e) {}
+    }
+    window.orionMediaStyle = function (m, wrapper, bubble, isSent) {
+        if (!m || m.msgType !== 'image' || !m.mediaUrl) return;
+        var img = bubble.querySelector('img.msg-media-image'); if (!img) return;
+        var name = String(m.fileName || '');
+        var isSticker = /^sticker/i.test(name);
+        var isGif = !isSticker && (/\.gif$/i.test(name) || /^animated/i.test(name) || /^data:image\/gif/i.test(m.mediaUrl) || /\.gif(\?|$)/i.test(m.mediaUrl));
+        if (isSticker || isGif) {
+            bubble.classList.add('v10-sticker'); bubble.dataset.v10 = '1';
+            if (isGif) bubble.classList.add('wa-gif');
+            wrapper.classList.add('wa-chip-media');
+            var cf = wrapper.querySelector(':scope > .msg-meta-footer');
+            if (cf) bubble.appendChild(cf); /* time pill sits right under the sticker */
+            if (isSticker && m.stickerAudio) {
+                var b = document.createElement('button'); b.type = 'button'; b.className = 'v10-snd-play'; b.title = 'Play sound'; b.innerHTML = sndSvg;
+                b.onclick = function (e) { e.stopPropagation(); play(m.stickerAudio, b); };
+                bubble.appendChild(b);
+                img.onclick = function (e) { e.stopPropagation(); play(m.stickerAudio, b); };
+                img.style.cursor = 'pointer';
+            }
+            return;
+        }
+        if (!m.text && !wrapper.querySelector('.msg-reactions-row')) {
+            wrapper.classList.add('wa-photo');
+            var ft = wrapper.querySelector(':scope > .msg-meta-footer');
+            if (ft) bubble.appendChild(ft); /* time sits on the photo itself */
+        }
+        /* quick forward button beside the photo, like WhatsApp */
+        var row = wrapper.querySelector('.msg-bubble-row');
+        if (row && typeof openForwardModal === 'function') {
+            var f = document.createElement('button'); f.type = 'button'; f.className = 'wa-fwd-btn'; f.title = 'Forward';
+            f.innerHTML = (typeof orionIcon === 'function') ? orionIcon('forward') : '';
+            f.onclick = function (e) { e.stopPropagation(); openForwardModal(m.id); };
+            if (isSent) row.insertBefore(f, row.firstChild); else row.appendChild(f);
+        }
+    };
 })();
 </script>
 </body>

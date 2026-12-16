@@ -704,6 +704,7 @@ db.serialize(() => {
         db.run(`ALTER TABLE messages ADD COLUMN link_preview TEXT DEFAULT ''`, () => {});
         db.run(`ALTER TABLE messages ADD COLUMN poll_data TEXT DEFAULT ''`, () => {});
         db.run(`ALTER TABLE messages ADD COLUMN expires_at INTEGER DEFAULT 0`, () => {});
+        db.run(`ALTER TABLE messages ADD COLUMN sticker_audio TEXT DEFAULT ''`, () => {});
         // client_id lets the offline queue retry a message without creating it twice
         db.run(`ALTER TABLE messages ADD COLUMN client_id TEXT DEFAULT ''`, () => {
             db.run(`CREATE UNIQUE INDEX IF NOT EXISTS idx_messages_client ON messages(sender, client_id) WHERE client_id != ''`, () => {});
@@ -842,7 +843,8 @@ function serializeMessageRow(row) {
         forwarded: Number(row.forwarded || 0) === 1,
         linkPreview: parseJsonSafe(row.link_preview, null),
         pollData: parseJsonSafe(row.poll_data, null),
-        expiresAt: Number(row.expires_at || 0)
+        expiresAt: Number(row.expires_at || 0),
+        stickerAudio: row.sticker_audio || ''
     };
 }
 
@@ -2056,6 +2058,9 @@ app.post('/api/messages/send', requireAuth, async (req, res) => {
 
     const cleanText = String(text || '').trim();
     const cleanMedia = String(mediaUrl || '');
+    // Optional short sound attached to a sticker (small data URL, images only)
+    const rawStickerAudio = String(req.body.stickerAudio || '');
+    const cleanStickerAudio = (cleanType === 'image' && rawStickerAudio.length <= 400000 && /^data:audio\/(webm|ogg|mp4|mpeg|mp3|wav|x-wav|aac|x-m4a)[;,]/i.test(rawStickerAudio)) ? rawStickerAudio : '';
 
     if (!sender || !targetReceiver || (!cleanText && !cleanMedia)) {
         return res.json({ success: false, message: 'Message content is required.' });
@@ -2090,11 +2095,11 @@ app.post('/api/messages/send', requireAuth, async (req, res) => {
     db.run(
         `INSERT INTO messages (
             id, sender, receiver, text, senderName, timestampText, read_by,
-            msg_type, media_url, file_name, file_size, reply_to, reactions, edited, poll_data, expires_at, client_id
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '{}', 0, ?, ?, ?)`,
+            msg_type, media_url, file_name, file_size, reply_to, reactions, edited, poll_data, expires_at, client_id, sticker_audio
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '{}', 0, ?, ?, ?, ?)`,
         [
             id, sender, targetReceiver, cleanText, senderName || req.authUser.name || sender, timeText, sender,
-            cleanType, cleanMedia, String(fileName || ''), Number(fileSize || 0), replyJson, pollJson, expiresAt, clientId
+            cleanType, cleanMedia, String(fileName || ''), Number(fileSize || 0), replyJson, pollJson, expiresAt, clientId, cleanStickerAudio
         ],
         async function (err) {
             if (err) {
@@ -3916,8 +3921,8 @@ app.post('/api/messages/forward', requireAuth, async (req, res) => {
     const chatKey = getChatSettingsKey(sender, targetChatId, String(targetChatId).startsWith('group_') ? 'group' : 'user');
     const cs = await dbGet("SELECT disappearing_seconds FROM chat_settings WHERE chat_key = ?", [chatKey]);
     const expiresAt = cs && cs.disappearing_seconds > 0 ? Date.now() + cs.disappearing_seconds * 1000 : 0;
-    await dbRun(`INSERT INTO messages (id, sender, receiver, text, senderName, timestampText, read_by, msg_type, media_url, file_name, file_size, reply_to, reactions, edited, forwarded, link_preview, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '{}', 0, 1, ?, ?)`,
-        [id, sender, targetChatId, orig.text || '', req.authUser.name || sender, timeText, sender, orig.msg_type || 'text', orig.media_url || '', orig.file_name || '', Number(orig.file_size || 0), orig.link_preview || '', expiresAt]);
+    await dbRun(`INSERT INTO messages (id, sender, receiver, text, senderName, timestampText, read_by, msg_type, media_url, file_name, file_size, reply_to, reactions, edited, forwarded, link_preview, expires_at, sticker_audio) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '{}', 0, 1, ?, ?, ?)`,
+        [id, sender, targetChatId, orig.text || '', req.authUser.name || sender, timeText, sender, orig.msg_type || 'text', orig.media_url || '', orig.file_name || '', Number(orig.file_size || 0), orig.link_preview || '', expiresAt, orig.sticker_audio || '']);
     const row = await dbGet("SELECT rowid, * FROM messages WHERE id = ?", [id]);
     const serialized = serializeMessageRow(row);
     pushRealtimeEvent(await getMessageAudiencePhones(serialized), 'message_new', { message: serialized });

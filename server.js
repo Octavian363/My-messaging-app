@@ -705,6 +705,8 @@ db.serialize(() => {
         db.run(`ALTER TABLE messages ADD COLUMN poll_data TEXT DEFAULT ''`, () => {});
         db.run(`ALTER TABLE messages ADD COLUMN expires_at INTEGER DEFAULT 0`, () => {});
         db.run(`ALTER TABLE messages ADD COLUMN sticker_audio TEXT DEFAULT ''`, () => {});
+        db.run(`ALTER TABLE messages ADD COLUMN channel_id TEXT DEFAULT ''`, () => {});
+        db.run(`CREATE TABLE IF NOT EXISTS group_channels (id TEXT PRIMARY KEY, group_id TEXT NOT NULL, name TEXT NOT NULL, created_by TEXT, created_at INTEGER)`, () => {});
         // client_id lets the offline queue retry a message without creating it twice
         db.run(`ALTER TABLE messages ADD COLUMN client_id TEXT DEFAULT ''`, () => {
             db.run(`CREATE UNIQUE INDEX IF NOT EXISTS idx_messages_client ON messages(sender, client_id) WHERE client_id != ''`, () => {});
@@ -844,7 +846,8 @@ function serializeMessageRow(row) {
         linkPreview: parseJsonSafe(row.link_preview, null),
         pollData: parseJsonSafe(row.poll_data, null),
         expiresAt: Number(row.expires_at || 0),
-        stickerAudio: row.sticker_audio || ''
+        stickerAudio: row.sticker_audio || '',
+        channelId: row.channel_id || ''
     };
 }
 
@@ -1995,8 +1998,8 @@ app.get('/api/messages/history', requireAuth, async (req, res) => {
             if (!members.includes(userPhone)) {
                 return res.status(403).json({ success: false, message: 'Not a member of this group.' });
             }
-            whereSql = `receiver = ?`;
-            params = [chatId];
+            whereSql = `receiver = ? AND COALESCE(channel_id, '') = ?`;
+            params = [chatId, String(req.query.channelId || '').trim()];
         } else {
             whereSql = `((sender = ? AND receiver = ?) OR (sender = ? AND receiver = ?))`;
             params = [userPhone, chatId, chatId, userPhone];
@@ -2070,6 +2073,12 @@ app.post('/api/messages/send', requireAuth, async (req, res) => {
 
     const isGroupTarget = targetReceiver.startsWith('group_') || chatType === 'group';
     const clientId = String(req.body.clientId || '').trim().slice(0, 64);
+    let channelId = '';
+    if (isGroupTarget && req.body.channelId) {
+        channelId = String(req.body.channelId).trim().slice(0, 64);
+        const chRow = await dbGet("SELECT id FROM group_channels WHERE id = ? AND group_id = ?", [channelId, targetReceiver]);
+        if (!chRow) return res.status(404).json({ success: false, message: 'That channel no longer exists.', code: 'NO_CHANNEL' });
+    }
     const findRetried = () => dbGet("SELECT rowid, * FROM messages WHERE sender = ? AND client_id = ?", [sender, clientId]);
     try {
         if (clientId) {
@@ -2095,11 +2104,11 @@ app.post('/api/messages/send', requireAuth, async (req, res) => {
     db.run(
         `INSERT INTO messages (
             id, sender, receiver, text, senderName, timestampText, read_by,
-            msg_type, media_url, file_name, file_size, reply_to, reactions, edited, poll_data, expires_at, client_id, sticker_audio
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '{}', 0, ?, ?, ?, ?)`,
+            msg_type, media_url, file_name, file_size, reply_to, reactions, edited, poll_data, expires_at, client_id, sticker_audio, channel_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '{}', 0, ?, ?, ?, ?, ?)`,
         [
             id, sender, targetReceiver, cleanText, senderName || req.authUser.name || sender, timeText, sender,
-            cleanType, cleanMedia, String(fileName || ''), Number(fileSize || 0), replyJson, pollJson, expiresAt, clientId, cleanStickerAudio
+            cleanType, cleanMedia, String(fileName || ''), Number(fileSize || 0), replyJson, pollJson, expiresAt, clientId, cleanStickerAudio, channelId
         ],
         async function (err) {
             if (err) {
@@ -2604,6 +2613,7 @@ app.post('/api/groups/delete', requireAuth, (req, res) => {
             if (err) return res.json({ success: false, message: "Error deleting group." });
             db.run("DELETE FROM messages WHERE receiver = ?", [groupId], () => {});
             db.run("DELETE FROM bot_installations WHERE group_id = ?", [groupId], () => {});
+            db.run("DELETE FROM group_channels WHERE group_id = ?", [groupId], () => {});
             pushRealtimeEvent(members, 'sidebar_refresh', { reason: 'group_deleted', groupId });
             res.json({ success: true });
         });
@@ -2689,6 +2699,92 @@ function describeInvite(req, group) {
         problem: inviteProblem(group, group.invite_code)?.message || ''
     };
 }
+
+
+// =========================================================================
+// GROUP CHANNELS (like Discord text channels). The default channel "general"
+// has the empty id '' and always exists; extra channels live in group_channels.
+// =========================================================================
+function normalizeChannelName(raw) {
+    return String(raw || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+        .replace(/\s+/g, '-').replace(/[^a-z0-9_-]/g, '').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '').slice(0, 32);
+}
+const MAX_CHANNELS_PER_GROUP = 30;
+
+async function listGroupChannels(groupId) {
+    const rows = await dbAll("SELECT id, name, created_by, created_at FROM group_channels WHERE group_id = ? ORDER BY created_at ASC, rowid ASC", [groupId]);
+    return [{ id: '', name: 'general', isDefault: true }, ...rows.map(r => ({ id: r.id, name: r.name, createdBy: r.created_by || '', createdAt: Number(r.created_at || 0) }))];
+}
+
+app.get('/api/groups/:groupId/channels', requireAuth, async (req, res) => {
+    try {
+        const access = await loadGroupAccess(req.params.groupId, req.authUser.phone);
+        if (!access) return denyGroup(res, 404, 'Group not found.');
+        if (!access.isMember) return denyGroup(res, 403, 'You are not a member of this group.');
+        res.json({ success: true, channels: await listGroupChannels(access.group.id), canManage: access.isAdmin });
+    } catch {
+        denyGroup(res, 500, 'Could not load channels.');
+    }
+});
+
+app.post('/api/groups/:groupId/channels', requireAuth, async (req, res) => {
+    try {
+        const access = await loadGroupAccess(req.params.groupId, req.authUser.phone);
+        if (!access) return denyGroup(res, 404, 'Group not found.');
+        if (!access.isAdmin) return denyGroup(res, 403, 'Only group admins can create channels.');
+        const name = normalizeChannelName(req.body && req.body.name);
+        if (!name) return denyGroup(res, 400, 'Give the channel a name (letters, numbers, - or _).');
+        if (name === 'general') return denyGroup(res, 409, 'There is already a channel called general.');
+        const existing = await listGroupChannels(access.group.id);
+        if (existing.length - 1 >= MAX_CHANNELS_PER_GROUP) return denyGroup(res, 400, `A group can have at most ${MAX_CHANNELS_PER_GROUP} channels.`);
+        if (existing.some(c => c.name === name)) return denyGroup(res, 409, 'A channel with that name already exists.');
+        const id = makeId('chan');
+        await dbRun("INSERT INTO group_channels (id, group_id, name, created_by, created_at) VALUES (?, ?, ?, ?, ?)", [id, access.group.id, name, req.authUser.phone, Date.now()]);
+        pushRealtimeEvent(access.members, 'channels_changed', { groupId: access.group.id });
+        res.json({ success: true, channel: { id, name, createdBy: req.authUser.phone } });
+    } catch {
+        denyGroup(res, 500, 'Could not create the channel.');
+    }
+});
+
+app.post('/api/groups/:groupId/channels/rename', requireAuth, async (req, res) => {
+    try {
+        const access = await loadGroupAccess(req.params.groupId, req.authUser.phone);
+        if (!access) return denyGroup(res, 404, 'Group not found.');
+        if (!access.isAdmin) return denyGroup(res, 403, 'Only group admins can rename channels.');
+        const channelId = String((req.body && req.body.channelId) || '').trim();
+        const name = normalizeChannelName(req.body && req.body.name);
+        if (!channelId) return denyGroup(res, 400, 'The general channel cannot be renamed.');
+        if (!name || name === 'general') return denyGroup(res, 400, 'Choose a different name.');
+        const existing = await listGroupChannels(access.group.id);
+        if (!existing.some(c => c.id === channelId)) return denyGroup(res, 404, 'Channel not found.');
+        if (existing.some(c => c.name === name && c.id !== channelId)) return denyGroup(res, 409, 'A channel with that name already exists.');
+        await dbRun("UPDATE group_channels SET name = ? WHERE id = ? AND group_id = ?", [name, channelId, access.group.id]);
+        pushRealtimeEvent(access.members, 'channels_changed', { groupId: access.group.id });
+        res.json({ success: true, name });
+    } catch {
+        denyGroup(res, 500, 'Could not rename the channel.');
+    }
+});
+
+app.post('/api/groups/:groupId/channels/delete', requireAuth, async (req, res) => {
+    try {
+        const access = await loadGroupAccess(req.params.groupId, req.authUser.phone);
+        if (!access) return denyGroup(res, 404, 'Group not found.');
+        if (!access.isAdmin) return denyGroup(res, 403, 'Only group admins can delete channels.');
+        const channelId = String((req.body && req.body.channelId) || '').trim();
+        if (!channelId) return denyGroup(res, 400, 'The general channel cannot be deleted.');
+        const ch = await dbGet("SELECT id FROM group_channels WHERE id = ? AND group_id = ?", [channelId, access.group.id]);
+        if (!ch) return denyGroup(res, 404, 'Channel not found.');
+        await dbRun("UPDATE groups SET pinned_message_id = '' WHERE id = ? AND pinned_message_id IN (SELECT id FROM messages WHERE receiver = ? AND channel_id = ?)", [access.group.id, access.group.id, channelId]);
+        await dbRun("DELETE FROM messages WHERE receiver = ? AND channel_id = ?", [access.group.id, channelId]);
+        await dbRun("DELETE FROM group_channels WHERE id = ? AND group_id = ?", [channelId, access.group.id]);
+        pushRealtimeEvent(access.members, 'channels_changed', { groupId: access.group.id, deleted: channelId });
+        res.json({ success: true });
+    } catch {
+        denyGroup(res, 500, 'Could not delete the channel.');
+    }
+});
 
 app.post('/api/groups/add-member', requireAuth, async (req, res) => {
     try {

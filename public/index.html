@@ -4475,6 +4475,38 @@ html:not([data-layout="discord"]) .msg-wrapper.wa-photo .msg-read-ticks.read { c
   html[data-layout="discord"] .dc-srv-note { margin: 10px 6px; padding: 8px 10px; border-radius: 6px; background: var(--bg-input-surface); color: var(--text-muted); font-size: 0.8rem; line-height: 1.35; }
 }
 .dc-chan-hint { font-size: 0.8rem; color: var(--text-muted); margin: 6px 2px 10px; min-height: 1.2em; }
+
+  /* ---- Discord server menu, voice channels, invite ---- */
+  html[data-layout="discord"] .dc-srv-headrow { position: relative; display: flex; align-items: center; flex: 0 0 52px; border-bottom: 1px solid var(--border-subtle); }
+  html[data-layout="discord"] .dc-srv-headrow .dc-srv-head { flex: 1; min-width: 0; border-bottom: none; }
+  html[data-layout="discord"] .dc-srv-invite { margin-right: 10px; width: 30px; height: 30px; }
+  html[data-layout="discord"] .dc-menu { position: absolute; top: 54px; left: 8px; right: 8px; z-index: 30; padding: 6px; border-radius: 8px; background: var(--bg-main); border: 1px solid var(--border-strong); display: flex; flex-direction: column; gap: 2px; }
+  html[data-layout="discord"] .dc-menu button { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: none; border-radius: 5px; background: transparent; color: var(--text-main); font: inherit; font-size: 0.9rem; cursor: pointer; text-align: left; }
+  html[data-layout="discord"] .dc-menu button:hover { background: var(--accent); color: #fff; }
+  html[data-layout="discord"] .dc-cat-gap { margin-top: 14px; }
+  html[data-layout="discord"] .dc-srv-empty { padding: 4px 10px; color: var(--text-muted); font-size: 0.82rem; }
+  html[data-layout="discord"] .dc-vlist { margin: 0 0 4px 22px; display: flex; flex-direction: column; gap: 2px; }
+  html[data-layout="discord"] .dc-vp { display: flex; align-items: center; gap: 8px; padding: 3px 8px; color: var(--text-muted); font-size: 0.88rem; }
+  html[data-layout="discord"] .dc-vp-av { width: 22px; height: 22px; border-radius: 50%; background-size: cover; background-position: center; background-color: var(--bg-hover); flex: 0 0 auto; }
+  html[data-layout="discord"] .dc-vp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html[data-layout="discord"] .dc-vbar { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; padding: 8px 10px; border-top: 1px solid var(--border-subtle); background: var(--bg-input-surface); }
+  html[data-layout="discord"] .dc-vbar-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 0.78rem; color: var(--text-muted); }
+  html[data-layout="discord"] .dc-vbar-txt b { color: var(--success); font-size: 0.85rem; }
+  html[data-layout="discord"] .dc-vbar-txt span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html[data-layout="discord"] .dc-vbar-end { color: var(--danger); }
+  .dc-type { display: flex; gap: 8px; margin: 8px 0 12px; }
+  .dc-type button { flex: 1; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg-input-surface); color: var(--text-main); cursor: pointer; text-align: left; font: inherit; }
+  .dc-type button.on { border-color: var(--accent); background: var(--bg-hover); }
+  .dc-type button span { display: flex; flex-direction: column; font-size: 0.85rem; }
+  .dc-type button i { font-style: normal; color: var(--text-muted); font-size: 0.74rem; }
+  .dc-inv-list { max-height: 220px; overflow-y: auto; margin: 8px 0 12px; display: flex; flex-direction: column; gap: 4px; }
+  .dc-inv-row { cursor: default; }
+  .dc-inv-btn { padding: 5px 12px; border-radius: 6px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font: inherit; font-size: 0.82rem; cursor: pointer; }
+  .dc-inv-btn:disabled { opacity: .6; cursor: default; }
+  .dc-inv-link { display: flex; gap: 8px; margin: 6px 0 8px; }
+  .dc-inv-link input { flex: 1; min-width: 0; }
+  .dc-inv-link .btn { width: auto; padding: 0 16px; }
+  #dcVoiceMin { display: none; margin-left: 4px; }
 </style>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4c7ef3">
@@ -6190,6 +6222,10 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                     showToast(`Scheduled message not sent: ${info.message} It is saved as a draft.`, true);
                     renderSidebar();
                 } catch {}
+            });
+
+            sseSource.addEventListener('voice_changed', (ev) => {
+                try { window.orionChannelsChanged && window.orionChannelsChanged(JSON.parse(ev.data)); } catch {}
             });
 
             sseSource.addEventListener('channels_changed', (ev) => {
@@ -8740,7 +8776,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                             try { peerConnections.get(from).close(); } catch {}
                             peerConnections.delete(from);
                         }
-                        if (peerConnections.size === 0 && remoteStreams.size === 0) {
+                        if (peerConnections.size === 0 && remoteStreams.size === 0 && !(activeCall && activeCall.voiceRoom)) {
                             endCurrentCall(false);
                         }
                     } else {
@@ -8773,7 +8809,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                             try { peerConnections.get(from).close(); } catch {}
                             peerConnections.delete(from);
                         }
-                        if (peerConnections.size === 0 && remoteStreams.size === 0) {
+                        if (peerConnections.size === 0 && remoteStreams.size === 0 && !(activeCall && activeCall.voiceRoom)) {
                             endCurrentCall(false);
                         }
                     } else {
@@ -14864,7 +14900,7 @@ document.addEventListener('click', (e) => {
 <script>
 /* ===== Discord-style servers: groups in the left rail, channels in the column next to it ===== */
 (function () {
-    var cache = {}, loading = {}, modalEdit = '';
+    var cache = {}, loading = {}, modalEdit = '', modalType = 'text', menuOpen = false, voice = null, hb = null;
     var HASH = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>';
     var PLUS = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
     var PEN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
@@ -14880,7 +14916,7 @@ document.addEventListener('click', (e) => {
             .then(function (r) { return r.json().catch(function () { return { success: false, message: 'The server does not support channels yet. Update server.js on Railway.' }; }); })
             .catch(function () { return { success: false, message: 'Network error.' }; });
     }
-    var FALLBACK = function (unavail) { return { channels: [{ id: '', name: 'general', isDefault: true }], canManage: false, unavailable: !!unavail }; };
+    var FALLBACK = function (unavail) { return { channels: [{ id: '', name: 'general', type: 'text', isDefault: true }], canManage: false, unavailable: !!unavail }; };
     function load(gid) {
         if (loading[gid]) return; loading[gid] = true;
         authFetch(BASE_URL + '/api/groups/' + encodeURIComponent(gid) + '/channels').then(function (r) { return r.json(); }).then(function (d) {
@@ -14919,6 +14955,15 @@ document.addEventListener('click', (e) => {
                 (n > 0 && g.id !== cur ? '<span class="dc-srv-badge">' + (n > 99 ? '99+' : n) + '</span>' : '') + '</button>';
         }).join('');
     }
+    var SPK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 3 9 3 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+    var INV = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/></svg>';
+    var GEAR = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+    var PHONE_OFF = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.7 13.3a16 16 0 0 1-2.5-3.2l1.6-1.6a1.5 1.5 0 0 0 .3-1.6L9 4.3a1.5 1.5 0 0 0-1.7-.9L4.5 4a1.5 1.5 0 0 0-1.2 1.6 17 17 0 0 0 15.1 15.1 1.5 1.5 0 0 0 1.6-1.2l.6-2.8a1.5 1.5 0 0 0-.9-1.7l-2.6-.8a1.5 1.5 0 0 0-1.6.3l-1.6 1.6"/><line x1="3" y1="3" x2="21" y2="21"/></svg>';
+    function isAdminOf(g) { var d = cache[g.id]; return !!(d && d.canManage); }
+    function nameOf(phone, fallback) {
+        var a = (typeof getContactDisplayInfo === 'function') ? getContactDisplayInfo(phone) : null;
+        return (a && a.name && a.name !== phone) ? a.name : (fallback || phone);
+    }
     function renderPanel() {
         var sb = document.querySelector('.sidebar'); if (!sb) return;
         var gid = isDc() ? (window.orionServer || '') : '';
@@ -14928,15 +14973,45 @@ document.addEventListener('click', (e) => {
         if (!panel) { panel = document.createElement('div'); panel.id = 'dcServerPanel'; sb.appendChild(panel); }
         sb.classList.add('dc-server-mode');
         var data = cache[gid]; if (!data) { load(gid); data = FALLBACK(false); }
+        var admin = !!data.canManage;
         var note = data.unavailable ? '<div class="dc-srv-note">Channels are not available on the server yet. Update <b>server.js</b> on Railway to use them.</div>'
-            : (!data.canManage ? '<div class="dc-srv-note">Only admins can create channels.</div>' : '');
-        var rows = data.channels.map(function (c) {
-            var active = (window.orionActiveChannel || '') === c.id;
-            return '<div class="dc-chan' + (active ? ' active' : '') + '" data-chan-open="' + esc(c.id) + '">' + HASH + '<span class="dc-chan-name">' + esc(c.name) + '</span>' +
-                (data.canManage && !c.isDefault ? '<span class="dc-chan-tools"><button type="button" class="dc-chan-ico" data-chan-ren="' + esc(c.id) + '" title="Rename channel">' + PEN + '</button><button type="button" class="dc-chan-ico" data-chan-del="' + esc(c.id) + '" title="Delete channel">' + DEL + '</button></span>' : '') + '</div>';
-        }).join('');
-        panel.innerHTML = '<button type="button" class="dc-srv-head" data-srv-info="1" title="Group info"><span>' + esc(g.name) + '</span>' + CHEV + '</button>' +
-            '<div class="dc-srv-body"><div class="dc-cat"><span>Text channels</span>' + (data.canManage ? '<button type="button" data-chan-new="1" title="Create channel">' + PLUS + '</button>' : '') + '</div>' + rows + note + '</div>';
+            : (!admin ? '<div class="dc-srv-note">Only admins can create channels.</div>' : '');
+        function chanRow(c) {
+            var isVoice = c.type === 'voice';
+            var active = !isVoice && (window.orionActiveChannel || '') === c.id;
+            var inIt = isVoice && voice && voice.gid === gid && voice.cid === c.id;
+            var tools = '';
+            if (!c.isDefault || true) {
+                tools = '<span class="dc-chan-tools">' + (admin ? '<button type="button" class="dc-chan-ico" data-chan-invite="1" title="Invite people">' + INV + '</button>' : '') +
+                    (admin && !c.isDefault ? '<button type="button" class="dc-chan-ico" data-chan-ren="' + esc(c.id) + '" title="Rename channel">' + PEN + '</button><button type="button" class="dc-chan-ico" data-chan-del="' + esc(c.id) + '" title="Delete channel">' + DEL + '</button>' : '') + '</span>';
+            }
+            var html = '<div class="dc-chan' + (active || inIt ? ' active' : '') + (isVoice ? ' dc-voice' : '') + '" ' + (isVoice ? 'data-voice-join="' : 'data-chan-open="') + esc(c.id) + '">' + (isVoice ? SPK : HASH) + '<span class="dc-chan-name">' + esc(c.name) + '</span>' + tools + '</div>';
+            if (isVoice && c.participants && c.participants.length) {
+                html += '<div class="dc-vlist">' + c.participants.map(function (p) {
+                    var u = (typeof getContactDisplayInfo === 'function') ? getContactDisplayInfo(p.phone) : { name: p.phone, avatar: '' };
+                    var av = u.avatar || (window.orionDefaultAvatar ? window.orionDefaultAvatar(p.phone) : '');
+                    var me = currentUser && p.phone === currentUser.phone;
+                    return '<div class="dc-vp"><span class="dc-vp-av" style="background-image:url(\'' + esc(av) + '\')"></span><span class="dc-vp-name">' + esc(me ? (currentUser.name || 'You') : (u.name && u.name !== p.phone ? u.name : (p.name || p.phone))) + '</span></div>';
+                }).join('') + '</div>';
+            }
+            return html;
+        }
+        var texts = data.channels.filter(function (c) { return c.type !== 'voice'; }).map(chanRow).join('');
+        var voices = data.channels.filter(function (c) { return c.type === 'voice'; }).map(chanRow).join('');
+        var menu = menuOpen ? '<div class="dc-menu" id="dcSrvMenu">' +
+            '<button type="button" data-menu="invite">Invite people ' + INV + '</button>' +
+            (admin ? '<button type="button" data-menu="newtext">Create text channel ' + HASH + '</button><button type="button" data-menu="newvoice">Create voice channel ' + SPK + '</button>' : '') +
+            '<button type="button" data-menu="settings">Server settings ' + GEAR + '</button></div>' : '';
+        var bar = '';
+        if (voice && voice.gid === gid) {
+            bar = '<div class="dc-vbar"><div class="dc-vbar-txt"><b>Voice connected</b><span>' + esc(voice.name) + ' / ' + esc(g.name) + '</span></div>' +
+                '<button type="button" class="dc-chan-ico" data-voice-show="1" title="Open call">' + SPK + '</button><button type="button" class="dc-chan-ico dc-vbar-end" data-voice-leave="1" title="Disconnect">' + PHONE_OFF + '</button></div>';
+        }
+        panel.innerHTML = '<div class="dc-srv-headrow"><button type="button" class="dc-srv-head" data-srv-menu="1" title="Server menu"><span>' + esc(g.name) + '</span>' + CHEV + '</button>' +
+            '<button type="button" class="dc-chan-ico dc-srv-invite" data-srv-invite="1" title="Invite people">' + INV + '</button>' + menu + '</div>' +
+            '<div class="dc-srv-body"><div class="dc-cat"><span>Text channels</span>' + (admin ? '<button type="button" data-chan-new="text" title="Create text channel">' + PLUS + '</button>' : '') + '</div>' + texts +
+            '<div class="dc-cat dc-cat-gap"><span>Voice channels</span>' + (admin ? '<button type="button" data-chan-new="voice" title="Create voice channel">' + PLUS + '</button>' : '') + '</div>' +
+            (voices || '<div class="dc-srv-empty">No voice channels yet.</div>') + note + '</div>' + bar;
     }
 
     var baseSide = window.renderSidebar;
@@ -14954,7 +15029,8 @@ document.addEventListener('click', (e) => {
     function ensureModal() {
         if ($('dcChanModal')) return;
         var d = document.createElement('div'); d.className = 'custom-gui-modal'; d.id = 'dcChanModal'; d.style.display = 'none';
-        d.innerHTML = '<div class="modal-content"><h3 id="dcChanTitle">Create channel</h3><p class="modal-subtitle">Pick a short name. Spaces become dashes.</p>' +
+        d.innerHTML = '<div class="modal-content"><h3 id="dcChanTitle">Create channel</h3><p class="modal-subtitle">Pick a type and a short name. Spaces become dashes.</p>' +
+            '<div class="dc-type" id="dcChanTypes"><button type="button" data-ctype="text">' + HASH + '<span><b>Text</b><i>Messages, photos, GIFs</i></span></button><button type="button" data-ctype="voice">' + SPK + '<span><b>Voice</b><i>Talk together, hang out</i></span></button></div>' +
             '<label>Channel name</label><input type="text" id="dcChanName" maxlength="32" placeholder="new-channel" autocomplete="off">' +
             '<div class="dc-chan-hint" id="dcChanHint"></div>' +
             '<button type="button" class="btn btn-primary" id="dcChanSave">Create channel</button>' +
@@ -14963,14 +15039,20 @@ document.addEventListener('click', (e) => {
         $('dcChanName').addEventListener('input', hint);
         $('dcChanName').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); save(); } });
         $('dcChanSave').addEventListener('click', save);
+        $('dcChanTypes').addEventListener('click', function (e) { var b = e.target.closest('[data-ctype]'); if (b && !modalEdit) { modalType = b.getAttribute('data-ctype'); paintType(); hint(); } });
     }
-    function hint() { var n = normName($('dcChanName').value); $('dcChanHint').textContent = n ? 'It will be called #' + n : ''; }
-    function openChanModal(editId) {
+    function paintType() {
+        Array.prototype.forEach.call(document.querySelectorAll('#dcChanTypes [data-ctype]'), function (b) { b.classList.toggle('on', b.getAttribute('data-ctype') === modalType); });
+        $('dcChanTypes').style.display = modalEdit ? 'none' : '';
+    }
+    function hint() { var n = normName($('dcChanName').value); $('dcChanHint').textContent = n ? 'It will be called ' + (modalType === 'voice' ? '' : '#') + n : ''; }
+    function openChanModal(editId, type) {
         ensureModal(); modalEdit = editId || '';
-        var g = grp(), cur = g && cache[g.id] ? cache[g.id].channels.filter(function (c) { return c.id === editId; })[0] : null;
+        var g = grp(), cur = editId && g && cache[g.id] ? cache[g.id].channels.filter(function (c) { return c.id === editId; })[0] : null;
+        modalType = cur ? (cur.type || 'text') : (type === 'voice' ? 'voice' : 'text');
         $('dcChanTitle').textContent = editId ? 'Rename channel' : 'Create channel';
         $('dcChanSave').textContent = editId ? 'Save' : 'Create channel';
-        $('dcChanName').value = cur ? cur.name : ''; hint();
+        $('dcChanName').value = cur ? cur.name : ''; paintType(); hint();
         openModal('dcChanModal'); setTimeout(function () { $('dcChanName').focus(); }, 30);
     }
     function save() {
@@ -14978,29 +15060,120 @@ document.addEventListener('click', (e) => {
         var name = $('dcChanName').value.trim(); if (!normName(name)) { showToast('Give the channel a name (letters or numbers).', true); return; }
         var btn = $('dcChanSave'); btn.disabled = true;
         var req = modalEdit ? api('/api/groups/' + encodeURIComponent(g.id) + '/channels/rename', { channelId: modalEdit, name: name })
-                            : api('/api/groups/' + encodeURIComponent(g.id) + '/channels', { name: name });
+                            : api('/api/groups/' + encodeURIComponent(g.id) + '/channels', { name: name, type: modalType });
         req.then(function (d) {
             btn.disabled = false;
             if (!d.success) { showToast(d.message || 'Could not save the channel.', true); return; }
             closeModal('dcChanModal'); delete cache[g.id];
             authFetch(BASE_URL + '/api/groups/' + encodeURIComponent(g.id) + '/channels').then(function (r) { return r.json(); }).then(function (x) {
                 if (x && x.success) cache[g.id] = { channels: x.channels, canManage: !!x.canManage };
-                if (d.channel && d.channel.id) setChannel(d.channel.id); else renderSidebar();
+                if (d.channel && d.channel.id && d.channel.type !== 'voice' && !modalEdit) setChannel(d.channel.id); else renderSidebar();
             }).catch(function () { renderSidebar(); });
         });
     }
 
+    /* ---- invite people ---- */
+    function ensureInvite() {
+        if ($('dcInviteModal')) return;
+        var d = document.createElement('div'); d.className = 'custom-gui-modal'; d.id = 'dcInviteModal'; d.style.display = 'none';
+        d.innerHTML = '<div class="modal-content"><h3 id="dcInvTitle">Invite people</h3><p class="modal-subtitle">Type @name to find people, or send them the link.</p>' +
+            '<input type="text" id="dcInvSearch" placeholder="@name or phone number" autocomplete="off"><div class="dc-inv-list" id="dcInvList"></div>' +
+            '<label>Invite link</label><div class="dc-inv-link"><input type="text" id="dcInvLink" readonly><button type="button" class="btn btn-primary" id="dcInvCopy">Copy</button></div>' +
+            '<button type="button" class="btn btn-secondary mt-6" onclick="closeModal(\'dcInviteModal\')">Close</button></div>';
+        document.body.appendChild(d);
+        $('dcInvSearch').addEventListener('input', invList);
+        $('dcInvCopy').addEventListener('click', function () {
+            var v = $('dcInvLink').value; try { navigator.clipboard.writeText(v); } catch (e) {} showToast('Invite link copied!');
+        });
+        $('dcInvList').addEventListener('click', function (e) {
+            var b = e.target.closest('[data-inv-add]'); if (!b) return; b.disabled = true;
+            var g = grp(); if (!g) return;
+            api('/api/groups/add-member', { groupId: g.id, phoneToAdd: b.getAttribute('data-inv-add') }).then(function (r) {
+                if (!r.success) { b.disabled = false; showToast(r.message || 'Could not add that person.', true); return; }
+                b.textContent = 'Added'; showToast('Member added!');
+                if (typeof fetchInitialLists === 'function') Promise.resolve(fetchInitialLists()).then(invList).catch(function () {});
+            });
+        });
+    }
+    function invList() {
+        var g = grp(); var box = $('dcInvList'); if (!g || !box) return;
+        var grpObj = (groups || []).filter(function (x) { return x.id === g.id; })[0] || { members: [] };
+        var v = $('dcInvSearch').value.trim(), list;
+        if (!isAdminOf(g)) { box.innerHTML = '<div class="at-empty">Only admins can add people directly. Share the link instead.</div>'; return; }
+        if (v.length >= 2) list = window.orionFindPeople ? window.orionFindPeople(v.charAt(0) === '@' ? v : '@' + v, grpObj.members || []) : [];
+        else list = (contacts || []).filter(function (u) { return u && u.phone && (grpObj.members || []).indexOf(u.phone) === -1 && u.phone !== 'orion'; }).slice(0, 12);
+        box.innerHTML = list.length ? list.map(function (u) {
+            var av = u.avatar || (window.orionDefaultAvatar ? window.orionDefaultAvatar(u.phone) : '');
+            return '<div class="at-row dc-inv-row"><span class="at-av" style="background-image:url(\'' + esc(av) + '\')"></span><span class="at-body"><span class="at-name">' + esc(u.name || u.phone) + '</span><span class="at-sub">' + esc((u.description ? u.description + ' · ' : '') + 'number ends in ' + String(u.phone).slice(-3)) + '</span></span><button type="button" class="dc-inv-btn" data-inv-add="' + esc(u.phone) + '">Invite</button></div>';
+        }).join('') : '<div class="at-empty">' + (v.length >= 2 ? 'Nobody with that name.' : 'Search for someone with @name.') + '</div>';
+    }
+    function openInvite() {
+        var g = grp(); if (!g) return; ensureInvite(); menuOpen = false; renderSidebar();
+        $('dcInvTitle').textContent = 'Invite people to ' + g.name;
+        $('dcInvSearch').value = ''; $('dcInvLink').value = BASE_URL + '/join/' + encodeURIComponent(g.id);
+        invList(); openModal('dcInviteModal');
+    }
+
+    /* ---- voice channels ---- */
+    function stopHb() { if (hb) { clearInterval(hb); hb = null; } }
+    function leaveVoiceServer() {
+        if (!voice) return; var v = voice; voice = null; stopHb();
+        api('/api/groups/' + encodeURIComponent(v.gid) + '/channels/' + encodeURIComponent(v.cid) + '/voice/leave', {});
+        delete cache[v.gid]; try { renderSidebar(); } catch (e) {}
+    }
+    async function joinVoice(g, c) {
+        if (voice && voice.gid === g.id && voice.cid === c.id) { var ov = $('callOverlay'); if (ov) ov.style.display = 'flex'; return; }
+        if (typeof activeCall !== 'undefined' && activeCall) { showToast('You are already in a call.', true); return; }
+        try { localStream = await getLocalMediaStream(false); } catch (e) { showToast('Allow microphone access to join a voice channel.', true); return; }
+        var d = await api('/api/groups/' + encodeURIComponent(g.id) + '/channels/' + encodeURIComponent(c.id) + '/voice/join', {});
+        if (!d.success) { try { localStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} localStream = null; showToast(d.message || 'Could not join the voice channel.', true); return; }
+        var callId = 'voice_' + g.id + '_' + c.id;
+        activeCall = { callId: callId, isGroup: true, groupId: g.id, groupName: g.name, peerPhone: g.id, peerName: c.name, peerAvatar: avatarOf(g), isVideo: false, voiceRoom: true };
+        voice = { gid: g.id, cid: c.id, name: c.name };
+        clearAllRemotePeerTiles();
+        showCallOverlay(c.name, avatarOf(g), (d.participants && d.participants.length) ? 'Connecting...' : 'Voice connected. Waiting for others...');
+        var lv = $('localVideoElement'); if (lv) lv.style.display = 'none';
+        stopHb();
+        hb = setInterval(function () { api('/api/groups/' + encodeURIComponent(g.id) + '/channels/' + encodeURIComponent(c.id) + '/voice/ping', {}); }, 25000);
+        var others = d.participants || [];
+        for (var i = 0; i < others.length; i++) {
+            try {
+                var pc = createPeerConnection(others[i].phone);
+                var offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+                sendCallSignal(others[i].phone, { type: 'group-mesh-offer', callId: callId, isGroup: true, groupId: g.id, groupName: g.name, callerName: currentUser.name, callerAvatar: currentUser.avatar || '', isVideo: false, sdp: offer });
+            } catch (e) {}
+        }
+        delete cache[g.id]; load(g.id);
+    }
+    var prevEnded = window.orionCallEnded;
+    window.orionCallEnded = function () { try { leaveVoiceServer(); } catch (e) {} return prevEnded ? prevEnded.apply(this, arguments) : undefined; };
+
     document.addEventListener('click', function (e) {
         var t = e.target; if (!t || !t.closest) return;
         var o = t.closest('[data-srv-open]');
-        if (o) { var gid = o.getAttribute('data-srv-open'), gg = (groups || []).filter(function (x) { return x.id === gid; })[0]; if (gg) selectChat('group', gg.id, gg.name, gg.avatar || ''); return; }
-        if (t.closest('[data-srv-info]')) { try { openContactInspector(); } catch (x) {} return; }
+        if (o) { var gid = o.getAttribute('data-srv-open'), gg = (groups || []).filter(function (x) { return x.id === gid; })[0]; menuOpen = false; if (gg) selectChat('group', gg.id, gg.name, gg.avatar || ''); return; }
+        if (menuOpen && !t.closest('#dcSrvMenu') && !t.closest('[data-srv-menu]')) { menuOpen = false; renderSidebar(); }
         var g = grp(); if (!g) return;
-        if (t.closest('[data-chan-new]')) { openChanModal(''); return; }
+        if (t.closest('[data-srv-menu]')) { menuOpen = !menuOpen; renderSidebar(); return; }
+        if (t.closest('[data-srv-invite]') || t.closest('[data-chan-invite]')) { e.stopPropagation(); openInvite(); return; }
+        var mi = t.closest('[data-menu]');
+        if (mi) {
+            var k = mi.getAttribute('data-menu'); menuOpen = false; renderSidebar();
+            if (k === 'invite') openInvite();
+            else if (k === 'newtext') openChanModal('', 'text');
+            else if (k === 'newvoice') openChanModal('', 'voice');
+            else if (k === 'settings') { try { openContactInspector(); } catch (x) {} }
+            return;
+        }
+        var nw = t.closest('[data-chan-new]'); if (nw) { openChanModal('', nw.getAttribute('data-chan-new')); return; }
         var ren = t.closest('[data-chan-ren]'); if (ren) { e.stopPropagation(); openChanModal(ren.getAttribute('data-chan-ren')); return; }
         var del = t.closest('[data-chan-del]');
         if (del) { e.stopPropagation(); var id = del.getAttribute('data-chan-del'); var c = (cache[g.id] || { channels: [] }).channels.filter(function (x) { return x.id === id; })[0];
-            showConfirm('Delete #' + (c ? c.name : 'channel') + ' and all its messages?', function () { api('/api/groups/' + encodeURIComponent(g.id) + '/channels/delete', { channelId: id }).then(function (d) { if (!d.success) showToast(d.message || 'Could not delete.', true); }); }); return; }
+            showConfirm('Delete ' + (c && c.type === 'voice' ? '' : '#') + (c ? c.name : 'channel') + (c && c.type === 'voice' ? '?' : ' and all its messages?'), function () { api('/api/groups/' + encodeURIComponent(g.id) + '/channels/delete', { channelId: id }).then(function (d) { if (!d.success) showToast(d.message || 'Could not delete.', true); }); }); return; }
+        if (t.closest('[data-voice-leave]')) { try { endCurrentCall(true); } catch (x) {} return; }
+        if (t.closest('[data-voice-show]')) { var ov = $('callOverlay'); if (ov) ov.style.display = 'flex'; return; }
+        var vj = t.closest('[data-voice-join]');
+        if (vj) { var vid = vj.getAttribute('data-voice-join'); var vc = (cache[g.id] || { channels: [] }).channels.filter(function (x) { return x.id === vid; })[0]; if (vc) joinVoice(g, vc); return; }
         var op = t.closest('[data-chan-open]'); if (op) setChannel(op.getAttribute('data-chan-open'));
     });
     window.orionChannelsChanged = function (info) {
@@ -15013,6 +15186,15 @@ document.addEventListener('click', (e) => {
     window.addEventListener('resize', function () { try { renderSidebar(); } catch (e) {} });
     try { new MutationObserver(function () { try { renderSidebar(); } catch (e) {} }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-layout'] }); } catch (e) {}
     setTimeout(function () { try { renderSidebar(); } catch (e) {} }, 800);
+    /* minimize button on the call screen, shown only in a voice channel */
+    (function () {
+        var ov = $('callOverlay'), top = $('dcCallTop'); if (!ov || !top) return;
+        var b = document.createElement('button'); b.type = 'button'; b.id = 'dcVoiceMin'; b.className = 'dc-call-top-btn'; b.title = 'Back to chat (stay connected)';
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+        b.addEventListener('click', function () { ov.style.display = 'none'; });
+        top.appendChild(b);
+        setInterval(function () { b.style.display = (typeof activeCall !== 'undefined' && activeCall && activeCall.voiceRoom) ? 'inline-flex' : 'none'; }, 400);
+    })();
 })();
 </script>
 </body>

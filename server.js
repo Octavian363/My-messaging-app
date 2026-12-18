@@ -706,7 +706,9 @@ db.serialize(() => {
         db.run(`ALTER TABLE messages ADD COLUMN expires_at INTEGER DEFAULT 0`, () => {});
         db.run(`ALTER TABLE messages ADD COLUMN sticker_audio TEXT DEFAULT ''`, () => {});
         db.run(`ALTER TABLE messages ADD COLUMN channel_id TEXT DEFAULT ''`, () => {});
-        db.run(`CREATE TABLE IF NOT EXISTS group_channels (id TEXT PRIMARY KEY, group_id TEXT NOT NULL, name TEXT NOT NULL, created_by TEXT, created_at INTEGER)`, () => {});
+        db.run(`CREATE TABLE IF NOT EXISTS group_channels (id TEXT PRIMARY KEY, group_id TEXT NOT NULL, name TEXT NOT NULL, created_by TEXT, created_at INTEGER)`, () => {
+            db.run(`ALTER TABLE group_channels ADD COLUMN type TEXT DEFAULT 'text'`, () => {});
+        });
         // client_id lets the offline queue retry a message without creating it twice
         db.run(`ALTER TABLE messages ADD COLUMN client_id TEXT DEFAULT ''`, () => {
             db.run(`CREATE UNIQUE INDEX IF NOT EXISTS idx_messages_client ON messages(sender, client_id) WHERE client_id != ''`, () => {});
@@ -2076,7 +2078,8 @@ app.post('/api/messages/send', requireAuth, async (req, res) => {
     let channelId = '';
     if (isGroupTarget && req.body.channelId) {
         channelId = String(req.body.channelId).trim().slice(0, 64);
-        const chRow = await dbGet("SELECT id FROM group_channels WHERE id = ? AND group_id = ?", [channelId, targetReceiver]);
+        const chRow = await dbGet("SELECT id, type FROM group_channels WHERE id = ? AND group_id = ?", [channelId, targetReceiver]);
+        if (chRow && chRow.type === 'voice') return res.status(400).json({ success: false, message: 'Voice channels are for talking, not typing.', code: 'VOICE_CHANNEL' });
         if (!chRow) return res.status(404).json({ success: false, message: 'That channel no longer exists.', code: 'NO_CHANNEL' });
     }
     const findRetried = () => dbGet("SELECT rowid, * FROM messages WHERE sender = ? AND client_id = ?", [sender, clientId]);
@@ -2711,9 +2714,48 @@ function normalizeChannelName(raw) {
 }
 const MAX_CHANNELS_PER_GROUP = 30;
 
+// Voice channel presence lives in memory: a room is "groupId|channelId" and a
+// person stays in it while they keep sending a heartbeat (every ~25 s).
+const voiceRooms = new Map();
+const VOICE_TTL_MS = 75000;
+function voiceParticipants(groupId, channelId) {
+    const room = voiceRooms.get(groupId + '|' + channelId);
+    if (!room) return [];
+    const now = Date.now();
+    const out = [];
+    for (const [phone, v] of room) {
+        if (now - v.ts > VOICE_TTL_MS) { room.delete(phone); continue; }
+        out.push({ phone, name: v.name || '' });
+    }
+    if (!room.size) voiceRooms.delete(groupId + '|' + channelId);
+    return out;
+}
+function voiceLeaveAll(groupId, phone) {
+    let left = false;
+    for (const [key, room] of voiceRooms) {
+        if (!key.startsWith(groupId + '|')) continue;
+        if (room.delete(phone)) left = true;
+        if (!room.size) voiceRooms.delete(key);
+    }
+    return left;
+}
+{ const __vt = setInterval(() => {
+    for (const [key, room] of voiceRooms) {
+        const now = Date.now();
+        for (const [phone, v] of room) if (now - v.ts > VOICE_TTL_MS) room.delete(phone);
+        if (!room.size) voiceRooms.delete(key);
+    }
+}, 30000); if (__vt && __vt.unref) __vt.unref(); }
+
+
 async function listGroupChannels(groupId) {
-    const rows = await dbAll("SELECT id, name, created_by, created_at FROM group_channels WHERE group_id = ? ORDER BY created_at ASC, rowid ASC", [groupId]);
-    return [{ id: '', name: 'general', isDefault: true }, ...rows.map(r => ({ id: r.id, name: r.name, createdBy: r.created_by || '', createdAt: Number(r.created_at || 0) }))];
+    const rows = await dbAll("SELECT id, name, type, created_by, created_at FROM group_channels WHERE group_id = ? ORDER BY created_at ASC, rowid ASC", [groupId]);
+    return [{ id: '', name: 'general', type: 'text', isDefault: true }, ...rows.map(r => {
+        const type = r.type === 'voice' ? 'voice' : 'text';
+        const out = { id: r.id, name: r.name, type, createdBy: r.created_by || '', createdAt: Number(r.created_at || 0) };
+        if (type === 'voice') out.participants = voiceParticipants(groupId, r.id);
+        return out;
+    })];
 }
 
 app.get('/api/groups/:groupId/channels', requireAuth, async (req, res) => {
@@ -2733,15 +2775,16 @@ app.post('/api/groups/:groupId/channels', requireAuth, async (req, res) => {
         if (!access) return denyGroup(res, 404, 'Group not found.');
         if (!access.isAdmin) return denyGroup(res, 403, 'Only group admins can create channels.');
         const name = normalizeChannelName(req.body && req.body.name);
+        const type = (req.body && req.body.type) === 'voice' ? 'voice' : 'text';
         if (!name) return denyGroup(res, 400, 'Give the channel a name (letters, numbers, - or _).');
         if (name === 'general') return denyGroup(res, 409, 'There is already a channel called general.');
         const existing = await listGroupChannels(access.group.id);
         if (existing.length - 1 >= MAX_CHANNELS_PER_GROUP) return denyGroup(res, 400, `A group can have at most ${MAX_CHANNELS_PER_GROUP} channels.`);
         if (existing.some(c => c.name === name)) return denyGroup(res, 409, 'A channel with that name already exists.');
         const id = makeId('chan');
-        await dbRun("INSERT INTO group_channels (id, group_id, name, created_by, created_at) VALUES (?, ?, ?, ?, ?)", [id, access.group.id, name, req.authUser.phone, Date.now()]);
+        await dbRun("INSERT INTO group_channels (id, group_id, name, type, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?)", [id, access.group.id, name, type, req.authUser.phone, Date.now()]);
         pushRealtimeEvent(access.members, 'channels_changed', { groupId: access.group.id });
-        res.json({ success: true, channel: { id, name, createdBy: req.authUser.phone } });
+        res.json({ success: true, channel: { id, name, type, createdBy: req.authUser.phone } });
     } catch {
         denyGroup(res, 500, 'Could not create the channel.');
     }
@@ -2779,10 +2822,63 @@ app.post('/api/groups/:groupId/channels/delete', requireAuth, async (req, res) =
         await dbRun("UPDATE groups SET pinned_message_id = '' WHERE id = ? AND pinned_message_id IN (SELECT id FROM messages WHERE receiver = ? AND channel_id = ?)", [access.group.id, access.group.id, channelId]);
         await dbRun("DELETE FROM messages WHERE receiver = ? AND channel_id = ?", [access.group.id, channelId]);
         await dbRun("DELETE FROM group_channels WHERE id = ? AND group_id = ?", [channelId, access.group.id]);
+        voiceRooms.delete(access.group.id + '|' + channelId);
         pushRealtimeEvent(access.members, 'channels_changed', { groupId: access.group.id, deleted: channelId });
         res.json({ success: true });
     } catch {
         denyGroup(res, 500, 'Could not delete the channel.');
+    }
+});
+
+// ---- voice channel presence ----
+async function voiceAccess(req, res) {
+    const access = await loadGroupAccess(req.params.groupId, req.authUser.phone);
+    if (!access) { denyGroup(res, 404, 'Group not found.'); return null; }
+    if (!access.isMember) { denyGroup(res, 403, 'You are not a member of this group.'); return null; }
+    return access;
+}
+
+app.post('/api/groups/:groupId/channels/:channelId/voice/join', requireAuth, rateLimit(60), async (req, res) => {
+    try {
+        const access = await voiceAccess(req, res);
+        if (!access) return;
+        const ch = await dbGet("SELECT id, type FROM group_channels WHERE id = ? AND group_id = ?", [req.params.channelId, access.group.id]);
+        if (!ch || ch.type !== 'voice') return denyGroup(res, 404, 'Voice channel not found.');
+        const phone = req.authUser.phone;
+        const key = access.group.id + '|' + ch.id;
+        const others = voiceParticipants(access.group.id, ch.id).filter(p => p.phone !== phone);
+        voiceLeaveAll(access.group.id, phone);
+        if (!voiceRooms.has(key)) voiceRooms.set(key, new Map());
+        voiceRooms.get(key).set(phone, { name: String(req.authUser.name || '').slice(0, 60), ts: Date.now() });
+        pushRealtimeEvent(access.members, 'voice_changed', { groupId: access.group.id });
+        res.json({ success: true, participants: others, ttlMs: VOICE_TTL_MS });
+    } catch {
+        denyGroup(res, 500, 'Could not join the voice channel.');
+    }
+});
+
+app.post('/api/groups/:groupId/channels/:channelId/voice/ping', requireAuth, rateLimit(240), async (req, res) => {
+    try {
+        const access = await voiceAccess(req, res);
+        if (!access) return;
+        const room = voiceRooms.get(access.group.id + '|' + req.params.channelId);
+        const me = room && room.get(req.authUser.phone);
+        if (!me) return res.json({ success: true, inRoom: false });
+        me.ts = Date.now();
+        res.json({ success: true, inRoom: true });
+    } catch {
+        denyGroup(res, 500, 'Could not refresh voice presence.');
+    }
+});
+
+app.post('/api/groups/:groupId/channels/:channelId/voice/leave', requireAuth, async (req, res) => {
+    try {
+        const access = await voiceAccess(req, res);
+        if (!access) return;
+        if (voiceLeaveAll(access.group.id, req.authUser.phone)) pushRealtimeEvent(access.members, 'voice_changed', { groupId: access.group.id });
+        res.json({ success: true });
+    } catch {
+        denyGroup(res, 500, 'Could not leave the voice channel.');
     }
 });
 

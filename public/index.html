@@ -4507,6 +4507,11 @@ html:not([data-layout="discord"]) .msg-wrapper.wa-photo .msg-read-ticks.read { c
   .dc-inv-link input { flex: 1; min-width: 0; }
   .dc-inv-link .btn { width: auto; padding: 0 16px; }
   #dcVoiceMin { display: none; margin-left: 4px; }
+
+  /* loading screen: big logo like Discord's */
+  .orion-loader-screen { gap: 22px; }
+  .loader-logo { width: 110px; height: 110px; border-radius: 24px; animation: loaderPulse 1.6s ease-in-out infinite; }
+  @keyframes loaderPulse { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.08); opacity: 1; } }
 </style>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4c7ef3">
@@ -4678,7 +4683,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
 
     <!-- LOADING SCREEN -->
     <div id="orionLoadingScreen" class="orion-loader-screen">
-        <div class="simple-spinner"></div>
+        <div class="orion-logo loader-logo" role="img" aria-label="Orion Messenger"></div>
         <div class="simple-loader-text">Getting your messages ready...</div>
     </div>
 
@@ -14951,7 +14956,7 @@ document.addEventListener('click', (e) => {
         box.innerHTML = (groups || []).map(function (g) {
             var n = Number((unreadCountsByChat || {})[g.id] || 0);
             return '<button type="button" class="dc-srv' + (g.id === cur ? ' active' : '') + '" data-srv-open="' + esc(g.id) + '" title="' + esc(g.name) + '">' +
-                '<span class="dc-srv-img" style="background-image:url(\'' + esc(avatarOf(g)) + '\')">' + esc(String(g.name || '?').charAt(0).toUpperCase()) + '</span>' +
+                '<span class="dc-srv-img" style="background-image:url(\'' + esc(avatarOf(g)) + '\')">' + (avatarOf(g) ? '' : esc(String(g.name || '?').charAt(0).toUpperCase())) + '</span>' +
                 (n > 0 && g.id !== cur ? '<span class="dc-srv-badge">' + (n > 99 ? '99+' : n) + '</span>' : '') + '</button>';
         }).join('');
     }

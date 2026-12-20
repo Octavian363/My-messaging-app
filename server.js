@@ -571,6 +571,7 @@ db.serialize(() => {
         db.run(`ALTER TABLE accounts ADD COLUMN email TEXT DEFAULT ''`, () => {});
         db.run(`ALTER TABLE accounts ADD COLUMN two_factor_enabled INTEGER DEFAULT 0`, () => {});
         db.run(`ALTER TABLE accounts ADD COLUMN last_seen INTEGER DEFAULT 0`, () => {});
+        db.run(`ALTER TABLE accounts ADD COLUMN hide_phone INTEGER DEFAULT 0`, () => {});
 
         const txtPath = path.join(DATA_DIR, 'smth.txt');
 
@@ -1262,7 +1263,7 @@ app.post('/api/presence/ping', requireAuth, async (req, res) => {
 app.get('/api/auth/me', requireAuth, async (req, res) => {
     try {
         const row = await dbGet(
-            "SELECT id, phone, name, avatar, description, email, two_factor_enabled, last_seen FROM accounts WHERE phone = ?",
+            "SELECT id, phone, name, avatar, description, email, two_factor_enabled, hide_phone, last_seen FROM accounts WHERE phone = ?",
             [req.authUser.phone]
         );
         if (!row) return res.status(404).json({ success: false, message: "Account not found." });
@@ -1276,6 +1277,7 @@ app.get('/api/auth/me', requireAuth, async (req, res) => {
                 description: row.description,
                 email: row.email || '',
                 two_factor_enabled: Number(row.two_factor_enabled || 0),
+                hidePhone: Number(row.hide_phone || 0) === 1,
                 lastSeen: Number(row.last_seen || 0)
             }
         });
@@ -1345,7 +1347,7 @@ app.get('/api/contacts/list', requireAuth, (req, res) => {
     const userPhone = req.authUser.phone;
 
     db.all(`
-        SELECT DISTINCT a.id, a.phone, a.name, a.avatar, a.description, a.last_seen, c.saved 
+        SELECT DISTINCT a.id, a.phone, a.name, a.avatar, a.description, a.hide_phone, a.last_seen, c.saved 
         FROM contacts c 
         JOIN accounts a ON c.contact_phone = a.phone 
         WHERE c.user_phone = ?
@@ -1357,6 +1359,7 @@ app.get('/api/contacts/list', requireAuth, (req, res) => {
             name: r.name,
             avatar: r.avatar,
             description: r.description,
+            hidePhone: Number(r.hide_phone || 0) === 1,
             online: isUserOnline(r.phone, r.last_seen),
             lastSeen: Number(r.last_seen || 0),
             saved: Number(r.saved) === 1
@@ -1471,7 +1474,7 @@ app.get('/api/gifs/search', requireAuth, (req, res) => giphyList('search', Strin
 app.get('/api/gifs/trending', requireAuth, (req, res) => giphyList('trending', '', req.authUser.phone, res));
 
 app.get('/api/accounts/list', requireAuth, (req, res) => {
-    db.all("SELECT id, phone, name, avatar, description, last_seen FROM accounts", [], (err, rows) => {
+    db.all("SELECT id, phone, name, avatar, description, hide_phone, last_seen FROM accounts", [], (err, rows) => {
         if (err) return res.json({ success: false, accounts: [] });
         let accounts = (rows || []).map(r => ({
             id: r.id,
@@ -1479,6 +1482,7 @@ app.get('/api/accounts/list', requireAuth, (req, res) => {
             name: r.name,
             avatar: r.avatar,
             description: r.description,
+            hidePhone: Number(r.hide_phone || 0) === 1,
             online: isUserOnline(r.phone, r.last_seen),
             lastSeen: Number(r.last_seen || 0)
         }));
@@ -1493,12 +1497,13 @@ app.get('/api/accounts/check', requireAuth, (req, res) => {
     const targetPhone = req.query.phone ? req.query.phone.trim() : '';
     if (targetPhone === 'orion') return res.json({ success: true, user: { id: 'usr_orion', phone: 'orion', name: 'OrionAI', avatar: 'OrionAI.png?v=3', description: 'System AI Assistant', online: true } });
 
-    db.get("SELECT id, phone, name, avatar, description, last_seen FROM accounts WHERE phone = ?", [targetPhone], (err, row) => {
+    db.get("SELECT id, phone, name, avatar, description, hide_phone, last_seen FROM accounts WHERE phone = ?", [targetPhone], (err, row) => {
         if (row) {
             res.json({
                 success: true,
                 user: {
                     ...row,
+                    hidePhone: Number(row.hide_phone || 0) === 1,
                     online: isUserOnline(row.phone, row.last_seen),
                     lastSeen: Number(row.last_seen || 0)
                 }
@@ -1531,7 +1536,7 @@ app.post('/api/signup', async (req, res) => {
             if (fsErr) console.error("Error writing to smth.txt:", fsErr);
         });
 
-        const userObj = { id, phone, name, avatar: '', description: 'Active', email: '', two_factor_enabled: 0, lastSeen: now };
+        const userObj = { id, phone, name, avatar: '', description: 'Active', email: '', two_factor_enabled: 0, hidePhone: false, lastSeen: now };
         const token = await createSessionForUser(userObj, req);
 
         res.json({ success: true, id, token, user: userObj });
@@ -1546,7 +1551,7 @@ app.post('/api/signin', rateLimit(30), async (req, res) => {
         const phone = req.body.phone ? String(req.body.phone).trim() : '';
 
         const row = await dbGet(
-            "SELECT id, phone, name, password, avatar, description, email, two_factor_enabled FROM accounts WHERE phone = ?",
+            "SELECT id, phone, name, password, avatar, description, email, two_factor_enabled, hide_phone FROM accounts WHERE phone = ?",
             [phone]
         );
 
@@ -1595,6 +1600,7 @@ app.post('/api/signin', rateLimit(30), async (req, res) => {
             description: row.description,
             email: row.email || '',
             two_factor_enabled: Number(row.two_factor_enabled || 0),
+            hidePhone: Number(row.hide_phone || 0) === 1,
             lastSeen: now
         };
         const token = await createSessionForUser(userObj, req);
@@ -1642,7 +1648,7 @@ app.post('/api/signin/verify-2fa', rateLimit(30), async (req, res) => {
         pending2FAChallenges.delete(challengeId);
 
         const row = await dbGet(
-            "SELECT id, phone, name, avatar, description, email, two_factor_enabled FROM accounts WHERE phone = ?",
+            "SELECT id, phone, name, avatar, description, email, two_factor_enabled, hide_phone FROM accounts WHERE phone = ?",
             [challenge.phone]
         );
 
@@ -1661,6 +1667,7 @@ app.post('/api/signin/verify-2fa', rateLimit(30), async (req, res) => {
             description: row.description,
             email: row.email || '',
             two_factor_enabled: Number(row.two_factor_enabled || 0),
+            hidePhone: Number(row.hide_phone || 0) === 1,
             lastSeen: now
         };
         const token = await createSessionForUser(userObj, req);
@@ -1762,7 +1769,7 @@ app.post('/api/accounts/2fa/confirm-setup', requireAuth, rateLimit(25), async (r
         );
 
         const updated = await dbGet(
-            "SELECT id, phone, name, avatar, description, email, two_factor_enabled FROM accounts WHERE phone = ?",
+            "SELECT id, phone, name, avatar, description, email, two_factor_enabled, hide_phone FROM accounts WHERE phone = ?",
             [phone]
         );
 
@@ -1785,7 +1792,7 @@ app.post('/api/accounts/2fa/disable', requireAuth, rateLimit(25), async (req, re
 
         await dbRun("UPDATE accounts SET two_factor_enabled = 0 WHERE phone = ?", [phone]);
         const updated = await dbGet(
-            "SELECT id, phone, name, avatar, description, email, two_factor_enabled FROM accounts WHERE phone = ?",
+            "SELECT id, phone, name, avatar, description, email, two_factor_enabled, hide_phone FROM accounts WHERE phone = ?",
             [phone]
         );
 
@@ -1891,7 +1898,7 @@ app.post('/api/accounts/update', requireAuth, (req, res) => {
     const { name, avatar, description } = req.body;
     const phone = req.authUser.phone;
 
-    db.get("SELECT id, email, two_factor_enabled FROM accounts WHERE phone = ?", [phone], (err, row) => {
+    db.get("SELECT id, email, two_factor_enabled, hide_phone FROM accounts WHERE phone = ?", [phone], (err, row) => {
         if (err || !row) return res.json({ success: false });
 
         db.run("UPDATE accounts SET name = ?, avatar = ?, description = ? WHERE phone = ?", [name, avatar, description, phone], function(err) {
@@ -1906,10 +1913,22 @@ app.post('/api/accounts/update', requireAuth, (req, res) => {
                     avatar,
                     description,
                     email: row.email || '',
-                    two_factor_enabled: Number(row.two_factor_enabled || 0)
+                    two_factor_enabled: Number(row.two_factor_enabled || 0),
+                    hidePhone: Number(row.hide_phone || 0) === 1
                 }
             });
         });
+    });
+});
+
+// Privacy: hide my phone number on other people's screens (still findable by exact number).
+app.post('/api/accounts/privacy', requireAuth, rateLimit(60), (req, res) => {
+    const hide = req.body && (req.body.hidePhone === true || req.body.hidePhone === 1 || req.body.hidePhone === 'true') ? 1 : 0;
+    const phone = req.authUser.phone;
+    db.run("UPDATE accounts SET hide_phone = ? WHERE phone = ?", [hide, phone], function (err) {
+        if (err || this.changes === 0) return res.json({ success: false, message: 'Could not save the privacy setting.' });
+        broadcastEventToAll('profile_updated', { phone });
+        res.json({ success: true, hidePhone: hide === 1 });
     });
 });
 

@@ -4445,7 +4445,7 @@ html:not([data-layout="discord"]) .msg-wrapper.wa-photo .msg-read-ticks.read { c
 
 /* ===== DISCORD SERVER RAIL + CHANNEL COLUMN (flat, no animation) ===== */
 #dcServers, #dcServersSep, #dcServerPanel { display: none; }
-@media (min-width: 721px) {
+@media all {
   html[data-layout="discord"] #dcServers { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; flex: 0 1 auto; overflow-y: auto; scrollbar-width: none; padding: 2px 0; }
   html[data-layout="discord"] #dcServers::-webkit-scrollbar { display: none; }
   html[data-layout="discord"] #dcServersSep { display: block; }
@@ -4566,6 +4566,72 @@ html:not([data-layout="discord"]) .msg-wrapper.wa-photo .msg-read-ticks.read { c
   #notifAsk .notif-ask-text span { color: var(--text-muted); font-size: 0.78rem; }
   #notifAsk .btn { width: auto; padding: 7px 12px; margin: 0; font-size: 0.8rem; }
   @media (max-width: 720px) { #notifAsk { left: 12px; right: 12px; bottom: 76px; max-width: none; } }
+
+/* ===== LAYOUTS ON PHONES ===== */
+@media (max-width: 720px) {
+  /* Orion: the app's own colours instead of the WhatsApp green */
+  html[data-layout="orion"] body { background: var(--bg-main) !important; }
+  html[data-layout="orion"] .app-wrapper, html[data-layout="orion"] .sidebar { background: var(--bg-panels) !important; }
+  html[data-layout="orion"] .wa-mobile-top-brand { background: var(--bg-headers); color: var(--text-main); border-bottom-color: var(--border-subtle); }
+  html[data-layout="orion"] .wa-mobile-top-brand .wa-brand-title { color: var(--accent); }
+  html[data-layout="orion"] .main-content { background-color: var(--bg-main) !important; background-image: none !important; }
+  html[data-layout="orion"] .main-header { background: var(--bg-headers) !important; border-bottom-color: var(--border-subtle) !important; }
+  html[data-layout="orion"] .mobile-back-btn { color: var(--text-main) !important; }
+  html[data-layout="orion"] .input-area, html[data-layout="orion"] .chat-input-area, html[data-layout="orion"] .main-footer { background: var(--bg-panels) !important; }
+  html[data-layout="orion"] #userInput { background: var(--bg-input-surface) !important; color: var(--text-main) !important; }
+  html[data-layout="orion"] #sendBtn, html[data-layout="orion"] button[type="submit"] { background: var(--accent) !important; color: #fff !important; }
+  html[data-layout="orion"] .msg-row-outer.me .msg-bubble, html[data-layout="orion"] .msg-bubble.me { background: var(--bg-bubble-sent) !important; color: inherit !important; }
+  html[data-layout="orion"] .msg-row-outer.them .msg-bubble, html[data-layout="orion"] .msg-bubble.them { background: var(--bg-bubble-received) !important; color: inherit !important; }
+  html[data-layout="orion"] .wa-mobile-bottom-nav { background: var(--bg-headers); border-top-color: var(--border-subtle); }
+  html[data-layout="orion"] .wa-nav-tab { color: var(--text-muted); }
+  html[data-layout="orion"] .wa-nav-tab.active { color: var(--text-main); }
+  html[data-layout="orion"] .wa-nav-tab.active .wa-nav-pill { background: var(--accent-soft, rgba(76,126,243,.2)); color: var(--accent); }
+  html[data-layout="orion"] .chat-filter-btn.active { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; }
+
+  /* Discord: dark flat palette, server icons on the left, channels next to them */
+  html[data-layout="discord"] {
+    --bg-main: #1e1f22; --bg-panels: #2b2d31; --bg-headers: #313338; --bg-chat: #313338;
+    --bg-input-surface: #383a40; --bg-hover: #35373c; --bg-active: #404249;
+    --bg-bubble-sent: #4752c4; --bg-bubble-received: #383a40;
+    --border-subtle: rgba(255,255,255,0.07); --border-strong: rgba(255,255,255,0.14);
+    --text-main: #dbdee1; --text-muted: #949ba4; --text-white: #f2f3f5;
+    --accent-soft: rgba(76,126,243,0.18); --shadow-window: none; --shadow-bubble: none; --shadow-modal: none;
+  }
+  html[data-layout="discord"][data-theme="light"] {
+    --bg-main: #e3e5e8; --bg-panels: #f2f3f5; --bg-headers: #ffffff; --bg-chat: #ffffff;
+    --bg-input-surface: #ebedef; --bg-hover: #ebedef; --bg-active: #dfe1e5;
+    --bg-bubble-sent: #5865f2; --bg-bubble-received: #ebedef;
+    --border-subtle: rgba(6,6,7,0.08); --border-strong: rgba(6,6,7,0.16);
+    --text-main: #313338; --text-muted: #5c5e66; --text-white: #060607;
+  }
+  html[data-layout="discord"] body { background: var(--bg-main) !important; }
+  html[data-layout="discord"] .app-wrapper { background: var(--bg-chat) !important; }
+  html[data-layout="discord"] .v9-rail { display: flex; position: absolute; left: 0; top: 0; bottom: 0; width: 64px; z-index: 2; flex-direction: column; align-items: center; gap: 8px; padding: 10px 0 72px; box-sizing: border-box; background: var(--bg-main); overflow-y: auto; scrollbar-width: none; }
+  html[data-layout="discord"] .v9-rail::-webkit-scrollbar { display: none; }
+  html[data-layout="discord"] .v9-rail button { flex: 0 0 48px; width: 48px; height: 48px; padding: 0; border: none; border-radius: 50%; background: var(--bg-hover); color: var(--text-main); display: flex; align-items: center; justify-content: center; }
+  html[data-layout="discord"] .v9-rail .v9-rail-home { border-radius: 16px; background: var(--accent); }
+  html[data-layout="discord"] .v9-rail .v9-rail-sep { flex: 0 0 2px; width: 32px; height: 2px; background: var(--border-strong); }
+  html[data-layout="discord"] .v9-rail .v9-rail-end { margin-top: auto; }
+  html[data-layout="discord"] #v9Rail .dc-srv.active::before { left: -8px; }
+  html[data-layout="discord"] .sidebar { inset: 0 0 0 64px !important; width: auto !important; max-width: none !important; z-index: 1; background: var(--bg-panels) !important; }
+  html[data-layout="discord"] .wa-mobile-top-brand { background: var(--bg-panels); color: var(--text-main); border-bottom-color: var(--border-subtle); }
+  html[data-layout="discord"] .wa-mobile-top-brand .wa-brand-title { color: var(--text-white); }
+  html[data-layout="discord"] .main-content { background-color: var(--bg-chat) !important; background-image: none !important; }
+  html[data-layout="discord"] .main-header { background: var(--bg-chat) !important; border-bottom-color: var(--border-subtle) !important; }
+  html[data-layout="discord"] .mobile-back-btn { color: var(--text-main) !important; }
+  html[data-layout="discord"] .input-area, html[data-layout="discord"] .chat-input-area, html[data-layout="discord"] .main-footer { background: var(--bg-chat) !important; }
+  html[data-layout="discord"] #userInput { background: var(--bg-input-surface) !important; color: var(--text-main) !important; }
+  html[data-layout="discord"] #sendBtn, html[data-layout="discord"] button[type="submit"] { background: var(--accent) !important; color: #fff !important; }
+  html[data-layout="discord"] .msg-row-outer.me .msg-bubble, html[data-layout="discord"] .msg-bubble.me { background: var(--bg-bubble-sent) !important; color: #fff !important; }
+  html[data-layout="discord"] .msg-row-outer.them .msg-bubble, html[data-layout="discord"] .msg-bubble.them { background: var(--bg-bubble-received) !important; color: var(--text-main) !important; }
+  html[data-layout="discord"] .wa-mobile-bottom-nav { background: var(--bg-main); border-top-color: var(--border-subtle); left: 64px; }
+  html[data-layout="discord"] .wa-nav-tab { color: var(--text-muted); }
+  html[data-layout="discord"] .wa-nav-tab.active { color: var(--text-white); }
+  html[data-layout="discord"] .wa-nav-tab.active .wa-nav-pill { background: var(--accent-soft); color: var(--accent); }
+  html[data-layout="discord"] .chat-filter-btn.active { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; }
+  html[data-layout="discord"] .dc-chan-tools { display: inline-flex; }
+  html[data-layout="discord"] .dc-menu { left: 6px; right: 6px; }
+}
 </style>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4c7ef3">
@@ -4721,7 +4787,7 @@ function orionHydrateIcons(root = document) {
 }
 document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
 </script>
-<script>try{document.documentElement.setAttribute("data-layout",(["whatsapp","discord"].includes(localStorage.getItem("orion_layout"))?localStorage.getItem("orion_layout"):"orion"));}catch(e){}</script>
+<script>try{document.documentElement.setAttribute("data-layout",(["orion","whatsapp","discord"].includes(localStorage.getItem("orion_layout"))?localStorage.getItem("orion_layout"):(window.innerWidth<=720?"whatsapp":"orion")));}catch(e){}</script>
 </head>
 <body>
 
@@ -5359,9 +5425,9 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
 
                 <section class="ds-pane" data-ds-pane="appearance" hidden>
                     <h2>Appearance</h2>
-                    <h3 class="ds-h3">Layout (computer)</h3>
+                    <h3 class="ds-h3">Layout</h3>
                     <div class="v9-layout-pick"><button type="button" class="v9-layout-card" data-layout-pick="orion" onclick="setOrionLayout('orion')"><svg viewBox="0 0 100 46"><rect width="100" height="46" fill="#0e1219"/><rect x="8" y="5" width="84" height="36" rx="8" fill="#161b24" stroke="#2a3344"/><rect x="8" y="5" width="28" height="36" rx="8" fill="#1d2432"/><rect x="44" y="14" width="30" height="8" rx="4" fill="#4c7ef3"/><rect x="58" y="26" width="26" height="8" rx="4" fill="#1e2533"/></svg>Orion (normal)</button><button type="button" class="v9-layout-card" data-layout-pick="discord" onclick="setOrionLayout('discord')"><svg viewBox="0 0 100 46"><rect width="100" height="46" fill="#1e1f22"/><rect x="0" width="14" height="46" fill="#1e1f22"/><rect x="16" width="26" height="46" fill="#2b2d31"/><rect x="42" width="58" height="46" fill="#313338"/><circle cx="52" cy="14" r="5" fill="#4c7ef3"/><rect x="60" y="10" width="26" height="3" rx="1" fill="#f2f3f5"/><rect x="60" y="16" width="34" height="3" rx="1" fill="#949ba4"/><circle cx="52" cy="28" r="5" fill="#2ea866"/><rect x="60" y="24" width="22" height="3" rx="1" fill="#f2f3f5"/><rect x="60" y="30" width="30" height="3" rx="1" fill="#949ba4"/><rect x="46" y="38" width="48" height="6" rx="3" fill="#383a40"/></svg>Discord style</button><button type="button" class="v9-layout-card" data-layout-pick="whatsapp" onclick="setOrionLayout('whatsapp')"><svg viewBox="0 0 100 46"><rect width="100" height="46" fill="#0b141a"/><rect width="32" height="46" fill="#111b21"/><rect x="32" width="68" height="8" fill="#202c33"/><rect x="40" y="14" width="30" height="8" rx="3" fill="#202c33"/><rect x="58" y="26" width="34" height="8" rx="3" fill="#005c4b"/><rect x="32" y="38" width="68" height="8" fill="#202c33"/></svg>WhatsApp style</button></div>
-                    <div class="v9-layout-note">Changes only the computer view. On phones the chat always uses the compact look.</div>
+                    <div class="v9-layout-note">Works on computers and phones. On a phone the layout adapts to the small screen.</div>
                 </section>
 
                 <section class="ds-pane" data-ds-pane="sounds" hidden>
@@ -15057,8 +15123,21 @@ document.addEventListener('click', (e) => {
     var CHEV = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
     function $(id) { return document.getElementById(id); }
     function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-    function isDc() { return document.documentElement.getAttribute('data-layout') === 'discord' && window.matchMedia('(min-width:721px)').matches; }
-    function grp() { return (typeof activeChat !== 'undefined' && activeChat && activeChat.type === 'group') ? activeChat : null; }
+    function isDc() { return document.documentElement.getAttribute('data-layout') === 'discord'; }
+    function isPhone() { return window.matchMedia('(max-width:720px)').matches; }
+    function agrp() { return (typeof activeChat !== 'undefined' && activeChat && activeChat.type === 'group') ? activeChat : null; }
+    /* the server whose channel list is on screen (on phones it can differ from the open chat) */
+    function grp() {
+        var sid = window.orionServer;
+        if (sid) { var f = (groups || []).filter(function (x) { return x.id === sid; })[0]; if (f) return { type: 'group', id: f.id, name: f.name, avatar: f.avatar || '' }; }
+        return agrp();
+    }
+    function openText(id) {
+        var g = grp(); if (!g) return;
+        var a = agrp();
+        if (a && a.id === g.id) { setChannel(id); return; }
+        Promise.resolve(selectChat('group', g.id, g.name, g.avatar || '')).then(function () { setTimeout(function () { setChannel(id); }, 60); });
+    }
     function normName(raw) { return String(raw || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9_-]/g, '').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '').slice(0, 32); }
     function api(path, body) {
         return authFetch(BASE_URL + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
@@ -15071,21 +15150,21 @@ document.addEventListener('click', (e) => {
         authFetch(BASE_URL + '/api/groups/' + encodeURIComponent(gid) + '/channels').then(function (r) { return r.json(); }).then(function (d) {
             loading[gid] = false;
             cache[gid] = (d && d.success) ? { channels: d.channels, canManage: !!d.canManage } : FALLBACK(false);
-            var g = grp();
+            var g = agrp();
             if (g && g.id === gid && window.orionActiveChannel && !cache[gid].channels.some(function (c) { return c.id === window.orionActiveChannel; })) setChannel('');
             else { renderSidebar(); }
         }).catch(function () { loading[gid] = false; cache[gid] = FALLBACK(true); renderSidebar(); });
     }
     function curName() {
-        var g = grp(); if (!g || !cache[g.id]) return 'general';
+        var g = agrp(); if (!g || !cache[g.id]) return 'general';
         var f = cache[g.id].channels.filter(function (x) { return x.id === (window.orionActiveChannel || ''); })[0]; return f ? f.name : 'general';
     }
     function setTitle() {
-        var g = grp(), nm = $('currentChatName'); if (!g || !nm || !isDc() || window.orionServer !== g.id) return;
+        var g = agrp(), nm = $('currentChatName'); if (!g || !nm || !isDc() || window.orionServer !== g.id) return;
         var want = '# ' + curName(); if (nm.innerText !== want) nm.innerText = want;
     }
     function setChannel(id) {
-        if (!grp()) return;
+        if (!agrp()) return;
         window.orionActiveChannel = id || '';
         messages = []; currentPinnedMessage = null;
         try { renderMessages(false); } catch (e) {}
@@ -15127,7 +15206,7 @@ document.addEventListener('click', (e) => {
             : (!admin ? '<div class="dc-srv-note">Only admins can create channels.</div>' : '');
         function chanRow(c) {
             var isVoice = c.type === 'voice';
-            var active = !isVoice && (window.orionActiveChannel || '') === c.id;
+            var active = !isVoice && !!agrp() && agrp().id === gid && (window.orionActiveChannel || '') === c.id;
             var inIt = isVoice && voice && voice.gid === gid && voice.cid === c.id;
             var tools = '';
             if (!c.isDefault || true) {
@@ -15216,7 +15295,7 @@ document.addEventListener('click', (e) => {
             closeModal('dcChanModal'); delete cache[g.id];
             authFetch(BASE_URL + '/api/groups/' + encodeURIComponent(g.id) + '/channels').then(function (r) { return r.json(); }).then(function (x) {
                 if (x && x.success) cache[g.id] = { channels: x.channels, canManage: !!x.canManage };
-                if (d.channel && d.channel.id && d.channel.type !== 'voice' && !modalEdit) setChannel(d.channel.id); else renderSidebar();
+                if (d.channel && d.channel.id && d.channel.type !== 'voice' && !modalEdit) openText(d.channel.id); else renderSidebar();
             }).catch(function () { renderSidebar(); });
         });
     }
@@ -15300,7 +15379,12 @@ document.addEventListener('click', (e) => {
     document.addEventListener('click', function (e) {
         var t = e.target; if (!t || !t.closest) return;
         var o = t.closest('[data-srv-open]');
-        if (o) { var gid = o.getAttribute('data-srv-open'), gg = (groups || []).filter(function (x) { return x.id === gid; })[0]; menuOpen = false; if (gg) selectChat('group', gg.id, gg.name, gg.avatar || ''); return; }
+        if (o) {
+            var gid = o.getAttribute('data-srv-open'), gg = (groups || []).filter(function (x) { return x.id === gid; })[0]; menuOpen = false;
+            if (!gg) return;
+            if (isPhone()) { window.orionServer = gid; try { closeMobileChat(); } catch (x) {} renderSidebar(); return; }
+            selectChat('group', gg.id, gg.name, gg.avatar || ''); return;
+        }
         if (menuOpen && !t.closest('#dcSrvMenu') && !t.closest('[data-srv-menu]')) { menuOpen = false; renderSidebar(); }
         var g = grp(); if (!g) return;
         if (t.closest('[data-srv-menu]')) { menuOpen = !menuOpen; renderSidebar(); return; }
@@ -15311,7 +15395,11 @@ document.addEventListener('click', (e) => {
             if (k === 'invite') openInvite();
             else if (k === 'newtext') openChanModal('', 'text');
             else if (k === 'newvoice') openChanModal('', 'voice');
-            else if (k === 'settings') { try { openContactInspector(); } catch (x) {} }
+            else if (k === 'settings') {
+                var ag = agrp();
+                if (ag && ag.id === g.id) { try { openContactInspector(); } catch (x) {} }
+                else Promise.resolve(selectChat('group', g.id, g.name, g.avatar || '')).then(function () { setTimeout(function () { try { openContactInspector(); } catch (x) {} }, 80); });
+            }
             return;
         }
         var nw = t.closest('[data-chan-new]'); if (nw) { openChanModal('', nw.getAttribute('data-chan-new')); return; }
@@ -15323,7 +15411,7 @@ document.addEventListener('click', (e) => {
         if (t.closest('[data-voice-show]')) { var ov = $('callOverlay'); if (ov) ov.style.display = 'flex'; return; }
         var vj = t.closest('[data-voice-join]');
         if (vj) { var vid = vj.getAttribute('data-voice-join'); var vc = (cache[g.id] || { channels: [] }).channels.filter(function (x) { return x.id === vid; })[0]; if (vc) joinVoice(g, vc); return; }
-        var op = t.closest('[data-chan-open]'); if (op) setChannel(op.getAttribute('data-chan-open'));
+        var op = t.closest('[data-chan-open]'); if (op) openText(op.getAttribute('data-chan-open'));
     });
     window.orionChannelsChanged = function (info) {
         if (!info || !info.groupId) return;

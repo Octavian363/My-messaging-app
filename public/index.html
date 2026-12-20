@@ -15569,7 +15569,7 @@ document.addEventListener('click', (e) => {
         el.textContent = isIOS
             ? 'On iPhone: open the page menu (aA in the address bar) \u2192 Website Settings, and set Microphone, Camera and Notifications to Allow. If Orion is on your Home Screen, use Settings \u2192 Safari (or Orion) \u2192 Camera / Microphone.'
             : isAndroid
-            ? 'On Android: tap the lock icon (or the tune icon) in the address bar \u2192 Permissions, and switch Microphone, Camera and Notifications to Allow. If Orion is installed as an app: Settings \u2192 Apps \u2192 Orion \u2192 Permissions.'
+            ? 'On Android: tap the lock icon (or the tune icon) in the address bar \u2192 Permissions and allow Microphone and Camera. If they are not listed there at all, Android itself is blocking your browser: open the phone Settings \u2192 Apps \u2192 Chrome (or your browser, or Orion if installed) \u2192 Permissions \u2192 Microphone and Camera \u2192 Allow while using the app. Then come back here and tap Allow again.'
             : 'Click the lock icon in the address bar \u2192 Site settings, and set Microphone, Camera and Notifications to Allow. Then reload the page.';
     }
     function paint() {

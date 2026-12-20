@@ -5351,6 +5351,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 <button type="button" class="tab-btn ds-nav-btn" data-ds-tab="account">My Account</button>
                 <button type="button" class="tab-btn ds-nav-btn" data-ds-tab="privacy">Data &amp; Privacy</button>
                 <button type="button" class="tab-btn ds-nav-btn" data-ds-tab="security">Security</button>
+                <button type="button" class="tab-btn ds-nav-btn" data-ds-tab="permissions">Permissions</button>
                 <button type="button" class="tab-btn ds-nav-btn" data-ds-tab="notifications">Notifications</button>
                 <button type="button" class="tab-btn ds-nav-btn" data-ds-tab="devices">Logged-in Devices</button>
                 <div class="ds-nav-sep"></div>
@@ -5430,6 +5431,17 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                     <button type="button" onclick="disableUser2FA()" class="btn btn-danger-outline" style="padding:7px 12px; font-size:0.76rem;">Disable 2FA</button>
                 </div>
             </div>
+                </section>
+
+                <section class="ds-pane" data-ds-pane="permissions" hidden>
+                    <h2>Permissions</h2>
+                    <p class="ds-note">Orion needs your device's permission for calls, voice notes and message popups. Tap Allow and answer the question your phone or browser asks.</p>
+                    <div class="ds-card">
+                        <div class="ds-row"><div class="ds-row-text"><b>Microphone</b><span id="permMicStatus">Checking...</span></div><button type="button" class="btn btn-secondary ds-small" id="permMicBtn">Allow</button></div>
+                        <div class="ds-row"><div class="ds-row-text"><b>Camera</b><span id="permCamStatus">Checking...</span></div><button type="button" class="btn btn-secondary ds-small" id="permCamBtn">Allow</button></div>
+                        <div class="ds-row"><div class="ds-row-text"><b>Notifications</b><span id="permNotifStatus">Checking...</span></div><button type="button" class="btn btn-secondary ds-small" id="permNotifBtn">Allow</button></div>
+                    </div>
+                    <div class="ds-note" id="permHelp"></div>
                 </section>
 
                 <section class="ds-pane" data-ds-pane="notifications" hidden>
@@ -6220,7 +6232,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                     document.getElementById('voiceRecordTimer').textContent = `Recording ${mins}:${secs}`;
                 }, 1000);
             } catch {
-                showToast("Microphone access denied or unavailable.", true);
+                showToast("Microphone blocked. Open Settings \u2192 Permissions to allow it.", true);
             }
         }
 
@@ -8483,7 +8495,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                     showToast("Camera unavailable, switching to voice.", true);
                     return await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
                 }
-                throw new Error("Microphone permission denied.");
+                throw new Error("Microphone blocked. Open Settings \u2192 Permissions to allow it.");
             }
         }
 
@@ -14615,7 +14627,7 @@ document.addEventListener('click', (e) => {
                 if (Date.now() - t0 >= MAX_SEC * 1000) { try { rec.stop(); } catch (e) {} }
             }, 200);
             setSndUi('Recording... speak now', { left: MAX_SEC });
-        }).catch(function () { toast('Microphone permission denied.', true); });
+        }).catch(function () { toast('Microphone blocked. Open Settings \u2192 Permissions to allow it.', true); });
     }
     function chooseSound() {
         pickFile('audio/*', function (f) {
@@ -15391,7 +15403,7 @@ document.addEventListener('click', (e) => {
     async function joinVoice(g, c) {
         if (voice && voice.gid === g.id && voice.cid === c.id) return;
         if (typeof activeCall !== 'undefined' && activeCall) { showToast('You are already in a call.', true); return; }
-        try { localStream = await getLocalMediaStream(false); } catch (e) { showToast('Allow microphone access to join a voice channel.', true); return; }
+        try { localStream = await getLocalMediaStream(false); } catch (e) { showToast('Microphone blocked. Open Settings \u2192 Permissions to allow it.', true); return; }
         var d = await api('/api/groups/' + encodeURIComponent(g.id) + '/channels/' + encodeURIComponent(c.id) + '/voice/join', {});
         if (!d.success) { try { localStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} localStream = null; showToast(d.message || 'Could not join the voice channel.', true); return; }
         var callId = 'voice_' + g.id + '_' + c.id;
@@ -15493,6 +15505,7 @@ document.addEventListener('click', (e) => {
         Array.prototype.forEach.call(m.querySelectorAll('[data-ds-pane]'), function (p) { p.hidden = p.getAttribute('data-ds-pane') !== t; });
         Array.prototype.forEach.call(m.querySelectorAll('[data-ds-tab]'), function (b) { b.classList.toggle('on', b.getAttribute('data-ds-tab') === t); });
         var main = m.querySelector('.ds-main'); if (main) main.scrollTop = 0;
+        if (t === 'permissions' && window.orionPaintPerms) { try { window.orionPaintPerms(); } catch (e) {} }
         if (t === 'notifications' && window.orionPaintNotif) { try { window.orionPaintNotif(); } catch (e) {} }
         if (t === 'devices' && typeof loadActiveSessions === 'function') { try { loadActiveSessions(); } catch (e) {} }
     }
@@ -15528,6 +15541,78 @@ document.addEventListener('click', (e) => {
             })
             .catch(function () { e.target.checked = !v; showToast('Error connecting to server.', true); });
     });
+})();
+</script>
+
+<script>
+/* ===== Permissions page: microphone, camera, notifications ===== */
+(function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/i.test(ua);
+    function query(name) {
+        if (!navigator.permissions || !navigator.permissions.query) return Promise.resolve('unknown');
+        return navigator.permissions.query({ name: name }).then(function (r) { return r.state; }).catch(function () { return 'unknown'; });
+    }
+    function paintOne(prefix, state, supported) {
+        var st = $(prefix + 'Status'), btn = $(prefix + 'Btn'); if (!st || !btn) return;
+        btn.disabled = false;
+        if (!supported) { st.textContent = 'Not supported in this browser.'; btn.disabled = true; return; }
+        if (state === 'granted') { st.textContent = 'Allowed'; btn.textContent = 'Test'; }
+        else if (state === 'denied') { st.textContent = 'Blocked. Allow it in your browser or phone settings (see below).'; btn.textContent = 'Try again'; }
+        else { st.textContent = 'Not allowed yet. Tap Allow to be asked.'; btn.textContent = 'Allow'; }
+    }
+    function help(blocked) {
+        var el = $('permHelp'); if (!el) return;
+        if (!blocked) { el.textContent = ''; return; }
+        el.textContent = isIOS
+            ? 'On iPhone: open the page menu (aA in the address bar) \u2192 Website Settings, and set Microphone, Camera and Notifications to Allow. If Orion is on your Home Screen, use Settings \u2192 Safari (or Orion) \u2192 Camera / Microphone.'
+            : isAndroid
+            ? 'On Android: tap the lock icon (or the tune icon) in the address bar \u2192 Permissions, and switch Microphone, Camera and Notifications to Allow. If Orion is installed as an app: Settings \u2192 Apps \u2192 Orion \u2192 Permissions.'
+            : 'Click the lock icon in the address bar \u2192 Site settings, and set Microphone, Camera and Notifications to Allow. Then reload the page.';
+    }
+    function paint() {
+        var secure = window.isSecureContext !== false;
+        Promise.all([query('microphone'), query('camera'), query('notifications')]).then(function (r) {
+            var hasMedia = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && secure;
+            var notif = ('Notification' in window) ? Notification.permission : 'unsupported';
+            paintOne('permMic', r[0], hasMedia); paintOne('permCam', r[1], hasMedia);
+            var st = $('permNotifStatus'), btn = $('permNotifBtn');
+            if (st && btn) {
+                btn.disabled = false;
+                if (notif === 'unsupported') { st.textContent = isIOS ? 'Only works after adding Orion to the Home Screen.' : 'Not supported in this browser.'; btn.disabled = true; }
+                else if (notif === 'granted') { st.textContent = 'Allowed'; btn.textContent = 'Manage'; }
+                else if (notif === 'denied') { st.textContent = 'Blocked. Allow it in your browser or phone settings (see below).'; btn.textContent = 'Try again'; }
+                else { st.textContent = 'Not allowed yet. Tap Allow to be asked.'; btn.textContent = 'Allow'; }
+            }
+            if (!secure) { var h = $('permHelp'); if (h) h.textContent = 'This page is not opened over a secure connection (https), so the browser will not offer the microphone or camera.'; return; }
+            help(r[0] === 'denied' || r[1] === 'denied' || notif === 'denied');
+        });
+    }
+    function ask(kind) {
+        if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { showToast('This browser cannot use the ' + kind + ' here.', true); return; }
+        navigator.mediaDevices.getUserMedia(kind === 'microphone' ? { audio: true } : { video: true }).then(function (s) {
+            s.getTracks().forEach(function (t) { t.stop(); });
+            showToast((kind === 'microphone' ? 'Microphone' : 'Camera') + ' allowed.'); paint();
+        }).catch(function (e) {
+            var blocked = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+            showToast(blocked ? 'Permission was not given. See the steps below.' : 'No ' + kind + ' found on this device.', true); paint();
+            if (blocked) help(true);
+        });
+    }
+    document.addEventListener('click', function (e) {
+        var id = e.target && e.target.id;
+        if (id === 'permMicBtn') ask('microphone');
+        else if (id === 'permCamBtn') ask('camera');
+        else if (id === 'permNotifBtn') {
+            if (!('Notification' in window)) return;
+            if (Notification.permission === 'granted') { var b = document.querySelector('[data-ds-tab="notifications"]'); if (b) b.click(); }
+            else if (Notification.permission === 'default') { Promise.resolve(window.requestBrowserNotifications && window.requestBrowserNotifications()).then(paint); }
+            else { help(true); showToast('Notifications are blocked. See the steps below.', true); }
+        }
+    });
+    window.orionPaintPerms = paint;
 })();
 </script>
 </body>

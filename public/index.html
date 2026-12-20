@@ -14703,26 +14703,24 @@ document.addEventListener('click', (e) => {
 /* ===== call sound (ringing + connected), header three-dots menu, profile picture refresh ===== */
 (function () {
     'use strict';
-    var SOUND_URL = '/call-sound.mp3', soundOk = true, connectedFor = null, playing = [];
-    function stopAll() { playing.forEach(function (a) { try { a.pause(); a.currentTime = 0; } catch (e) {} }); playing = []; }
-    window.orionPlayCallSound = function () {
-        if (!soundOk) return false;
-        try {
-            var a = new Audio(SOUND_URL); a.volume = 0.9;
-            a.addEventListener('error', function () { soundOk = false; });
-            a.addEventListener('ended', function () { playing = playing.filter(function (x) { return x !== a; }); });
-            playing.push(a);
-            var p = a.play(); if (p && p.catch) p.catch(function () {});
-            return true;
-        } catch (e) { return false; }
-    };
-    /* outgoing call: the sound is played ONCE when the call starts, no loop */
-    window.orionStartOutgoingRing = function () { connectedFor = null; window.orionPlayCallSound(); };
+    /* Discord-like ringtones, synthesised (no audio file needed) */
+    var connectedFor = null, ringTimer = null, ringKind = '';
+    function stopAll() { if (ringTimer) { clearInterval(ringTimer); ringTimer = null; } ringKind = ''; }
+    function loop(kind, every) {
+        stopAll(); ringKind = kind;
+        function once() { try { window.orionSfx && window.orionSfx.play(kind, true); } catch (e) {} }
+        once(); ringTimer = setInterval(once, every);
+    }
+    /* incoming call: the existing code calls this every ~2.6 s while the phone rings */
+    window.orionPlayCallSound = function () { try { return !!(window.orionSfx && window.orionSfx.play('ring', true)); } catch (e) { return false; } };
+    /* outgoing call: soft "calling" pulse repeated until the other person answers or the call ends */
+    window.orionStartOutgoingRing = function () { connectedFor = null; loop('calling', 3000); };
     window.orionStopOutgoingRing = function () { stopAll(); };
-    /* connected: played once per call */
+    /* connected: short rising chime, once per call */
     window.orionCallConnected = function () {
         if (typeof activeCall === 'undefined' || !activeCall || connectedFor === activeCall.callId) return;
-        connectedFor = activeCall.callId; window.orionPlayCallSound();
+        connectedFor = activeCall.callId; stopAll();
+        try { window.orionSfx && window.orionSfx.play('join', true); } catch (e) {}
     };
 
     /* three-dots menu */
@@ -14836,11 +14834,22 @@ document.addEventListener('click', (e) => {
         unmute: function (t) { tone(420, t, 0.07, { to: 640, type: 'triangle', vol: 0.14 }); },
         deafen: function (t) { tone(280, t, 0.07, { to: 190, type: 'triangle', vol: 0.14 }); tone(240, t + 0.1, 0.08, { to: 160, type: 'triangle', vol: 0.14 }); },
         undeafen: function (t) { tone(380, t, 0.07, { to: 520, type: 'triangle', vol: 0.14 }); tone(520, t + 0.1, 0.08, { to: 720, type: 'triangle', vol: 0.14 }); },
+        /* call ringtones, played in a loop while a call is ringing */
+        ring: function (t) {
+            [0, 0.95].forEach(function (off) {
+                [988, 1175, 988, 1319].forEach(function (f, i) { bell(f, t + off + i * 0.13, 0.5, 0.1); });
+            });
+        },
+        calling: function (t) {
+            [0, 0.6].forEach(function (off) {
+                [784, 1047].forEach(function (f, i) { bell(f, t + off + i * 0.16, 0.45, 0.07); });
+            });
+        },
         ai: function (t) { [1047, 1319, 1568, 2093].forEach(function (f, i) { bell(f, t + i * 0.07, 0.6, 0.06); }); }
     };
     window.orionSfx = {
-        play: function (name) {
-            if (!enabled() || !SOUNDS[name]) return false;
+        play: function (name, force) {
+            if ((!enabled() && !force) || !SOUNDS[name]) return false;
             try { var c = ac(); if (!c) return false; SOUNDS[name](c.currentTime + 0.01); return true; } catch (e) { return false; }
         }
     };

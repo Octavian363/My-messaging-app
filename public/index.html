@@ -4632,6 +4632,15 @@ html:not([data-layout="discord"]) .msg-wrapper.wa-photo .msg-read-ticks.read { c
   html[data-layout="discord"] .dc-chan-tools { display: inline-flex; }
   html[data-layout="discord"] .dc-menu { left: 6px; right: 6px; }
 }
+
+  /* voice channels behave like Discord: you stay in the chat, the call screen is only opened on demand */
+  body.dc-voice-room:not(.dc-voice-full) #callOverlay { display: none !important; }
+  html[data-layout="discord"] .dc-vp { cursor: default; }
+  html[data-layout="discord"] .dc-vp-mic { margin-left: auto; display: inline-flex; color: var(--danger); }
+  html[data-layout="discord"] .dc-vp-invite { cursor: pointer; }
+  html[data-layout="discord"] .dc-vp-invite:hover { background: var(--bg-hover); color: var(--text-main); border-radius: 6px; }
+  html[data-layout="discord"] .dc-vp-plus { display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid var(--text-muted); background: transparent; }
+  html[data-layout="discord"] .dc-vp-plus svg { width: 12px; height: 12px; }
 </style>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4c7ef3">
@@ -15150,6 +15159,13 @@ document.addEventListener('click', (e) => {
         authFetch(BASE_URL + '/api/groups/' + encodeURIComponent(gid) + '/channels').then(function (r) { return r.json(); }).then(function (d) {
             loading[gid] = false;
             cache[gid] = (d && d.success) ? { channels: d.channels, canManage: !!d.canManage } : FALLBACK(false);
+            if (voice && voice.gid === gid) {
+                var vch = cache[gid].channels.filter(function (x) { return x.id === voice.cid; })[0];
+                var n = vch && vch.participants ? vch.participants.length : voice.n;
+                if (typeof voice.n === 'number' && n > voice.n) { try { window.orionSfx && window.orionSfx.play('join'); } catch (e) {} }
+                else if (typeof voice.n === 'number' && n < voice.n) { try { window.orionSfx && window.orionSfx.play('leave'); } catch (e) {} }
+                voice.n = n;
+            }
             var g = agrp();
             if (g && g.id === gid && window.orionActiveChannel && !cache[gid].channels.some(function (c) { return c.id === window.orionActiveChannel; })) setChannel('');
             else { renderSidebar(); }
@@ -15186,6 +15202,8 @@ document.addEventListener('click', (e) => {
     var SPK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 3 9 3 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
     var INV = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/></svg>';
     var GEAR = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+    var MICOFF = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.1 2.1M15 9.3V5a3 3 0 0 0-5.9-.7"/><path d="M17 16.9A7 7 0 0 1 5 12v-2M19 10v2a7 7 0 0 1-.1 1.2M12 19v4M8 23h8"/></svg>';
+    var MICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>';
     var PHONE_OFF = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.7 13.3a16 16 0 0 1-2.5-3.2l1.6-1.6a1.5 1.5 0 0 0 .3-1.6L9 4.3a1.5 1.5 0 0 0-1.7-.9L4.5 4a1.5 1.5 0 0 0-1.2 1.6 17 17 0 0 0 15.1 15.1 1.5 1.5 0 0 0 1.6-1.2l.6-2.8a1.5 1.5 0 0 0-.9-1.7l-2.6-.8a1.5 1.5 0 0 0-1.6.3l-1.6 1.6"/><line x1="3" y1="3" x2="21" y2="21"/></svg>';
     function isAdminOf(g) { var d = cache[g.id]; return !!(d && d.canManage); }
     function nameOf(phone, fallback) {
@@ -15219,8 +15237,8 @@ document.addEventListener('click', (e) => {
                     var u = (typeof getContactDisplayInfo === 'function') ? getContactDisplayInfo(p.phone) : { name: p.phone, avatar: '' };
                     var av = u.avatar || (window.orionDefaultAvatar ? window.orionDefaultAvatar(p.phone) : '');
                     var me = currentUser && p.phone === currentUser.phone;
-                    return '<div class="dc-vp"><span class="dc-vp-av" style="background-image:url(\'' + esc(av) + '\')"></span><span class="dc-vp-name">' + esc(me ? (currentUser.name || 'You') : (u.name && u.name !== p.phone ? u.name : (p.name || p.phone))) + '</span></div>';
-                }).join('') + '</div>';
+                    return '<div class="dc-vp"><span class="dc-vp-av" style="background-image:url(\'' + esc(av) + '\')"></span><span class="dc-vp-name">' + esc(me ? (currentUser.name || 'You') : (u.name && u.name !== p.phone ? u.name : (p.name || p.phone))) + '</span>' + (me && voice && voice.muted ? '<span class="dc-vp-mic" title="Muted">' + MICOFF + '</span>' : '') + '</div>';
+                }).join('') + (inIt ? '<div class="dc-vp dc-vp-invite" data-chan-invite="1"><span class="dc-vp-av dc-vp-plus">' + INV + '</span><span class="dc-vp-name">Invite to Voice</span></div>' : '') + '</div>';
             }
             return html;
         }
@@ -15233,7 +15251,7 @@ document.addEventListener('click', (e) => {
         var bar = '';
         if (voice && voice.gid === gid) {
             bar = '<div class="dc-vbar"><div class="dc-vbar-txt"><b>Voice connected</b><span>' + esc(voice.name) + ' / ' + esc(g.name) + '</span></div>' +
-                '<button type="button" class="dc-chan-ico" data-voice-show="1" title="Open call">' + SPK + '</button><button type="button" class="dc-chan-ico dc-vbar-end" data-voice-leave="1" title="Disconnect">' + PHONE_OFF + '</button></div>';
+                '<button type="button" class="dc-chan-ico' + (voice.muted ? ' dc-vbar-end' : '') + '" data-voice-mute="1" title="' + (voice.muted ? 'Unmute' : 'Mute') + '">' + (voice.muted ? MICOFF : MICON) + '</button><button type="button" class="dc-chan-ico" data-voice-show="1" title="Open call view">' + SPK + '</button><button type="button" class="dc-chan-ico dc-vbar-end" data-voice-leave="1" title="Disconnect">' + PHONE_OFF + '</button></div>';
         }
         panel.innerHTML = '<div class="dc-srv-headrow"><button type="button" class="dc-srv-head" data-srv-menu="1" title="Server menu"><span>' + esc(g.name) + '</span>' + CHEV + '</button>' +
             '<button type="button" class="dc-chan-ico dc-srv-invite" data-srv-invite="1" title="Invite people">' + INV + '</button>' + menu + '</div>' +
@@ -15346,18 +15364,22 @@ document.addEventListener('click', (e) => {
     function stopHb() { if (hb) { clearInterval(hb); hb = null; } }
     function leaveVoiceServer() {
         if (!voice) return; var v = voice; voice = null; stopHb();
+        document.body.classList.remove('dc-voice-room', 'dc-voice-full');
+        try { window.orionSfx && window.orionSfx.play('leave'); } catch (e) {}
         api('/api/groups/' + encodeURIComponent(v.gid) + '/channels/' + encodeURIComponent(v.cid) + '/voice/leave', {});
         delete cache[v.gid]; try { renderSidebar(); } catch (e) {}
     }
     async function joinVoice(g, c) {
-        if (voice && voice.gid === g.id && voice.cid === c.id) { var ov = $('callOverlay'); if (ov) ov.style.display = 'flex'; return; }
+        if (voice && voice.gid === g.id && voice.cid === c.id) return;
         if (typeof activeCall !== 'undefined' && activeCall) { showToast('You are already in a call.', true); return; }
         try { localStream = await getLocalMediaStream(false); } catch (e) { showToast('Allow microphone access to join a voice channel.', true); return; }
         var d = await api('/api/groups/' + encodeURIComponent(g.id) + '/channels/' + encodeURIComponent(c.id) + '/voice/join', {});
         if (!d.success) { try { localStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} localStream = null; showToast(d.message || 'Could not join the voice channel.', true); return; }
         var callId = 'voice_' + g.id + '_' + c.id;
         activeCall = { callId: callId, isGroup: true, groupId: g.id, groupName: g.name, peerPhone: g.id, peerName: c.name, peerAvatar: avatarOf(g), isVideo: false, voiceRoom: true };
-        voice = { gid: g.id, cid: c.id, name: c.name };
+        voice = { gid: g.id, cid: c.id, name: c.name, muted: false, n: (d.participants || []).length + 1 };
+        document.body.classList.add('dc-voice-room'); document.body.classList.remove('dc-voice-full');
+        try { window.orionSfx && window.orionSfx.play('join'); } catch (e) {}
         clearAllRemotePeerTiles();
         showCallOverlay(c.name, avatarOf(g), (d.participants && d.participants.length) ? 'Connecting...' : 'Voice connected. Waiting for others...');
         var lv = $('localVideoElement'); if (lv) lv.style.display = 'none';
@@ -15408,7 +15430,13 @@ document.addEventListener('click', (e) => {
         if (del) { e.stopPropagation(); var id = del.getAttribute('data-chan-del'); var c = (cache[g.id] || { channels: [] }).channels.filter(function (x) { return x.id === id; })[0];
             showConfirm('Delete ' + (c && c.type === 'voice' ? '' : '#') + (c ? c.name : 'channel') + (c && c.type === 'voice' ? '?' : ' and all its messages?'), function () { api('/api/groups/' + encodeURIComponent(g.id) + '/channels/delete', { channelId: id }).then(function (d) { if (!d.success) showToast(d.message || 'Could not delete.', true); }); }); return; }
         if (t.closest('[data-voice-leave]')) { try { endCurrentCall(true); } catch (x) {} return; }
-        if (t.closest('[data-voice-show]')) { var ov = $('callOverlay'); if (ov) ov.style.display = 'flex'; return; }
+        if (t.closest('[data-voice-show]')) { document.body.classList.toggle('dc-voice-full'); return; }
+        if (t.closest('[data-voice-mute]')) {
+            if (!voice) return; voice.muted = !voice.muted;
+            try { (localStream ? localStream.getAudioTracks() : []).forEach(function (tr) { tr.enabled = !voice.muted; }); } catch (x) {}
+            try { window.orionSfx && window.orionSfx.play(voice.muted ? 'mute' : 'unmute'); } catch (x) {}
+            renderSidebar(); return;
+        }
         var vj = t.closest('[data-voice-join]');
         if (vj) { var vid = vj.getAttribute('data-voice-join'); var vc = (cache[g.id] || { channels: [] }).channels.filter(function (x) { return x.id === vid; })[0]; if (vc) joinVoice(g, vc); return; }
         var op = t.closest('[data-chan-open]'); if (op) openText(op.getAttribute('data-chan-open'));
@@ -15416,6 +15444,7 @@ document.addEventListener('click', (e) => {
     window.orionChannelsChanged = function (info) {
         if (!info || !info.groupId) return;
         delete cache[info.groupId];
+        if (voice && voice.gid === info.groupId && !(grp() && grp().id === info.groupId)) { load(info.groupId); return; }
         var g = grp();
         if (g && g.id === info.groupId) { if (info.deleted && info.deleted === (window.orionActiveChannel || '')) setChannel(''); else load(g.id); }
         else renderSidebar();
@@ -15428,7 +15457,7 @@ document.addEventListener('click', (e) => {
         var ov = $('callOverlay'), top = $('dcCallTop'); if (!ov || !top) return;
         var b = document.createElement('button'); b.type = 'button'; b.id = 'dcVoiceMin'; b.className = 'dc-call-top-btn'; b.title = 'Back to chat (stay connected)';
         b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
-        b.addEventListener('click', function () { ov.style.display = 'none'; });
+        b.addEventListener('click', function () { document.body.classList.remove('dc-voice-full'); });
         top.appendChild(b);
         setInterval(function () { b.style.display = (typeof activeCall !== 'undefined' && activeCall && activeCall.voiceRoom) ? 'inline-flex' : 'none'; }, 400);
     })();

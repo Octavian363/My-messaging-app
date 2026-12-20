@@ -4560,6 +4560,12 @@ html:not([data-layout="discord"]) .msg-wrapper.wa-photo .msg-read-ticks.read { c
     .ds-main { padding: 18px 14px 70px; }
     .ds-close { top: 8px; right: 10px; }
   }
+
+  #notifAsk { position: fixed; right: 20px; bottom: 20px; z-index: 1000060; display: flex; align-items: center; gap: 10px; padding: 12px 14px; max-width: min(420px, calc(100vw - 24px)); border-radius: 10px; background: var(--bg-panels); border: 1px solid var(--border-strong); color: var(--text-main); }
+  #notifAsk .notif-ask-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; }
+  #notifAsk .notif-ask-text span { color: var(--text-muted); font-size: 0.78rem; }
+  #notifAsk .btn { width: auto; padding: 7px 12px; margin: 0; font-size: 0.8rem; }
+  @media (max-width: 720px) { #notifAsk { left: 12px; right: 12px; bottom: 76px; max-width: none; } }
 </style>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4c7ef3">
@@ -5336,8 +5342,10 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 <section class="ds-pane" data-ds-pane="notifications" hidden>
                     <h2>Notifications</h2>
                     <div class="ds-card">
-                        <div class="ds-row"><div class="ds-row-text"><b>Browser Notifications</b><span>Get a popup when you receive a message and Orion is in the background.</span></div><button type="button" onclick="requestBrowserNotifications()" class="btn btn-secondary ds-small">Enable</button></div>
+                        <div class="ds-row"><div class="ds-row-text"><b>Message notifications</b><span id="notifStatus">Checking...</span></div><button type="button" id="notifToggleBtn" class="btn btn-secondary ds-small" onclick="requestBrowserNotifications()">Enable</button></div>
                     </div>
+                    <p class="ds-note" id="notifHelp">Orion shows a popup when a message arrives while the app is in the background. On phones this works while Orion stays open in the browser or is installed to the home screen.
+                    </p>
                 </section>
 
                 <section class="ds-pane" data-ds-pane="devices" hidden>
@@ -8937,11 +8945,52 @@ function playNotificationSound(isMention = false, chatId = null, fromAi = false)
     } catch {}
 }
 
-async function requestBrowserNotifications() {
-    if (!('Notification' in window)) return showToast('Browser notifications not supported.', true);
-    const perm = await Notification.requestPermission();
-    showToast(perm === 'granted' ? 'Notifications enabled!' : 'Permission not granted.', perm !== 'granted');
+function orionNotifSupported() { return 'Notification' in window; }
+function orionNotifOn() { return orionNotifSupported() && Notification.permission === 'granted' && localStorage.getItem('orion_notif_enabled') !== '0'; }
+async function orionNotify(title, options, onclick) {
+    options = Object.assign({ icon: '/OrionAI.png?v=3', badge: '/OrionAI.png?v=3' }, options || {});
+    try {
+        if ('serviceWorker' in navigator) {
+            const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 1500))]);
+            if (reg && reg.showNotification) { await reg.showNotification(title, options); return; }
+        }
+    } catch {}
+    try { const n = new Notification(title, options); n.onclick = onclick || (() => window.focus()); } catch {}
 }
+function orionPaintNotif() {
+    const st = document.getElementById('notifStatus'), btn = document.getElementById('notifToggleBtn');
+    if (!st || !btn) return;
+    btn.classList.remove('btn-danger-outline'); btn.disabled = false;
+    if (!orionNotifSupported()) { st.textContent = 'Not supported in this browser. On iPhone, add Orion to the Home Screen first, then open it from there.'; btn.textContent = 'Enable'; btn.disabled = true; return; }
+    if (Notification.permission === 'denied') { st.textContent = 'Blocked by the browser. Allow notifications for this site in the browser settings, then come back.'; btn.textContent = 'Enable'; return; }
+    if (orionNotifOn()) { st.textContent = 'On. You will get a popup for new messages.'; btn.textContent = 'Disable'; btn.classList.add('btn-danger-outline'); }
+    else { st.textContent = 'Off. You will not get popups for new messages.'; btn.textContent = 'Enable'; }
+}
+async function requestBrowserNotifications() {
+    if (!orionNotifSupported()) { orionPaintNotif(); return showToast('Notifications are not supported here.', true); }
+    if (orionNotifOn()) {
+        localStorage.setItem('orion_notif_enabled', '0'); orionPaintNotif(); showToast('Notifications turned off.'); return;
+    }
+    let perm = Notification.permission;
+    if (perm === 'default') { try { perm = await Notification.requestPermission(); } catch { perm = Notification.permission; } }
+    if (perm === 'granted') {
+        localStorage.setItem('orion_notif_enabled', '1'); orionPaintNotif(); showToast('Notifications enabled!');
+        orionNotify('Orion notifications are on', { body: 'You will see new messages here.' });
+    } else { orionPaintNotif(); showToast('Permission not granted. Allow it in your browser settings.', true); }
+}
+window.orionPaintNotif = orionPaintNotif;
+(function askForNotificationsOnce() {
+    function show() {
+        if (!orionNotifSupported() || Notification.permission !== 'default' || localStorage.getItem('orion_notif_asked')) return;
+        if (typeof currentUser === 'undefined' || !currentUser || document.getElementById('notifAsk')) return;
+        const d = document.createElement('div'); d.id = 'notifAsk';
+        d.innerHTML = '<div class="notif-ask-text"><b>Turn on notifications?</b><span>Get a popup when someone messages you.</span></div><button type="button" class="btn btn-primary" id="notifAskYes">Enable</button><button type="button" class="btn btn-secondary" id="notifAskNo">Not now</button>';
+        document.body.appendChild(d);
+        d.querySelector('#notifAskYes').onclick = () => { localStorage.setItem('orion_notif_asked', '1'); d.remove(); requestBrowserNotifications(); };
+        d.querySelector('#notifAskNo').onclick = () => { localStorage.setItem('orion_notif_asked', '1'); d.remove(); };
+    }
+    setInterval(show, 6000);
+})();
 
 function notifyIncomingMessage(msg) {
     if (!currentUser || !msg || msg.sender === currentUser.phone || msg.msgType === 'system') return;
@@ -8956,13 +9005,12 @@ function notifyIncomingMessage(msg) {
         : kind ? `${msg.senderName} mentioned you` : '';
     playNotificationSound(Boolean(kind), chatId, msg.sender === 'orion');
     if (headline) showToast(`${headline}!`);
-    if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+    if (document.hidden && orionNotifOn()) {
         const blurred = localStorage.getItem('orion_privacy_blur') === '1';
         const body = blurred ? 'New message'
             : msg.msgType === 'image' ? 'Photo' : msg.msgType === 'audio' ? 'Voice note' : msg.msgType === 'poll' ? 'Poll'
             : orionPlainText(msg.text).startsWith('[ORION_') ? 'New message' : (orionPlainText(msg.text) || 'Attachment');
-        const n = new Notification(headline || msg.senderName || 'New message', { body, icon: '/OrionAI.png?v=3' });
-        n.onclick = () => window.focus();
+        orionNotify(headline || msg.senderName || 'New message', { body, tag: 'orion-' + chatId });
     }
 }
 
@@ -13935,7 +13983,7 @@ async function revokeOtherSessions() {
             showToast(`Reminder set for ${new Date(at).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })}.`);
             if (!askedForNotifications && 'Notification' in window && Notification.permission === 'default') {
                 askedForNotifications = true;
-                Notification.requestPermission();
+                requestBrowserNotifications();
             }
         });
     };
@@ -13977,8 +14025,8 @@ async function revokeOtherSessions() {
             if (!announced.has(item.id)) {
                 announced.add(item.id);
                 playNotificationSound(true);
-                if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
-                    const note = new Notification(`Reminder: ${item.chat.name}`, { body: item.snippet });
+                if (document.hidden && orionNotifOn()) {
+                    const note = orionNotify(`Reminder: ${item.chat.name}`, { body: item.snippet });
                     note.onclick = () => window.focus();
                 }
             }
@@ -15309,6 +15357,7 @@ document.addEventListener('click', (e) => {
         Array.prototype.forEach.call(m.querySelectorAll('[data-ds-pane]'), function (p) { p.hidden = p.getAttribute('data-ds-pane') !== t; });
         Array.prototype.forEach.call(m.querySelectorAll('[data-ds-tab]'), function (b) { b.classList.toggle('on', b.getAttribute('data-ds-tab') === t); });
         var main = m.querySelector('.ds-main'); if (main) main.scrollTop = 0;
+        if (t === 'notifications' && window.orionPaintNotif) { try { window.orionPaintNotif(); } catch (e) {} }
         if (t === 'devices' && typeof loadActiveSessions === 'function') { try { loadActiveSessions(); } catch (e) {} }
     }
     function maskPhone(p, reveal) { p = String(p || ''); return reveal ? p : '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022' + p.slice(-3); }

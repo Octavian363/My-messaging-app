@@ -1178,6 +1178,22 @@ app.get('/avatars/:file', (req, res) => {
     res.set('Content-Type', 'image/svg+xml; charset=utf-8').set('Cache-Control', 'public, max-age=86400').send(svg);
 });
 
+// A tiny service worker so phones can show notifications (used only if public/sw.js does not exist).
+const FALLBACK_SW = `self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('notificationclick', (e) => {
+    e.notification.close();
+    e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+        for (const c of list) { if ('focus' in c) return c.focus(); }
+        return self.clients.openWindow('/');
+    }));
+});
+`;
+app.get('/sw.js', (req, res, next) => {
+    if (fs.existsSync(path.join(publicDir, 'sw.js'))) return next();
+    res.set('Content-Type', 'application/javascript; charset=utf-8').set('Cache-Control', 'no-cache').send(FALLBACK_SW);
+});
+
 app.use(express.static(publicDir));
 }
 // Only images, the pages and scripts of the site, the manifest and the service worker are public. The database, smth.txt, server.js and .env must never be downloadable.

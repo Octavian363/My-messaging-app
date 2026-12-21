@@ -4659,6 +4659,149 @@ html:not([data-layout="discord"]) .msg-wrapper.wa-photo .msg-read-ticks.read { c
   html[data-layout="discord"] .dc-vbar .dc-vbar-end:hover { background: #a12828; }
   html[data-layout="discord"] .dc-vbar .dc-vbar-muted { color: #da373c; }
   html[data-layout="discord"] .dc-vbar { gap: 6px; }
+
+/* =========================================================================
+   INFO PANELS (group + contact): one design per layout
+   ========================================================================= */
+.oi-banner, .oi-status, .oi-role-head { display: none; }
+.oi-panel { position: relative; }
+
+/* ---------- phones: every layout opens the panel full screen ---------- */
+@media (max-width: 720px) {
+  .app-wrapper > .custom-gui-modal.oi-drawer { padding: 0 !important; }
+  .oi-drawer > .modal-content { width: 100% !important; border-left: 0 !important; border-radius: 0; }
+}
+
+/* ---------- WHATSAPP ---------- */
+html[data-layout="whatsapp"] .app-wrapper > .custom-gui-modal.oi-drawer { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-layout="whatsapp"] .oi-drawer > .modal-content { width: min(420px, 100%); background: var(--bg-main); box-shadow: none; }
+html[data-layout="whatsapp"] .oi-top { flex-direction: row-reverse; justify-content: flex-end; gap: 18px; padding: 0 16px; min-height: 59px; font-weight: 500; font-size: 1.02rem; border-bottom: 0; }
+html[data-layout="whatsapp"] .oi-panel .oi-icon-btn { background: transparent; border: 0; border-radius: 50%; color: var(--text-muted); }
+html[data-layout="whatsapp"] .oi-scroll { padding: 0; gap: 10px; }
+html[data-layout="whatsapp"] .oi-card { border: 0; border-radius: 0; padding: 6px 0 8px; }
+html[data-layout="whatsapp"] .oi-hero { padding: 28px 20px 18px; }
+html[data-layout="whatsapp"] .oi-panel .oi-avatar { width: 190px; height: 190px; font-size: 4rem; box-shadow: none; }
+html[data-layout="whatsapp"] .oi-name-row { margin-top: 16px; }
+html[data-layout="whatsapp"] .oi-name { font-size: 1.5rem; font-weight: 400; }
+html[data-layout="whatsapp"] .oi-meta { font-size: 1rem; margin-top: 4px; }
+html[data-layout="whatsapp"] .oi-actions { gap: 10px; margin-top: 18px; padding: 0 4px; }
+html[data-layout="whatsapp"] .oi-panel .oi-action { background: transparent; border: 1px solid var(--border-strong); border-radius: 8px; padding: 12px 4px; font-weight: 500; transform: none; color: var(--accent); }
+html[data-layout="whatsapp"] .oi-panel .oi-action:hover { background: var(--bg-hover); transform: none; }
+html[data-layout="whatsapp"] .oi-label { padding: 12px 24px 4px; font-size: 0.85rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--accent); }
+html[data-layout="whatsapp"] .oi-desc { padding: 2px 24px 12px; font-size: 0.95rem; }
+html[data-layout="whatsapp"] .oi-panel .oi-row { border-radius: 0; padding: 10px 24px; gap: 20px; }
+html[data-layout="whatsapp"] .oi-ico { width: 26px; height: 26px; background: transparent; color: var(--text-muted); border-radius: 0; }
+html[data-layout="whatsapp"] .oi-ico .orion-icon { width: 22px; height: 22px; }
+html[data-layout="whatsapp"] .oi-ico.solid { width: 40px; height: 40px; margin: 0 -7px; border-radius: 50%; background: var(--accent); color: #fff; }
+html[data-layout="whatsapp"] .oi-row.danger .oi-ico { background: transparent; }
+html[data-layout="whatsapp"] .oi-title { font-size: 0.97rem; font-weight: 400; }
+html[data-layout="whatsapp"] .oi-pill { background: transparent; border: 1px solid var(--accent); border-radius: 4px; padding: 1px 6px; font-weight: 500; }
+html[data-layout="whatsapp"] .oi-pill.owner { border-color: #d98c0b; }
+html[data-layout="whatsapp"] .oi-person-av { width: 42px; height: 42px; }
+html[data-layout="whatsapp"] .oi-thumbs { padding: 2px 24px 10px; }
+html[data-layout="whatsapp"] .oi-thumb { border-radius: 6px; }
+html[data-layout="whatsapp"] .oi-footer { padding: 6px 24px 18px; text-align: left; }
+html[data-layout="whatsapp"] .oi-add-box { margin: 2px 16px 8px; }
+
+/* ---------- ORION: original banner profile ---------- */
+html[data-layout="orion"] .app-wrapper > .custom-gui-modal.oi-drawer { padding: 10px; box-sizing: border-box; }
+html[data-layout="orion"] .oi-drawer > .modal-content { width: min(400px, 100%); height: 100%; border: 1px solid var(--border-subtle); border-radius: 26px; }
+html[data-layout="orion"] .oi-top { position: absolute; top: 0; left: 0; right: 0; z-index: 3; background: transparent; border: 0; min-height: 58px; padding: 12px 14px 0 20px; color: #fff; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+html[data-layout="orion"] .oi-panel .oi-icon-btn { background: rgba(0, 0, 0, 0.3); border: 0; border-radius: 50%; color: #fff; }
+html[data-layout="orion"] .oi-panel .oi-icon-btn:hover { background: rgba(0, 0, 0, 0.5); color: #fff; }
+html[data-layout="orion"] .oi-scroll { padding: 0 12px 16px; }
+html[data-layout="orion"] .oi-hero { margin: 0 -12px; padding: 0 20px 10px; background: transparent; border: 0; border-radius: 0; }
+html[data-layout="orion"] .oi-banner { display: block; width: calc(100% + 40px); height: 150px; margin: 0 -20px; flex-shrink: 0;
+  background:
+    radial-gradient(90% 120% at 8% 0%, hsl(var(--oi-h, 220) 90% 62% / 0.95), transparent 62%),
+    radial-gradient(80% 110% at 100% 100%, var(--accent), transparent 66%),
+    linear-gradient(135deg, hsl(var(--oi-h, 220) 55% 28%), hsl(calc(var(--oi-h, 220) + 50) 60% 34%));
+  -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
+html[data-layout="orion"] .oi-avatar-wrap { margin-top: -58px; }
+html[data-layout="orion"] .oi-panel .oi-avatar { width: 104px; height: 104px; box-shadow: 0 0 0 5px var(--bg-chat), 0 10px 26px rgba(0,0,0,.28); }
+html[data-layout="orion"] .oi-status { display: block; position: absolute; right: 6px; bottom: 6px; width: 17px; height: 17px; border-radius: 50%; background: var(--success); border: 3px solid var(--bg-chat); }
+html[data-layout="orion"] .oi-name { font-size: 1.4rem; letter-spacing: -0.01em; }
+html[data-layout="orion"] .oi-meta { margin-top: 8px; padding: 4px 14px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+html[data-layout="orion"] .oi-actions { justify-content: center; gap: 6px; margin-top: 18px; }
+html[data-layout="orion"] .oi-panel .oi-action { background: none; border: 0; padding: 4px; gap: 8px; color: var(--text-muted); font-size: 0.72rem; }
+html[data-layout="orion"] .oi-action .orion-icon { box-sizing: content-box; width: 20px; height: 20px; padding: 14px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); transition: background .15s, color .15s, transform .15s; }
+html[data-layout="orion"] .oi-panel .oi-action:hover { background: none; transform: none; }
+html[data-layout="orion"] .oi-panel .oi-action:hover .orion-icon { background: var(--accent); color: #fff; transform: translateY(-2px); }
+html[data-layout="orion"] .oi-card { border-radius: 20px; padding: 8px; }
+html[data-layout="orion"] .oi-card:not(.oi-hero) { position: relative; overflow: hidden; }
+html[data-layout="orion"] .oi-card:not(.oi-hero)::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: linear-gradient(var(--accent), hsl(calc(var(--oi-h, 220) + 60) 80% 60%)); opacity: .85; }
+html[data-layout="orion"] .oi-label { color: var(--accent); }
+html[data-layout="orion"] .oi-ico { border-radius: 50%; }
+html[data-layout="orion"] .oi-pill.owner { background: linear-gradient(135deg, rgba(245,176,65,.25), rgba(245,176,65,.1)); }
+html[data-layout="orion"] .oi-thumb { border-radius: 14px; }
+
+/* ---------- DISCORD: profile card, flat ---------- */
+html[data-layout="discord"] .app-wrapper > .custom-gui-modal.oi-drawer { justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.7); backdrop-filter: none; }
+html[data-layout="discord"] .oi-drawer > .modal-content { width: min(480px, 94%); height: auto; max-height: 90%; border: 0; border-radius: 8px; background: var(--bg-panels); box-shadow: none; }
+html[data-layout="discord"] .oi-top { position: absolute; top: 0; left: 0; right: 0; z-index: 3; min-height: 0; padding: 10px 10px 0; background: transparent; border: 0; justify-content: flex-end; }
+html[data-layout="discord"] .oi-top > span { display: none; }
+html[data-layout="discord"] .oi-panel .oi-icon-btn { background: rgba(0, 0, 0, 0.45); border: 0; border-radius: 50%; color: #fff; width: 32px; height: 32px; }
+html[data-layout="discord"] .oi-panel .oi-icon-btn:hover { background: rgba(0, 0, 0, 0.7); color: #fff; }
+html[data-layout="discord"] .oi-scroll { padding: 0 0 12px; gap: 8px; }
+html[data-layout="discord"] .oi-hero { align-items: flex-start; text-align: left; padding: 0 16px 6px; background: transparent; border: 0; border-radius: 0; }
+html[data-layout="discord"] .oi-banner { display: block; width: calc(100% + 32px); height: 110px; margin: 0 -16px; flex-shrink: 0; background: hsl(var(--oi-h, 235) 45% 42%); }
+html[data-layout="discord"] .oi-avatar-wrap { margin-top: -46px; }
+html[data-layout="discord"] .oi-panel .oi-avatar { width: 92px; height: 92px; font-size: 2.4rem; box-shadow: 0 0 0 6px var(--bg-panels); }
+html[data-layout="discord"] .oi-status { display: block; position: absolute; right: 2px; bottom: 2px; width: 22px; height: 22px; border-radius: 50%; background: #23a559; border: 4px solid var(--bg-panels); }
+html[data-layout="discord"] .oi-photo-btn { border-radius: 50%; border-color: var(--bg-panels); }
+html[data-layout="discord"] .oi-name-row { justify-content: flex-start; margin-top: 10px; }
+html[data-layout="discord"] .oi-name { font-size: 1.35rem; font-weight: 700; }
+html[data-layout="discord"] .oi-meta { margin-top: 2px; font-size: 0.85rem; }
+html[data-layout="discord"] .oi-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin-top: 14px; }
+html[data-layout="discord"] .oi-panel .oi-action { flex-direction: row; gap: 8px; padding: 8px 14px; border: 0; border-radius: 4px; background: var(--bg-input-surface); font-size: 0.85rem; font-weight: 500; transform: none; }
+html[data-layout="discord"] .oi-panel .oi-action:first-child { background: #248046; color: #fff; }
+html[data-layout="discord"] .oi-panel .oi-action:first-child .orion-icon { color: #fff; }
+html[data-layout="discord"] .oi-panel .oi-action:hover { background: var(--bg-active); transform: none; }
+html[data-layout="discord"] .oi-panel .oi-action:first-child:hover { background: #1a6334; }
+html[data-layout="discord"] .oi-scroll > .oi-card:not(.oi-hero) { margin: 0 12px; background: var(--bg-main); border: 0; border-radius: 8px; padding: 8px; }
+html[data-layout="discord"] .oi-label { padding: 6px 8px 4px; font-size: 0.72rem; font-weight: 700; color: var(--text-white); text-transform: uppercase; letter-spacing: 0.02em; }
+html[data-layout="discord"] .oi-desc { font-size: 0.9rem; padding: 0 8px 8px; }
+html[data-layout="discord"] .oi-panel .oi-row { border-radius: 4px; padding: 7px 8px; gap: 12px; }
+html[data-layout="discord"] .oi-panel .oi-row:hover { background: var(--bg-hover); }
+html[data-layout="discord"] .oi-ico { width: 24px; height: 24px; background: transparent; color: var(--text-muted); border-radius: 0; }
+html[data-layout="discord"] .oi-ico.solid { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; }
+html[data-layout="discord"] .oi-row.danger .oi-ico { background: transparent; }
+html[data-layout="discord"] .oi-title { font-size: 0.9rem; font-weight: 500; }
+html[data-layout="discord"] .oi-pill { background: var(--bg-input-surface); color: var(--text-muted); border-radius: 4px; font-weight: 600; }
+html[data-layout="discord"] .oi-pill.owner { background: transparent; color: #f0b232; }
+html[data-layout="discord"] .oi-role-head { display: block; padding: 14px 8px 4px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; color: var(--text-muted); }
+html[data-layout="discord"] .oi-person-av { width: 32px; height: 32px; }
+html[data-layout="discord"] .oi-thumb { border-radius: 4px; }
+html[data-layout="discord"] .oi-footer { padding: 4px 12px 8px; text-align: left; }
+html[data-layout="discord"] .oi-add-box { background: var(--bg-panels); border: 0; }
+@media (max-width: 720px) {
+  html[data-layout="discord"] .app-wrapper > .custom-gui-modal.oi-drawer { align-items: flex-end; }
+  html[data-layout="discord"] .oi-drawer > .modal-content { width: 100% !important; height: 92%; max-height: 92%; border-radius: 14px 14px 0 0; }
+  html[data-layout="whatsapp"] .oi-panel .oi-avatar { width: 150px; height: 150px; }
+}
+
+/* ===== animated avatar decorations, banners (profile editor) ===== */
+.orion-deco { position: absolute; left: -14%; top: -14%; width: 128%; height: 128%; pointer-events: none; z-index: 3; }
+.orion-deco svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.pf-section { display: flex; flex-direction: column; gap: 10px; }
+.pf-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.pf-prev { position: relative; border-radius: 8px; overflow: visible; background: var(--bg-main); padding-bottom: 14px; border: 1px solid var(--border-subtle); }
+.pf-prev-banner { height: 96px; border-radius: 8px 8px 0 0; background: linear-gradient(135deg, var(--accent), #8b5cf6); }
+.pf-prev-banner.pf-empty { background: linear-gradient(135deg, var(--accent), #8b5cf6); }
+.pf-prev-avwrap { position: relative; width: 72px; height: 72px; margin: -36px 0 0 18px; }
+.pf-prev-avwrap .avatar-img { width: 72px !important; height: 72px !important; border: 5px solid var(--bg-main); box-sizing: border-box; }
+.pf-btns { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pf-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.pf-sw { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; outline-offset: 2px; }
+.pf-sw.on { border-color: var(--text-white); }
+.pf-note { font-size: 0.75rem; color: var(--text-muted); }
+.pf-decos { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.pf-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px 10px; border-radius: 8px; border: 2px solid transparent; background: var(--bg-main); color: var(--text-main); cursor: pointer; font-family: inherit; }
+.pf-tile:hover { background: var(--bg-hover); }
+.pf-tile.on { border-color: var(--accent); }
+.pf-tile-av { position: relative; width: 48px; height: 48px; display: block; }
+.pf-tile-bg { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--accent) center/cover no-repeat; }
+.pf-tile-name { font-size: 0.74rem; font-weight: 600; }
 </style>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4c7ef3">
@@ -5374,6 +5517,22 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                             <label for="settingsAvatarFile" class="btn-gallery-upload">Change</label>
                             <input type="file" id="settingsAvatarFile" accept="image/*" style="display:none;" onchange="handleAvatarFileSelect(event)">
                         </div>
+                        <div class="pf-section">
+                            <div class="pf-label">Profile banner and decoration</div>
+                            <div class="pf-prev">
+                                <div class="pf-prev-banner" id="pfPrevBanner"></div>
+                                <div class="pf-prev-avwrap"><div class="avatar-img" id="pfPrevAv"></div></div>
+                            </div>
+                            <div class="pf-btns">
+                                <label for="pfBannerFile" class="btn-gallery-upload">Upload banner</label>
+                                <input type="file" id="pfBannerFile" accept="image/*" style="display:none;" onchange="orionPickBanner(event)">
+                                <button type="button" class="ds-link" id="pfBannerRemove" onclick="orionSetBanner('')">Remove banner</button>
+                            </div>
+                            <div class="pf-swatches" id="pfSwatches"></div>
+                            <div class="pf-note">Banners and profile photos can be GIFs or animated WebP (up to 2 MB). Press Save Changes to apply.</div>
+                            <div class="pf-label">Avatar decoration</div>
+                            <div class="pf-decos" id="pfDecos"></div>
+                        </div>
                         <div class="ds-field"><label>Display Name</label><input type="text" id="settingsName" placeholder="Your Name"></div>
                         <div class="ds-field"><label>About me</label><input type="text" id="settingsBio" placeholder="Available"></div>
                         <div class="ds-row">
@@ -5810,6 +5969,13 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
 
         function openPhotoEditorFromFile(file, target) {
             if (!file) return;
+            if (target !== 'chat' && window.orionIsAnimated && !file.__oc) {
+                file.__oc = true;
+                window.orionIsAnimated(file).then(function (anim) {
+                    if (anim) window.orionUseRawAvatar(file, target); else openPhotoEditorFromFile(file, target);
+                });
+                return;
+            }
             const reader = new FileReader();
             reader.onload = (ev) => {
                 const img = new Image();
@@ -6768,6 +6934,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
             document.getElementById('settingsName').value = currentUser.name;
             document.getElementById('settingsBio').value = currentUser.description || '';
             tempAvatarData = "";
+            try { window.orionProfileUiRefresh && window.orionProfileUiRefresh(); } catch (e) {}
             refresh2FASettingsUI();
         }
 
@@ -7182,7 +7349,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 const res = await authFetch(`${BASE_URL}/api/accounts/update`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, avatar, description: bio })
+                    body: JSON.stringify(Object.assign({ name, avatar, description: bio }, window.orionProfileExtras ? window.orionProfileExtras() : {}))
                 });
                 const data = await res.json();
                 if (data.success) {
@@ -10489,6 +10656,12 @@ async function revokeOtherSessions() {
         shell.querySelector('.oi-scroll').scrollTop = oldScroll;
     }
 
+    function infoHue(name) {
+        let h = 0;
+        for (const ch of String(name || '?')) h = (h * 31 + ch.charCodeAt(0)) % 360;
+        return h;
+    }
+
     function infoAvatar(name, avatar) {
         return avatar ? `<img src="${safeEscape(avatar)}" alt="">` : safeEscape((name || '?')[0].toUpperCase());
     }
@@ -10665,6 +10838,14 @@ async function revokeOtherSessions() {
         picker.onchange = () => {
             const file = picker.files?.[0];
             if (!file) return;
+            if (window.orionIsAnimated && !picker.__ok) {
+                picker.__ok = true;
+                window.orionIsAnimated(file).then(a => {
+                    if (!a) return picker.onchange();
+                    window.orionReadRaw(file, 2, 'photos').then(d => d && giSaveGroup({ avatar: d }, 'Group photo changed', 'Group photo updated!'));
+                });
+                return;
+            }
             const url = URL.createObjectURL(file);
             const img = new Image();
             img.onload = () => {
@@ -10785,14 +10966,27 @@ async function revokeOtherSessions() {
         const all = giMembers(grp);
         const q = v8GroupMemberQuery.trim().toLowerCase();
         const found = q ? all.filter(m => m.name.toLowerCase().includes(q) || m.phone.includes(q)) : all;
-        const shown = (v8ShowAllGroupMembers || q) ? found : found.slice(0, GI_VISIBLE_MEMBERS);
+        const dc = document.documentElement.dataset.layout === 'discord';
         const owner = String(grp.creator);
-        const rows = shown.map(m => `
+        const rank = m => (m.phone === owner ? 0 : (m.isAdmin ? 1 : 2));
+        if (dc) found.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+        const shown = (v8ShowAllGroupMembers || q) ? found : found.slice(0, GI_VISIBLE_MEMBERS);
+        const roleName = ['Owner', 'Admin', 'Members'];
+        let lastRank = -1;
+        const rows = shown.map(m => {
+            let head = '';
+            if (dc && rank(m) !== lastRank) {
+                lastRank = rank(m);
+                const n = found.filter(x => rank(x) === lastRank).length;
+                head = `<div class="oi-role-head">${roleName[lastRank]} — ${n}</div>`;
+            }
+            return head + `
             <button type="button" class="oi-row" data-act="member" data-phone="${safeEscape(m.phone)}">
                 <span class="oi-person-av">${infoAvatar(m.name, m.avatar)}</span>
                 <span class="oi-body"><span class="oi-title">${safeEscape(m.name)}</span><span class="oi-sub oi-one-line">${safeEscape(m.bio)}</span></span>
                 ${m.phone === owner ? '<span class="oi-pill owner">Owner</span>' : (m.isAdmin ? '<span class="oi-pill">Admin</span>' : '')}
-            </button>`).join('');
+            </button>`;
+        }).join('');
         const more = found.length - shown.length;
         return (rows || '<div class="oi-empty">No members found.</div>')
             + (more > 0 ? `<button type="button" class="oi-view-all" data-act="viewall">View all (${more} more)</button>` : '');
@@ -10860,7 +11054,8 @@ async function revokeOtherSessions() {
         const solidRow = (act, icon, title) => `<button type="button" class="oi-row" data-act="${act}"><span class="oi-ico solid">${orionIcon(icon)}</span><span class="oi-body"><span class="oi-title">${title}</span></span></button>`;
 
         infoDraw(shell, gid, 'Group info', `
-            <div class="oi-card oi-hero">
+            <div class="oi-card oi-hero" style="--oi-h:${infoHue(grp.name)}">
+                <div class="oi-banner"></div>
                 <div class="oi-avatar-wrap">
                     <button type="button" class="oi-avatar group" data-act="viewphoto">${infoAvatar(grp.name, grp.avatar)}</button>
                     ${isAdmin ? `<button type="button" class="oi-photo-btn" data-act="photo" title="Change group photo">${orionIcon('camera')}</button>` : ''}
@@ -10987,10 +11182,15 @@ async function revokeOtherSessions() {
         }
 
         infoDraw(shell, id, 'Contact info', `
-            <div class="oi-card oi-hero">
-                <button type="button" class="oi-avatar" data-act="viewphoto">${infoAvatar(name, avatar)}</button>
+            <div class="oi-card oi-hero" style="--oi-h:${infoHue(name)}">
+                <div class="oi-banner" style="${safeEscape(window.orionBannerStyle ? window.orionBannerStyle(person?.banner || contact?.banner) : '')}"></div>
+                <div class="oi-avatar-wrap">
+                    <button type="button" class="oi-avatar" data-act="viewphoto">${infoAvatar(name, avatar)}</button>
+                    ${window.orionDecoHtml ? window.orionDecoHtml(person?.deco || contact?.deco) : ''}
+                    ${(person?.online || contact?.online || isAi) ? '<span class="oi-status"></span>' : ''}
+                </div>
                 <div class="oi-name-row"><h3 class="oi-name">${safeEscape(name)}</h3></div>
-                <div class="oi-meta">${isAi ? 'AI Assistant' : safeEscape(id)}${person?.online || contact?.online ? ' · <span style="color:var(--success)">Online</span>' : ''}</div>
+                <div class="oi-meta">${isAi ? 'AI Assistant' : safeEscape(person?.hidePhone || contact?.hidePhone ? 'Number hidden' : id)}${person?.online || contact?.online ? ' · <span style="color:var(--success)">Online</span>' : ''}</div>
                 ${infoActions(isAi ? [['search', 'search', 'Search']] : [['voice', 'phone', 'Voice'], ['video', 'video', 'Video'], ['search', 'search', 'Search']])}
             </div>
             <div class="oi-card"><div class="oi-label">About</div>
@@ -15622,6 +15822,193 @@ document.addEventListener('click', (e) => {
         }
     });
     window.orionPaintPerms = paint;
+})();
+</script>
+<script>
+/* Animated profile pictures, banners and avatar decorations */
+(function () {
+  var NS = {};
+  var STAR = 'M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z';
+  function star(x, y, fill, begin) {
+    return '<g transform="translate(' + x + ' ' + y + ')"><path d="' + STAR + '" fill="' + fill + '"/>' +
+      '<animateTransform attributeName="transform" type="scale" additive="sum" values="0;1;0" dur="2.2s" begin="' + begin + 's" repeatCount="indefinite"/></g>';
+  }
+  function spin(from, to, dur) { return '<animateTransform attributeName="transform" type="rotate" from="' + from + ' 50 50" to="' + to + ' 50 50" dur="' + dur + 's" repeatCount="indefinite"/>'; }
+  var DECOS = {
+    neon: { name: 'Neon ring', svg:
+      '<defs><linearGradient id="od-neon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#e879f9"/></linearGradient></defs>' +
+      '<g><circle cx="50" cy="50" r="42" fill="none" stroke="url(#od-neon)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="52 30"/>' + spin(0, 360, 4) + '</g>' },
+    rainbow: { name: 'Rainbow', svg:
+      '<defs><linearGradient id="od-rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset=".25" stop-color="#f59e0b"/><stop offset=".5" stop-color="#22c55e"/><stop offset=".75" stop-color="#3b82f6"/><stop offset="1" stop-color="#d946ef"/></linearGradient></defs>' +
+      '<g><circle cx="50" cy="50" r="42" fill="none" stroke="url(#od-rb)" stroke-width="4"/>' + spin(0, 360, 6) + '</g>' },
+    aurora: { name: 'Aurora', svg:
+      '<defs><linearGradient id="od-au" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset=".5" stop-color="#60a5fa"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>' +
+      '<circle cx="50" cy="50" r="41.5" fill="none" stroke="url(#od-au)" stroke-width="4"><animate attributeName="opacity" values=".55;1;.55" dur="3s" repeatCount="indefinite"/></circle>' +
+      '<circle cx="50" cy="50" r="45" fill="none" stroke="url(#od-au)" stroke-width="1.5" opacity=".6"><animate attributeName="r" values="44;47.5;44" dur="3s" repeatCount="indefinite"/></circle>' },
+    halo: { name: 'Halo', svg:
+      '<g><ellipse cx="50" cy="8" rx="19" ry="4.6" fill="none" stroke="#fde68a" stroke-width="3"/><ellipse cx="50" cy="8" rx="19" ry="4.6" fill="none" stroke="#f59e0b" stroke-width="1" opacity=".7"/>' +
+      '<animateTransform attributeName="transform" type="translate" values="0 0;0 -2.2;0 0" dur="2.4s" repeatCount="indefinite"/></g>' },
+    crown: { name: 'Crown', svg:
+      '<defs><linearGradient id="od-cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs>' +
+      '<g><path d="M30 22 L33 5 L43 15 L50 2 L57 15 L67 5 L70 22 Z" fill="url(#od-cr)" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/>' +
+      '<circle cx="50" cy="14" r="2" fill="#ef4444"/><circle cx="39" cy="17" r="1.5" fill="#3b82f6"/><circle cx="61" cy="17" r="1.5" fill="#22c55e"/>' +
+      '<animateTransform attributeName="transform" type="translate" values="0 0;0 -1.8;0 0" dur="2.6s" repeatCount="indefinite"/></g>' },
+    ears: { name: 'Cat ears', svg:
+      '<path d="M19 27 L20 4 L40 14 Z" fill="#3b4252" stroke="#1f2430" stroke-width="1.2" stroke-linejoin="round"/><path d="M24 22 L24.5 10 L34 15 Z" fill="#fda4af"/>' +
+      '<g><path d="M81 27 L80 4 L60 14 Z" fill="#3b4252" stroke="#1f2430" stroke-width="1.2" stroke-linejoin="round"/><path d="M76 22 L75.5 10 L66 15 Z" fill="#fda4af"/>' +
+      '<animateTransform attributeName="transform" type="rotate" values="0 72 24;9 72 24;0 72 24;0 72 24" keyTimes="0;.08;.16;1" dur="4s" repeatCount="indefinite"/></g>' },
+    sparkle: { name: 'Sparkle', svg:
+      star(14, 20, '#fde68a', 0) + star(88, 26, '#ffffff', .7) + star(9, 74, '#93c5fd', 1.3) + star(91, 82, '#fde68a', .3) + star(50, 3, '#ffffff', 1.0) },
+    orbit: { name: 'Orbit', svg:
+      '<circle cx="50" cy="50" r="43" fill="none" stroke="#ffffff" stroke-opacity=".2" stroke-width="1"/>' +
+      '<g><circle cx="50" cy="7" r="7" fill="#fbbf24" opacity=".25"/><circle cx="50" cy="7" r="3.8" fill="#fbbf24"/>' + spin(0, 360, 3.5) + '</g>' +
+      '<g><circle cx="50" cy="93" r="2.6" fill="#60a5fa"/>' + spin(0, -360, 5) + '</g>' },
+    pulse: { name: 'Pulse', svg:
+      '<circle cx="50" cy="50" r="40" fill="none" stroke="#60a5fa" stroke-width="2"><animate attributeName="r" values="40;50" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".85;0" dur="2.4s" repeatCount="indefinite"/></circle>' +
+      '<circle cx="50" cy="50" r="40" fill="none" stroke="#60a5fa" stroke-width="2"><animate attributeName="r" values="40;50" dur="2.4s" begin="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".85;0" dur="2.4s" begin="1.2s" repeatCount="indefinite"/></circle>' }
+  };
+  var has = function (id) { return Object.prototype.hasOwnProperty.call(DECOS, id); };
+  window.ORION_DECOS = DECOS;
+  window.orionDecoHtml = function (id) {
+    return has(id) ? '<span class="orion-deco" aria-hidden="true"><svg viewBox="0 0 100 100">' + DECOS[id].svg + '</svg></span>' : '';
+  };
+  window.orionSetDeco = function (host, id) {
+    if (!host) return;
+    var old = host.querySelector(':scope > .orion-deco'); if (old) old.remove();
+    if (!has(id)) return;
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    host.insertAdjacentHTML('beforeend', window.orionDecoHtml(id));
+  };
+  window.orionBannerStyle = function (b) {
+    b = String(b || '');
+    if (/^#[0-9a-fA-F]{6}$/.test(b)) return 'background:' + b;
+    if (/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/.test(b)) return 'background:url(' + b + ') center/cover no-repeat';
+    return '';
+  };
+  function acct(phone) {
+    phone = String(phone);
+    try {
+      if (currentUser && String(currentUser.phone) === phone) return currentUser;
+      return (allAccounts || []).filter(function (a) { return String(a.phone) === phone; })[0] ||
+             (contacts || []).filter(function (a) { return String(a.phone) === phone; })[0] || null;
+    } catch (e) { return null; }
+  }
+  window.orionAcct = acct;
+
+  /* ---- animated image detection and raw reading ---- */
+  window.orionIsAnimated = async function (file) {
+    var t = file && file.type;
+    if (!/^image\/(gif|webp|png)$/.test(t || '')) return false;
+    var b = new Uint8Array(await file.arrayBuffer()), i, n = 0;
+    if (t === 'image/gif') { for (i = 0; i < b.length - 3; i++) if (b[i] === 0x21 && b[i + 1] === 0xF9 && b[i + 2] === 0x04 && ++n > 1) return true; return false; }
+    if (t === 'image/webp') { for (i = 8; i < Math.min(b.length - 4, 200); i++) if (b[i] === 0x41 && b[i + 1] === 0x4E && b[i + 2] === 0x49 && b[i + 3] === 0x4D) return true; return false; }
+    for (i = 8; i < Math.min(b.length - 4, 4096); i++) if (b[i] === 0x61 && b[i + 1] === 0x63 && b[i + 2] === 0x54 && b[i + 3] === 0x4C) return true;
+    return false;
+  };
+  window.orionReadRaw = function (file, maxMB, what) {
+    return new Promise(function (resolve) {
+      if (file.size > maxMB * 1024 * 1024) { showToast('Animated ' + (what || 'images') + ' can be up to ' + maxMB + ' MB. This one is ' + (file.size / 1048576).toFixed(1) + ' MB.', true); return resolve(null); }
+      var r = new FileReader(); r.onload = function () { resolve(String(r.result)); }; r.onerror = function () { resolve(null); }; r.readAsDataURL(file);
+    });
+  };
+  window.orionUseRawAvatar = async function (file, target) {
+    var d = await window.orionReadRaw(file, 2, 'photos'); if (!d) return;
+    if (target === 'settings') {
+      tempAvatarData = d; document.getElementById('settingsAvatarPreview').style.backgroundImage = 'url(' + d + ')';
+      showToast('Animated photo ready. Press Save Changes.');
+    } else if (target === 'newGroup') {
+      tempGroupAvatarData = d; var g = document.getElementById('groupAvatarPreview'); g.style.backgroundImage = 'url(' + d + ')'; g.innerText = ''; showToast('Animated group photo ready!');
+    } else if (target === 'editGroup') {
+      tempEditGroupAvatarData = d; var e = document.getElementById('editGroupAvatarPreview'); e.style.backgroundImage = 'url(' + d + ')'; e.innerText = ''; showToast('Animated group photo ready!');
+    }
+  };
+
+  /* ---- profile editor (My Account) ---- */
+  var PF = { banner: undefined, deco: undefined, built: false };
+  var SW = ['#5865f2', '#eb459e', '#ed4245', '#f0b232', '#23a559', '#1abc9c', '#3498db', '#9b59b6', '#2b2d31'];
+  function curBanner() { return PF.banner !== undefined ? PF.banner : ((currentUser && currentUser.banner) || ''); }
+  function curDeco() { return PF.deco !== undefined ? PF.deco : ((currentUser && currentUser.deco) || ''); }
+  window.orionProfileExtras = function () {
+    var o = {}; if (PF.banner !== undefined) o.banner = PF.banner; if (PF.deco !== undefined) o.deco = PF.deco; return o;
+  };
+  function avBg() { var p = document.getElementById('settingsAvatarPreview'); return p ? p.style.backgroundImage : ''; }
+  function build() {
+    var sw = document.getElementById('pfSwatches'), dg = document.getElementById('pfDecos');
+    if (!sw || !dg || PF.built) return;
+    PF.built = true;
+    sw.innerHTML = SW.map(function (c) { return '<button type="button" class="pf-sw" data-c="' + c + '" style="background:' + c + '" title="' + c + '"></button>'; }).join('');
+    sw.onclick = function (e) { var b = e.target.closest('.pf-sw'); if (b) { PF.banner = b.dataset.c; paint(); } };
+    var tiles = [['', 'None']].concat(Object.keys(DECOS).map(function (k) { return [k, DECOS[k].name]; }));
+    dg.innerHTML = tiles.map(function (t) {
+      return '<button type="button" class="pf-tile" data-d="' + t[0] + '"><span class="pf-tile-av"><span class="pf-tile-bg"></span>' + window.orionDecoHtml(t[0]) + '</span><span class="pf-tile-name">' + t[1] + '</span></button>';
+    }).join('');
+    dg.onclick = function (e) { var b = e.target.closest('.pf-tile'); if (b) { PF.deco = b.dataset.d; paint(); } };
+  }
+  function paint() {
+    build();
+    var bn = document.getElementById('pfPrevBanner'); if (!bn) return;
+    var b = curBanner(), st = window.orionBannerStyle(b);
+    bn.setAttribute('style', st);
+    bn.classList.toggle('pf-empty', !st);
+    var av = document.getElementById('pfPrevAv'); if (av) { av.style.backgroundImage = avBg(); window.orionSetDeco(av.parentNode, curDeco()); }
+    var d = curDeco();
+    document.querySelectorAll('#pfSwatches .pf-sw').forEach(function (x) { x.classList.toggle('on', x.dataset.c === b); });
+    document.querySelectorAll('#pfDecos .pf-tile').forEach(function (x) {
+      x.classList.toggle('on', x.dataset.d === d);
+      var bg = x.querySelector('.pf-tile-bg'); if (bg) bg.style.backgroundImage = avBg();
+    });
+    var rm = document.getElementById('pfBannerRemove'); if (rm) rm.style.display = b ? '' : 'none';
+  }
+  window.orionSetBanner = function (v) { PF.banner = v; paint(); };
+  window.orionPickBanner = async function (ev) {
+    var file = ev.target.files[0]; ev.target.value = ''; if (!file) return;
+    if (!/^image\//.test(file.type)) return showToast('Choose an image or GIF.', true);
+    var anim = await window.orionIsAnimated(file), data = null;
+    if (anim) data = await window.orionReadRaw(file, 2, 'banners');
+    else {
+      data = await new Promise(function (res) {
+        var u = URL.createObjectURL(file), im = new Image();
+        im.onload = function () {
+          var W = 960, H = 320, c = document.createElement('canvas'); c.width = W; c.height = H;
+          var s = Math.max(W / im.width, H / im.height), w = im.width * s, h = im.height * s;
+          c.getContext('2d').drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+          URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.85));
+        };
+        im.onerror = function () { URL.revokeObjectURL(u); showToast('Could not read that image.', true); res(null); };
+        im.src = u;
+      });
+    }
+    if (!data) return;
+    PF.banner = data; paint();
+    showToast(anim ? 'Animated banner ready. Press Save Changes.' : 'Banner ready. Press Save Changes.');
+  };
+  window.orionProfileUiRefresh = function () {
+    PF.banner = undefined; PF.deco = undefined; paint();
+    try { window.orionSetDeco(document.getElementById('topMainAvatar'), currentUser && currentUser.deco); } catch (e) {}
+  };
+  var pv = document.getElementById('settingsAvatarPreview');
+  if (pv && window.MutationObserver) new MutationObserver(function () { paint(); }).observe(pv, { attributes: true, attributeFilter: ['style'] });
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-ds-tab="account"]')) setTimeout(paint, 0); });
+
+  /* ---- decorations in the contact list ---- */
+  if (typeof appendSidebarItem === 'function') {
+    var base = appendSidebarItem;
+    window.appendSidebarItem = function (type, id) {
+      var r = base.apply(this, arguments);
+      try {
+        if (type === 'user') {
+          var a = acct(id);
+          if (a && a.deco) {
+            var c = document.getElementById('sidebarContactContainer');
+            var items = c ? c.querySelectorAll('.contact-item') : [];
+            var el = items[items.length - 1];
+            window.orionSetDeco(el && el.querySelector('.avatar-wrap'), a.deco);
+          }
+        }
+      } catch (e) {}
+      return r;
+    };
+  }
 })();
 </script>
 </body>

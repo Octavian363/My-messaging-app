@@ -572,6 +572,8 @@ db.serialize(() => {
         db.run(`ALTER TABLE accounts ADD COLUMN two_factor_enabled INTEGER DEFAULT 0`, () => {});
         db.run(`ALTER TABLE accounts ADD COLUMN last_seen INTEGER DEFAULT 0`, () => {});
         db.run(`ALTER TABLE accounts ADD COLUMN hide_phone INTEGER DEFAULT 0`, () => {});
+        db.run(`ALTER TABLE accounts ADD COLUMN banner TEXT DEFAULT ''`, () => {});
+        db.run(`ALTER TABLE accounts ADD COLUMN deco TEXT DEFAULT ''`, () => {});
 
         const txtPath = path.join(DATA_DIR, 'smth.txt');
 
@@ -1293,7 +1295,7 @@ app.get('/api/auth/me', requireAuth, async (req, res) => {
                 description: row.description,
                 email: row.email || '',
                 two_factor_enabled: Number(row.two_factor_enabled || 0),
-                hidePhone: Number(row.hide_phone || 0) === 1,
+                hidePhone: Number(row.hide_phone || 0) === 1, banner: row.banner || '', deco: row.deco || '',
                 lastSeen: Number(row.last_seen || 0)
             }
         });
@@ -1363,7 +1365,7 @@ app.get('/api/contacts/list', requireAuth, (req, res) => {
     const userPhone = req.authUser.phone;
 
     db.all(`
-        SELECT DISTINCT a.id, a.phone, a.name, a.avatar, a.description, a.hide_phone, a.last_seen, c.saved 
+        SELECT DISTINCT a.id, a.phone, a.name, a.avatar, a.description, a.hide_phone, a.banner, a.deco, a.last_seen, c.saved 
         FROM contacts c 
         JOIN accounts a ON c.contact_phone = a.phone 
         WHERE c.user_phone = ?
@@ -1375,7 +1377,7 @@ app.get('/api/contacts/list', requireAuth, (req, res) => {
             name: r.name,
             avatar: r.avatar,
             description: r.description,
-            hidePhone: Number(r.hide_phone || 0) === 1,
+            hidePhone: Number(r.hide_phone || 0) === 1, banner: r.banner || '', deco: r.deco || '',
             online: isUserOnline(r.phone, r.last_seen),
             lastSeen: Number(r.last_seen || 0),
             saved: Number(r.saved) === 1
@@ -1490,7 +1492,7 @@ app.get('/api/gifs/search', requireAuth, (req, res) => giphyList('search', Strin
 app.get('/api/gifs/trending', requireAuth, (req, res) => giphyList('trending', '', req.authUser.phone, res));
 
 app.get('/api/accounts/list', requireAuth, (req, res) => {
-    db.all("SELECT id, phone, name, avatar, description, hide_phone, last_seen FROM accounts", [], (err, rows) => {
+    db.all("SELECT id, phone, name, avatar, description, hide_phone, banner, deco, last_seen FROM accounts", [], (err, rows) => {
         if (err) return res.json({ success: false, accounts: [] });
         let accounts = (rows || []).map(r => ({
             id: r.id,
@@ -1498,7 +1500,7 @@ app.get('/api/accounts/list', requireAuth, (req, res) => {
             name: r.name,
             avatar: r.avatar,
             description: r.description,
-            hidePhone: Number(r.hide_phone || 0) === 1,
+            hidePhone: Number(r.hide_phone || 0) === 1, banner: r.banner || '', deco: r.deco || '',
             online: isUserOnline(r.phone, r.last_seen),
             lastSeen: Number(r.last_seen || 0)
         }));
@@ -1513,13 +1515,13 @@ app.get('/api/accounts/check', requireAuth, (req, res) => {
     const targetPhone = req.query.phone ? req.query.phone.trim() : '';
     if (targetPhone === 'orion') return res.json({ success: true, user: { id: 'usr_orion', phone: 'orion', name: 'OrionAI', avatar: 'OrionAI.png?v=3', description: 'System AI Assistant', online: true } });
 
-    db.get("SELECT id, phone, name, avatar, description, hide_phone, last_seen FROM accounts WHERE phone = ?", [targetPhone], (err, row) => {
+    db.get("SELECT id, phone, name, avatar, description, hide_phone, banner, deco, last_seen FROM accounts WHERE phone = ?", [targetPhone], (err, row) => {
         if (row) {
             res.json({
                 success: true,
                 user: {
                     ...row,
-                    hidePhone: Number(row.hide_phone || 0) === 1,
+                    hidePhone: Number(row.hide_phone || 0) === 1, banner: row.banner || '', deco: row.deco || '',
                     online: isUserOnline(row.phone, row.last_seen),
                     lastSeen: Number(row.last_seen || 0)
                 }
@@ -1567,7 +1569,7 @@ app.post('/api/signin', rateLimit(30), async (req, res) => {
         const phone = req.body.phone ? String(req.body.phone).trim() : '';
 
         const row = await dbGet(
-            "SELECT id, phone, name, password, avatar, description, email, two_factor_enabled, hide_phone FROM accounts WHERE phone = ?",
+            "SELECT id, phone, name, password, avatar, description, email, two_factor_enabled, hide_phone, banner, deco FROM accounts WHERE phone = ?",
             [phone]
         );
 
@@ -1616,7 +1618,7 @@ app.post('/api/signin', rateLimit(30), async (req, res) => {
             description: row.description,
             email: row.email || '',
             two_factor_enabled: Number(row.two_factor_enabled || 0),
-            hidePhone: Number(row.hide_phone || 0) === 1,
+            hidePhone: Number(row.hide_phone || 0) === 1, banner: row.banner || '', deco: row.deco || '',
             lastSeen: now
         };
         const token = await createSessionForUser(userObj, req);
@@ -1664,7 +1666,7 @@ app.post('/api/signin/verify-2fa', rateLimit(30), async (req, res) => {
         pending2FAChallenges.delete(challengeId);
 
         const row = await dbGet(
-            "SELECT id, phone, name, avatar, description, email, two_factor_enabled, hide_phone FROM accounts WHERE phone = ?",
+            "SELECT id, phone, name, avatar, description, email, two_factor_enabled, hide_phone, banner, deco FROM accounts WHERE phone = ?",
             [challenge.phone]
         );
 
@@ -1683,7 +1685,7 @@ app.post('/api/signin/verify-2fa', rateLimit(30), async (req, res) => {
             description: row.description,
             email: row.email || '',
             two_factor_enabled: Number(row.two_factor_enabled || 0),
-            hidePhone: Number(row.hide_phone || 0) === 1,
+            hidePhone: Number(row.hide_phone || 0) === 1, banner: row.banner || '', deco: row.deco || '',
             lastSeen: now
         };
         const token = await createSessionForUser(userObj, req);
@@ -1785,7 +1787,7 @@ app.post('/api/accounts/2fa/confirm-setup', requireAuth, rateLimit(25), async (r
         );
 
         const updated = await dbGet(
-            "SELECT id, phone, name, avatar, description, email, two_factor_enabled, hide_phone FROM accounts WHERE phone = ?",
+            "SELECT id, phone, name, avatar, description, email, two_factor_enabled, hide_phone, banner, deco FROM accounts WHERE phone = ?",
             [phone]
         );
 
@@ -1808,7 +1810,7 @@ app.post('/api/accounts/2fa/disable', requireAuth, rateLimit(25), async (req, re
 
         await dbRun("UPDATE accounts SET two_factor_enabled = 0 WHERE phone = ?", [phone]);
         const updated = await dbGet(
-            "SELECT id, phone, name, avatar, description, email, two_factor_enabled, hide_phone FROM accounts WHERE phone = ?",
+            "SELECT id, phone, name, avatar, description, email, two_factor_enabled, hide_phone, banner, deco FROM accounts WHERE phone = ?",
             [phone]
         );
 
@@ -1914,10 +1916,24 @@ app.post('/api/accounts/update', requireAuth, (req, res) => {
     const { name, avatar, description } = req.body;
     const phone = req.authUser.phone;
 
-    db.get("SELECT id, email, two_factor_enabled, hide_phone FROM accounts WHERE phone = ?", [phone], (err, row) => {
+    db.get("SELECT id, email, two_factor_enabled, hide_phone, banner, deco FROM accounts WHERE phone = ?", [phone], (err, row) => {
         if (err || !row) return res.json({ success: false });
 
-        db.run("UPDATE accounts SET name = ?, avatar = ?, description = ? WHERE phone = ?", [name, avatar, description, phone], function(err) {
+        // banner: '' (none), a #rrggbb colour, or an image/GIF data URL. deco: a short id from the client list.
+        let banner = row.banner || '';
+        if (req.body.banner !== undefined) {
+            const b = String(req.body.banner || '');
+            if (b === '' || /^#[0-9a-fA-F]{6}$/.test(b) || (/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(b) && b.length <= 3 * 1024 * 1024)) banner = b;
+            else return res.json({ success: false, message: 'That banner is not valid or is too large (max about 2 MB).' });
+        }
+        let deco = row.deco || '';
+        if (req.body.deco !== undefined) {
+            const d = String(req.body.deco || '');
+            if (/^[a-z0-9_-]{0,24}$/.test(d)) deco = d;
+            else return res.json({ success: false, message: 'Unknown avatar decoration.' });
+        }
+
+        db.run("UPDATE accounts SET name = ?, avatar = ?, description = ?, banner = ?, deco = ? WHERE phone = ?", [name, avatar, description, banner, deco, phone], function(err) {
             if (err || this.changes === 0) return res.json({ success: false });
             broadcastEventToAll('profile_updated', { phone });
             res.json({
@@ -1928,6 +1944,8 @@ app.post('/api/accounts/update', requireAuth, (req, res) => {
                     name,
                     avatar,
                     description,
+                    banner,
+                    deco,
                     email: row.email || '',
                     two_factor_enabled: Number(row.two_factor_enabled || 0),
                     hidePhone: Number(row.hide_phone || 0) === 1

@@ -4802,6 +4802,86 @@ html[data-layout="discord"] .oi-add-box { background: var(--bg-panels); border: 
 .pf-tile-av { position: relative; width: 48px; height: 48px; display: block; }
 .pf-tile-bg { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--accent) center/cover no-repeat; }
 .pf-tile-name { font-size: 0.74rem; font-weight: 600; }
+
+/* =========================================================================
+   DISCORD LAYOUT: left rail (home + groups), DM list, user panel at the bottom
+   ========================================================================= */
+.dc-dm-head, .dc-userbar { display: none; }
+html[data-layout="discord"] .app-wrapper { position: relative; }
+html[data-layout="discord"] .v9-rail .v9-rail-end, html[data-layout="discord"] .v9-rail .v9-rail-end ~ button { display: none !important; }
+html[data-layout="discord"] .v9-rail { padding-bottom: 76px !important; }
+html[data-layout="discord"] .sidebar { padding-bottom: 68px; box-sizing: border-box; }
+
+/* search box on top, like Discord's "Find or start a conversation" */
+html[data-layout="discord"] .sidebar-header-row { display: block; height: 0; min-height: 0; padding: 0 !important; border: 0 !important; overflow: visible; }
+html[data-layout="discord"] .sidebar-header-row > .header-profile-left, html[data-layout="discord"] .sidebar-header-row > .btn-plus-top { display: none !important; }
+html[data-layout="discord"] .sidebar .plus-menu-popover { top: 54px; right: 10px; }
+html[data-layout="discord"] .sidebar-search-wrap { order: -1; padding: 10px 10px 8px; border-bottom: 1px solid var(--border-subtle); }
+html[data-layout="discord"] .sidebar-search-box { height: 30px; border-radius: 4px; background: var(--bg-main); border: 0; padding: 0 8px; }
+html[data-layout="discord"] .sidebar-search-box svg { display: none; }
+html[data-layout="discord"] #sidebarSearchInput { font-size: 0.85rem; text-align: left; }
+html[data-layout="discord"] #sidebarSearchInput:placeholder-shown { text-align: center; }
+html[data-layout="discord"] #chatFilterTabs { display: none !important; }
+
+/* Direct Messages heading with a + button */
+html[data-layout="discord"] .dc-dm-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 14px 6px 18px; font-size: 0.82rem; font-weight: 500; color: var(--text-muted); flex-shrink: 0; }
+html[data-layout="discord"] .dc-dm-head button { width: 22px; height: 22px; padding: 0; border: 0; background: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 4px; }
+html[data-layout="discord"] .dc-dm-head button:hover { color: var(--text-white); }
+html[data-layout="discord"] #sidebarContactContainer::before { content: none !important; display: none !important; }
+
+/* the list: people only (groups live in the left rail), name + status dot */
+html[data-layout="discord"] #sidebarContactContainer .contact-item[data-type="group"] { display: none !important; }
+html[data-layout="discord"] #sidebarContactContainer .contact-item[data-type="user"] .contact-status { display: none; }
+html[data-layout="discord"] #sidebarContactContainer .contact-item { padding: 5px 8px; align-items: center; border: 0 !important; box-shadow: none !important; }
+html[data-layout="discord"] #sidebarContactContainer .contact-item .avatar-img { width: 32px; height: 32px; border: 0; }
+html[data-layout="discord"] #sidebarContactContainer .contact-name { font-size: 1rem; font-weight: 500; color: var(--text-muted) !important; }
+html[data-layout="discord"] #sidebarContactContainer .contact-item:hover .contact-name { color: var(--text-main) !important; }
+html[data-layout="discord"] #sidebarContactContainer .contact-item.active .contact-name { color: var(--text-white) !important; }
+html[data-layout="discord"] #sidebarContactContainer .avatar-online-dot { box-sizing: border-box; width: 15px; height: 15px; right: -4px; bottom: -4px; border: 3px solid var(--bg-panels); background: #23a559; }
+html[data-layout="discord"] #sidebarContactContainer .contact-item:hover .avatar-online-dot { border-color: var(--bg-hover); }
+html[data-layout="discord"] #sidebarContactContainer .contact-item.active .avatar-online-dot { border-color: var(--bg-active); }
+html[data-layout="discord"] #sidebarContactContainer .contact-item[data-type="user"] .avatar-wrap:not(:has(.avatar-online-dot))::after {
+  content: ''; position: absolute; right: -4px; bottom: -4px; box-sizing: border-box; width: 15px; height: 15px; border-radius: 50%;
+  border: 3px solid var(--bg-panels); background: radial-gradient(circle, var(--bg-panels) 26%, #80848e 30%);
+}
+html[data-layout="discord"] #sidebarContactContainer .contact-item:hover .avatar-wrap:not(:has(.avatar-online-dot))::after { border-color: var(--bg-hover); }
+html[data-layout="discord"] #sidebarContactContainer .contact-item.active .avatar-wrap:not(:has(.avatar-online-dot))::after { border-color: var(--bg-active); }
+
+/* rail buttons: dark rounded squares */
+html[data-layout="discord"] .v9-rail > button:not(.v9-rail-home) { background: var(--bg-panels); color: #23a559; }
+html[data-layout="discord"] .v9-rail > button:not(.v9-rail-home):hover { background: #23a559; color: #fff; }
+
+/* user panel: avatar, name, mute, deafen, settings */
+html[data-layout="discord"] .dc-userbar {
+  display: flex; align-items: center; gap: 4px; position: absolute; left: 8px; bottom: 8px; z-index: 6; box-sizing: border-box;
+  width: calc(72px + clamp(260px, 22vw, 320px) - 16px); height: 52px; padding: 0 8px 0 6px;
+  background: var(--bg-main); border: 1px solid var(--border-subtle); border-radius: 8px;
+}
+html[data-layout="discord"] .dc-ub-user { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 40px; padding: 0 6px 0 4px; border: 0; background: none; border-radius: 4px; cursor: pointer; text-align: left; color: inherit; font-family: inherit; }
+html[data-layout="discord"] .dc-ub-user:hover { background: var(--bg-hover); }
+html[data-layout="discord"] .dc-ub-av { position: relative; width: 32px; height: 32px; flex: 0 0 32px; display: block; }
+html[data-layout="discord"] .dc-ub-av .avatar-img { width: 32px; height: 32px; border: 0; }
+html[data-layout="discord"] .dc-ub-av i { position: absolute; right: -4px; bottom: -4px; box-sizing: border-box; width: 15px; height: 15px; border-radius: 50%; background: #23a559; border: 3px solid var(--bg-main); }
+html[data-layout="discord"] .dc-ub-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+html[data-layout="discord"] .dc-ub-txt b { font-size: 0.85rem; font-weight: 600; color: var(--text-white); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-layout="discord"] .dc-ub-txt small { font-size: 0.72rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-layout="discord"] .dc-ub-split { display: flex; align-items: center; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+html[data-layout="discord"] .dc-ub-split button, html[data-layout="discord"] .dc-ub-gear { height: 32px; border: 0; background: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+html[data-layout="discord"] .dc-ub-main { width: 32px; border-radius: 6px 0 0 6px; }
+html[data-layout="discord"] .dc-ub-chev { width: 16px; border-radius: 0 6px 6px 0; }
+html[data-layout="discord"] .dc-ub-gear { width: 32px; border-radius: 6px; }
+html[data-layout="discord"] .dc-ub-split button:hover, html[data-layout="discord"] .dc-ub-gear:hover { background: var(--bg-hover); color: var(--text-white); }
+html[data-layout="discord"] .dc-ub-split.off { background: rgba(218, 55, 60, 0.15); }
+html[data-layout="discord"] .dc-ub-split.off button { color: #f23f42; }
+html[data-layout="discord"] .dc-ub-split.off button:hover { background: rgba(218, 55, 60, 0.25); }
+.dc-ub-split .ic-off, .dc-ub-split.off .ic-on { display: none; }
+.dc-ub-split.off .ic-off { display: block; }
+.dc-userbar svg { display: block; }
+@media (max-width: 720px) {
+  html[data-layout="discord"] .dc-userbar { left: 8px; right: 8px; width: auto; bottom: 8px; }
+  html[data-layout="discord"] .app-wrapper.mobile-chat-open .dc-userbar { display: none; }
+  html[data-layout="discord"] .v9-rail { padding-bottom: 76px !important; }
+}
 </style>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4c7ef3">
@@ -5013,12 +5093,35 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
         <div class="v9-rail-sep"></div>
         <div id="dcServers"></div>
         <div class="v9-rail-sep dc-servers-sep" id="dcServersSep"></div>
-        <button type="button" title="Create a group" onclick="openNewGroupModal()"><span data-icon="users"></span></button>
+        <button type="button" title="Create a group" onclick="openNewGroupModal()"><span data-icon="plus"></span></button>
         <button type="button" title="Add a friend" onclick="openModal('modalAddFriend')"><span data-icon="userPlus"></span></button>
         <button type="button" title="Post a story" onclick="openWaStoryCreator()"><span data-icon="camera"></span></button>
         <button type="button" class="v9-rail-end" title="Switch light / dark" onclick="toggleTheme()"><span data-icon="moon"></span></button>
         <button type="button" title="Profile and settings" onclick="openModal('modalSettings')"><span data-icon="user"></span></button>
     </div>
+        <div class="dc-userbar" id="dcUserBar">
+            <button type="button" class="dc-ub-user" onclick="openModal('modalSettings')" title="Edit your profile and settings">
+                <span class="dc-ub-av"><span class="avatar-img" id="dcUbAv"></span><i></i></span>
+                <span class="dc-ub-txt"><b id="dcUbName">Guest</b><small id="dcUbSub">Online</small></span>
+            </button>
+            <div class="dc-ub-split" id="dcUbMic">
+                <button type="button" class="dc-ub-main" data-ub="mic" title="Mute">
+                    <svg class="ic-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+                    <svg class="ic-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M3 3l18 18"/></svg>
+                </button>
+                <button type="button" class="dc-ub-chev" data-ub="micset" title="Input settings"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+            </div>
+            <div class="dc-ub-split" id="dcUbDeaf">
+                <button type="button" class="dc-ub-main" data-ub="deaf" title="Deafen">
+                    <svg class="ic-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></svg>
+                    <svg class="ic-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/><path d="M3 3l18 18"/></svg>
+                </button>
+                <button type="button" class="dc-ub-chev" data-ub="deafset" title="Sound settings"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+            </div>
+            <button type="button" class="dc-ub-gear" data-ub="settings" title="User Settings">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+            </button>
+        </div>
         <!-- SIDEBAR -->
         <div class="sidebar">
             <div class="sidebar-header-row">
@@ -5056,6 +5159,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 </div>
             </div>
 
+            <div class="dc-dm-head" id="dcDmHead"><span>Direct Messages</span><button type="button" title="New chat or options" onclick="togglePlusMenu()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
             <div class="contact-box-container" id="sidebarContactContainer"></div>
         </div>
 
@@ -6861,7 +6965,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                     ctxMenu.style.display = 'none';
                 }
                 const plusMenu = document.getElementById('plusMenu');
-                if (plusMenu && plusMenu.style.display === 'flex' && !plusMenu.contains(e.target) && !e.target.closest('.btn-plus-top')) {
+                if (plusMenu && plusMenu.style.display === 'flex' && !plusMenu.contains(e.target) && !e.target.closest('.btn-plus-top, .dc-dm-head')) {
                     plusMenu.style.display = 'none';
                 }
                 const attachMenu = document.getElementById('attachMenuPopover');
@@ -13010,7 +13114,7 @@ async function revokeOtherSessions() {
 
     function mountV8SidebarAndInputControls() {
         const searchInput = Array.from(document.querySelectorAll('input')).find(
-            el => (el.placeholder || '').toLowerCase().includes('search people')
+            el => el.id === 'sidebarSearchInput' || (el.placeholder || '').toLowerCase().includes('search people')
         );
         if (searchInput) {
             const searchWrapper = searchInput.parentElement;
@@ -16009,6 +16113,84 @@ document.addEventListener('click', (e) => {
       return r;
     };
   }
+})();
+</script>
+<script>
+/* Discord layout: user panel (mute / deafen / settings) and the "Direct Messages" heading */
+(function () {
+  var root = document.documentElement;
+  var bar = document.getElementById('dcUserBar'); if (!bar) return;
+  var pre = { mic: false, deaf: false }, wasCall = false;
+  function $(id) { return document.getElementById(id); }
+  function inCall() { try { return typeof localStream !== 'undefined' && !!localStream; } catch (e) { return false; } }
+  function voiceMuted() { return !!document.querySelector('.dc-vbar .dc-vbar-muted'); }
+  function micOff() { return inCall() ? (($('btnToggleMic') || {}).classList ? $('btnToggleMic').classList.contains('disabled-state') : false) || voiceMuted() : pre.mic; }
+  function deafOn() { return inCall() ? (($('btnToggleDeafen') || {}).classList ? $('btnToggleDeafen').classList.contains('disabled-state') : false) : pre.deaf; }
+  function paintState() {
+    $('dcUbMic').classList.toggle('off', !!micOff());
+    $('dcUbDeaf').classList.toggle('off', !!deafOn());
+    $('dcUbMic').querySelector('.dc-ub-main').title = micOff() ? 'Unmute' : 'Mute';
+    $('dcUbDeaf').querySelector('.dc-ub-main').title = deafOn() ? 'Undeafen' : 'Deafen';
+  }
+  function refresh() {
+    if (typeof currentUser === 'undefined' || !currentUser) return;
+    $('dcUbName').textContent = currentUser.name || 'Guest';
+    $('dcUbSub').textContent = currentUser.description || 'Online';
+    var av = currentUser.avatar || (window.orionDefaultAvatar ? window.orionDefaultAvatar(currentUser.phone) : '');
+    $('dcUbAv').style.backgroundImage = av ? 'url(' + av + ')' : 'none';
+    if (window.orionSetDeco) window.orionSetDeco($('dcUbAv').parentNode, currentUser.deco || '');
+    paintState();
+  }
+  window.orionRefreshUserBar = refresh;
+  function openSettingsTab(tab) {
+    openModal('modalSettings');
+    setTimeout(function () { var b = document.querySelector('[data-ds-tab="' + tab + '"]'); if (b) b.click(); }, 30);
+  }
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ub]'); if (!b) return;
+    var k = b.getAttribute('data-ub');
+    if (k === 'settings') return openModal('modalSettings');
+    if (k === 'micset') return openSettingsTab('permissions');
+    if (k === 'deafset') return openSettingsTab('sounds');
+    if (k === 'mic') {
+      var vm = document.querySelector('.dc-vbar [data-voice-mute]');
+      if (vm) vm.click();
+      else if (inCall()) { if (typeof toggleCallMic === 'function') toggleCallMic(); }
+      else { pre.mic = !pre.mic; try { window.orionSfx && window.orionSfx.play(pre.mic ? 'mute' : 'unmute'); } catch (x) {} }
+    }
+    if (k === 'deaf') {
+      if (inCall()) { if (window.toggleCallDeafen) window.toggleCallDeafen(); }
+      else { pre.deaf = !pre.deaf; try { window.orionSfx && window.orionSfx.play(pre.deaf ? 'deafen' : 'undeafen'); } catch (x) {} }
+    }
+    paintState();
+  });
+  /* what was set before a call starts is applied when it connects */
+  setInterval(function () {
+    var c = inCall();
+    if (c && !wasCall) {
+      setTimeout(function () {
+        if (pre.deaf && window.toggleCallDeafen && !deafOn()) window.toggleCallDeafen();
+        else if (pre.mic && typeof toggleCallMic === 'function' && !micOff()) toggleCallMic();
+        paintState();
+      }, 400);
+    }
+    if (!c && wasCall) { pre.mic = false; pre.deaf = false; }
+    wasCall = c;
+    paintState();
+  }, 600);
+
+  function placeholder() {
+    var i = $('sidebarSearchInput'); if (!i) return;
+    i.placeholder = root.getAttribute('data-layout') === 'discord' ? 'Find or start a conversation' : 'Search people or groups...';
+  }
+  placeholder();
+  if (window.MutationObserver) new MutationObserver(function () { placeholder(); refresh(); }).observe(root, { attributes: true, attributeFilter: ['data-layout'] });
+
+  if (typeof updateProfileHeaderUI === 'function') {
+    var base = updateProfileHeaderUI;
+    window.updateProfileHeaderUI = function () { var r = base.apply(this, arguments); try { refresh(); } catch (e) {} return r; };
+  }
+  setTimeout(refresh, 300); setTimeout(refresh, 1500);
 })();
 </script>
 </body>

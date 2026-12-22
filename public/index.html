@@ -4998,6 +4998,52 @@ html[data-layout="discord"] #dcServers.dc-folder::before { content: ''; flex: 0 
   html[data-layout="discord"] .dc-home-title { font-size: 1.9rem; }
   html[data-layout="discord"] .v9-rail { padding-bottom: 84px !important; }
 }
+
+/* ===== Discord layout: compact sizes, no folder around the groups ===== */
+html[data-layout="discord"] #dcServers.dc-folder { width: auto !important; padding: 0 !important; border-radius: 0 !important; background: none !important; }
+html[data-layout="discord"] #dcServers.dc-folder::before { content: none !important; display: none !important; }
+html[data-layout="discord"] .v9-rail button, html[data-layout="discord"] #v9Rail .dc-srv { flex: 0 0 42px !important; width: 42px !important; height: 42px !important; }
+html[data-layout="discord"] .v9-rail .v9-rail-home { flex: 0 0 42px !important; }
+html[data-layout="discord"] .dc-home-title { padding: 12px 14px 8px; font-size: 1.15rem; font-weight: 700; }
+html[data-layout="discord"] .dc-home-actions { gap: 6px; padding: 0 10px 8px; }
+html[data-layout="discord"] .dc-home-actions button { height: 30px; border-radius: 8px; font-size: 0.8rem; gap: 6px; }
+html[data-layout="discord"] .dc-home-actions button svg { width: 15px; height: 15px; }
+html[data-layout="discord"] .dc-ha-search, html[data-layout="discord"] .dc-ha-plus { width: 30px; flex: 0 0 30px; }
+html[data-layout="discord"] .sidebar.dc-search-open .sidebar-search-wrap { padding: 0 10px 8px; }
+html[data-layout="discord"] .sidebar.dc-search-open .sidebar-search-box { height: 30px; border-radius: 8px; }
+html[data-layout="discord"] .dc-active { gap: 6px; padding: 0 10px 8px; }
+html[data-layout="discord"] .dc-act-card { flex: 0 0 56px; gap: 4px; padding: 7px 3px 6px; border-radius: 12px; }
+html[data-layout="discord"] .dc-act-av { width: 32px; height: 32px; }
+html[data-layout="discord"] .dc-act-av i { width: 12px; height: 12px; border-width: 2px; right: -2px; bottom: -2px; }
+html[data-layout="discord"] .dc-act-name { max-width: 50px; font-size: 0.62rem; }
+html[data-layout="discord"] #sidebarContactContainer .contact-item { margin: 0 4px; padding: 6px 8px; gap: 10px; border-radius: 10px; }
+html[data-layout="discord"] #sidebarContactContainer .contact-item .avatar-img { width: 34px; height: 34px; }
+html[data-layout="discord"] #sidebarContactContainer .contact-info-block { gap: 0; padding-right: 30px; }
+html[data-layout="discord"] #sidebarContactContainer .contact-name { font-size: 0.9rem; font-weight: 600; }
+html[data-layout="discord"] #sidebarContactContainer .contact-item .contact-status { font-size: 0.76rem; }
+html[data-layout="discord"] #sidebarContactContainer .dc-time { right: 10px; top: 8px; font-size: 0.68rem; }
+html[data-layout="discord"] #sidebarContactContainer .chat-unread-badge { right: 10px; bottom: 8px; }
+html[data-layout="discord"] #sidebarContactContainer .avatar-online-dot, html[data-layout="discord"] #sidebarContactContainer .contact-item[data-type="user"] .avatar-wrap:not(:has(.avatar-online-dot))::after { width: 13px; height: 13px; border-width: 2.5px; right: -3px; bottom: -3px; }
+@media (max-width: 720px) {
+  html[data-layout="discord"] .dc-userbar { left: 8px; right: 8px; width: auto; height: 46px; bottom: 8px; border-radius: 10px; padding: 0 8px 0 6px; }
+  html[data-layout="discord"] .dc-ub-user { height: 36px; padding-left: 2px; }
+  html[data-layout="discord"] .dc-ub-av { position: relative; left: auto; bottom: auto; width: 30px; height: 30px; flex: 0 0 30px; }
+  html[data-layout="discord"] .dc-ub-av .avatar-img { width: 30px; height: 30px; }
+  html[data-layout="discord"] .dc-ub-av i { width: 12px; height: 12px; right: -3px; bottom: -3px; border-width: 2.5px; border-color: var(--bg-panels); }
+  html[data-layout="discord"] .dc-ub-txt b { font-size: 0.85rem; }
+  html[data-layout="discord"] .dc-ub-txt b::after { display: none; }
+  html[data-layout="discord"] .dc-ub-txt small { font-size: 0.7rem; }
+  html[data-layout="discord"] .dc-ub-bell { width: 32px; height: 32px; }
+  html[data-layout="discord"] .dc-ub-bell svg { width: 18px; height: 18px; }
+  html[data-layout="discord"] .dc-home-title { font-size: 1.2rem; }
+  html[data-layout="discord"] .v9-rail { padding-bottom: 66px !important; }
+}
+
+html[data-layout="discord"] #savedMessagesContactItem { padding: 6px 8px !important; margin: 0 4px; gap: 10px !important; border-radius: 10px; }
+html[data-layout="discord"] #savedMessagesContactItem > div:first-child { width: 34px !important; height: 34px !important; }
+html[data-layout="discord"] #savedMessagesContactItem > div:first-child svg { width: 16px; height: 16px; }
+html[data-layout="discord"] #savedMessagesContactItem > div:last-child > div:first-child { font-size: 0.9rem !important; }
+html[data-layout="discord"] #savedMessagesContactItem > div:last-child > div:last-child { font-size: 0.76rem !important; }
 </style>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4c7ef3">

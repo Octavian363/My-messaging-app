@@ -4882,6 +4882,122 @@ html[data-layout="discord"] .dc-ub-split.off button:hover { background: rgba(218
   html[data-layout="discord"] .app-wrapper.mobile-chat-open .dc-userbar { display: none; }
   html[data-layout="discord"] .v9-rail { padding-bottom: 76px !important; }
 }
+
+/* ===== My profile card (opens from the Discord user panel) ===== */
+.dcp-root { display: none; }
+html[data-layout="discord"] .dcp-root.open { display: block; position: fixed; inset: 0; z-index: 10050; }
+.dcp-card { position: absolute; left: 8px; bottom: 68px; width: min(340px, calc(100vw - 16px)); max-height: calc(100vh - 84px); overflow-y: auto; box-sizing: border-box;
+  background: var(--bg-panels); border: 1px solid var(--border-subtle); border-radius: 8px; color: var(--text-main); }
+.dcp-banner { height: 110px; border-radius: 8px 8px 0 0; background: hsl(var(--dcp-h, 235) 45% 42%); position: relative; }
+.dcp-close { display: none; position: absolute; left: 14px; top: 14px; z-index: 3; height: 38px; padding: 0 14px 0 12px; align-items: center; gap: 6px; border: 0; border-radius: 10px; background: rgba(0,0,0,.55); color: #fff; cursor: pointer; font-weight: 600; font-family: inherit; }
+.dcp-avwrap { position: relative; width: 92px; height: 92px; margin: -46px 0 0 16px; }
+.dcp-av { display: block; width: 92px; height: 92px; border-radius: 50%; background: var(--bg-main) center/cover no-repeat; box-shadow: 0 0 0 6px var(--bg-panels); box-sizing: border-box; }
+.dcp-dot { position: absolute; right: 2px; bottom: 2px; width: 22px; height: 22px; border-radius: 50%; box-sizing: border-box; background: #23a559; border: 4px solid var(--bg-panels); z-index: 4; }
+.dcp-head { padding: 10px 16px 4px; }
+.dcp-name { margin: 0; font-size: 1.35rem; font-weight: 700; color: var(--text-white); word-break: break-word; }
+.dcp-sub { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+.dcp-edit { display: flex; width: calc(100% - 32px); box-sizing: border-box; align-items: center; justify-content: center; gap: 8px; margin: 12px 16px 4px; height: 40px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; font-weight: 600; font-size: 0.95rem; cursor: pointer; font-family: inherit; }
+.dcp-edit:hover { filter: brightness(1.1); }
+.dcp-box { margin: 12px 16px 0; padding: 12px; border-radius: 8px; background: var(--bg-main); }
+.dcp-lab { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; color: var(--text-white); margin-bottom: 6px; }
+.dcp-txt { font-size: 0.9rem; color: var(--text-main); white-space: pre-wrap; word-break: break-word; }
+.dcp-txt.muted { color: var(--text-muted); }
+.dcp-list { margin: 12px 16px 14px; display: flex; flex-direction: column; gap: 2px; }
+.dcp-row { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: var(--text-main); cursor: pointer; font-size: 0.92rem; font-family: inherit; text-align: left; }
+.dcp-row:hover { background: var(--bg-hover); }
+.dcp-row svg { color: var(--text-muted); flex: 0 0 auto; }
+@media (max-width: 720px) {
+  .dcp-card { inset: 0; left: 0; bottom: 0; width: 100%; max-height: none; height: 100%; border: 0; border-radius: 0; padding-bottom: 20px; }
+  .dcp-banner { height: 150px; border-radius: 0; }
+  .dcp-close { display: flex; }
+  .dcp-avwrap { width: 104px; height: 104px; margin-top: -52px; }
+  .dcp-av { width: 104px; height: 104px; }
+  .dcp-name { font-size: 1.7rem; }
+  .dcp-edit { height: 46px; font-size: 1rem; }
+  .dcp-row { height: 48px; font-size: 1rem; }
+}
+
+/* ===== group (server) open: like Discord mobile ===== */
+.dc-srv-actions { display: none; }
+html[data-layout="discord"] .app-wrapper { background: var(--bg-main) !important; }
+html[data-layout="discord"] .sidebar { border-top-left-radius: 18px; border-top: 1px solid var(--border-subtle); border-left: 1px solid var(--border-subtle); overflow: hidden; }
+html[data-layout="discord"] .v9-rail button, html[data-layout="discord"] #v9Rail .dc-srv { border-radius: 16px !important; }
+html[data-layout="discord"] .app-wrapper:has(.sidebar.dc-server-mode) .v9-rail .v9-rail-home { filter: grayscale(1) brightness(.7); background-color: var(--bg-panels) !important; }
+html[data-layout="discord"] .app-wrapper:has(.sidebar.dc-server-mode) .v9-rail .v9-rail-home::before { display: none !important; }
+html[data-layout="discord"] .sidebar.dc-server-mode .dc-srv-headrow { flex: 0 0 60px; border-bottom: 0; }
+html[data-layout="discord"] .sidebar.dc-server-mode .dc-srv-head { font-size: 1.25rem; font-weight: 700; height: 60px; }
+html[data-layout="discord"] .sidebar.dc-server-mode .dc-srv-invite { display: none; }
+html[data-layout="discord"] .sidebar.dc-server-mode .dc-srv-actions { display: flex; gap: 8px; padding: 0 12px 12px; border-bottom: 1px solid var(--border-subtle); flex: 0 0 auto; }
+html[data-layout="discord"] .dc-srv-actions button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 38px; border: 0; border-radius: 10px; background: var(--bg-main); color: var(--text-main); font-size: 0.85rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+html[data-layout="discord"] .dc-srv-actions button:hover { background: var(--bg-hover); color: var(--text-white); }
+html[data-layout="discord"] .sidebar.dc-server-mode .dc-chan { border-radius: 8px; min-height: 40px; }
+html[data-layout="discord"] .sidebar.dc-server-mode .dc-cat span { text-transform: none; font-size: 0.85rem; font-weight: 600; letter-spacing: 0; }
+
+/* =========================================================================
+   DISCORD "MESSAGES" HOME: title, search + Add Friends + new, Active now, rich chat rows
+   ========================================================================= */
+.dc-home { display: none; }
+html[data-layout="discord"] .sidebar:not(.dc-server-mode) .dc-home { display: block; flex: 0 0 auto; order: -2; }
+html[data-layout="discord"] .sidebar.dc-server-mode #dcHome { display: none !important; }
+html[data-layout="discord"] .dc-home-title { padding: 16px 18px 10px; font-size: 1.7rem; font-weight: 800; letter-spacing: -0.01em; color: var(--text-white); line-height: 1.1; }
+html[data-layout="discord"] .dc-home-actions { display: flex; gap: 8px; padding: 0 14px 12px; }
+html[data-layout="discord"] .dc-home-actions button { height: 42px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--bg-main); color: var(--text-white); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit; font-size: 0.95rem; font-weight: 600; padding: 0; }
+html[data-layout="discord"] .dc-home-actions button:hover { background: var(--bg-hover); }
+html[data-layout="discord"] .dc-ha-search { width: 42px; flex: 0 0 42px; }
+html[data-layout="discord"] .dc-ha-add { flex: 1; min-width: 0; }
+html[data-layout="discord"] .dc-ha-plus { width: 42px; flex: 0 0 42px; background: var(--accent) !important; border-color: transparent !important; color: #fff !important; }
+html[data-layout="discord"] .dc-ha-plus:hover { filter: brightness(1.12); }
+
+/* search only when the magnifier is pressed */
+html[data-layout="discord"] .sidebar:not(.dc-search-open) .sidebar-search-wrap { display: none !important; }
+html[data-layout="discord"] .sidebar.dc-search-open .sidebar-search-wrap { order: -1; border-bottom: 0; padding: 0 14px 10px; }
+html[data-layout="discord"] .sidebar.dc-search-open .sidebar-search-box { height: 38px; border-radius: 12px; border: 1px solid var(--border-strong); }
+html[data-layout="discord"] .dc-dm-head { display: none !important; }
+
+/* Active now */
+html[data-layout="discord"] .dc-active { display: flex; gap: 10px; overflow-x: auto; padding: 2px 14px 14px; scrollbar-width: none; }
+html[data-layout="discord"] .dc-active::-webkit-scrollbar { display: none; }
+html[data-layout="discord"] .dc-active:empty { display: none; }
+html[data-layout="discord"] .dc-act-card { flex: 0 0 92px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 6px 10px; border-radius: 20px; background: var(--bg-main); border: 1px solid var(--border-subtle); color: var(--text-main); cursor: pointer; font-family: inherit; }
+html[data-layout="discord"] .dc-act-card:hover { background: var(--bg-hover); }
+html[data-layout="discord"] .dc-act-av { position: relative; width: 54px; height: 54px; display: block; }
+html[data-layout="discord"] .dc-act-av > span:first-child { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--bg-hover) center/cover no-repeat; }
+html[data-layout="discord"] .dc-act-av i { position: absolute; right: -3px; bottom: -3px; width: 17px; height: 17px; box-sizing: border-box; border-radius: 50%; background: #23a559; border: 3px solid var(--bg-main); }
+html[data-layout="discord"] .dc-act-name { max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; font-weight: 600; }
+
+/* chat rows with message preview and time */
+html[data-layout="discord"] #sidebarContactContainer .contact-item { position: relative; margin: 0 6px; padding: 10px 10px; gap: 12px; border-radius: 18px; border: 1px solid transparent !important; }
+html[data-layout="discord"] #sidebarContactContainer .contact-item.active { background: transparent !important; border-color: var(--border-strong) !important; }
+html[data-layout="discord"] #sidebarContactContainer .contact-item .avatar-img { width: 46px; height: 46px; }
+html[data-layout="discord"] #sidebarContactContainer .contact-info-block { flex: 1; min-width: 0; gap: 2px; padding-right: 40px; }
+html[data-layout="discord"] #sidebarContactContainer .contact-name { font-size: 1.05rem; font-weight: 600; color: var(--text-white) !important; }
+html[data-layout="discord"] #sidebarContactContainer .contact-item .contact-status { display: block !important; font-size: 0.92rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-layout="discord"] #sidebarContactContainer .contact-item:not(.dc-has-last) .contact-status { display: none !important; }
+html[data-layout="discord"] #sidebarContactContainer .contact-item:not(.dc-has-last) .contact-info-block { justify-content: center; }
+html[data-layout="discord"] #sidebarContactContainer .dc-time { position: absolute; right: 14px; top: 12px; font-size: 0.82rem; color: var(--text-muted); }
+html[data-layout="discord"] #sidebarContactContainer .chat-unread-badge { position: absolute; right: 14px; bottom: 12px; margin: 0; }
+
+/* folder look for the groups in the rail */
+html[data-layout="discord"] #dcServers.dc-folder { width: 56px; padding: 8px 4px 8px; border-radius: 20px; background: var(--bg-panels); }
+html[data-layout="discord"] #dcServers.dc-folder::before { content: ''; flex: 0 0 34px; width: 34px; height: 34px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%235865f2' d='M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E") center / 26px no-repeat; }
+
+/* phone: bottom card like Discord mobile (big avatar, name + chevron, bell) */
+.dc-ub-bell { display: none; }
+@media (max-width: 720px) {
+  html[data-layout="discord"] .dc-userbar { left: 74px; right: 10px; width: auto; height: 58px; bottom: 10px; border-radius: 20px; background: var(--bg-panels); padding: 0 12px 0 0; }
+  html[data-layout="discord"] .dc-ub-user { padding-left: 0; height: 58px; }
+  html[data-layout="discord"] .dc-ub-av { position: absolute; left: -68px; bottom: -4px; width: 64px; height: 64px; flex: none; }
+  html[data-layout="discord"] .dc-ub-av .avatar-img { width: 64px; height: 64px; }
+  html[data-layout="discord"] .dc-ub-av i { width: 22px; height: 22px; right: 0; bottom: 0; border-width: 4px; border-color: var(--bg-chat); }
+  html[data-layout="discord"] .dc-ub-txt { padding-left: 4px; }
+  html[data-layout="discord"] .dc-ub-txt b { font-size: 1.1rem; font-weight: 700; }
+  html[data-layout="discord"] .dc-ub-txt b::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 8px; border: solid var(--text-muted); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  html[data-layout="discord"] .dc-ub-txt small { font-size: 0.85rem; }
+  html[data-layout="discord"] .dc-userbar .dc-ub-split, html[data-layout="discord"] .dc-userbar .dc-ub-gear { display: none; }
+  html[data-layout="discord"] .dc-ub-bell { display: flex; width: 38px; height: 38px; align-items: center; justify-content: center; border: 0; background: none; color: var(--text-muted); cursor: pointer; border-radius: 50%; }
+  html[data-layout="discord"] .dc-home-title { font-size: 1.9rem; }
+  html[data-layout="discord"] .v9-rail { padding-bottom: 84px !important; }
+}
 </style>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4c7ef3">
@@ -5118,12 +5234,22 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 </button>
                 <button type="button" class="dc-ub-chev" data-ub="deafset" title="Sound settings"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
             </div>
+            <button type="button" class="dc-ub-bell" data-ub="bell" title="Notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
             <button type="button" class="dc-ub-gear" data-ub="settings" title="User Settings">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
             </button>
         </div>
         <!-- SIDEBAR -->
         <div class="sidebar">
+            <div class="dc-home" id="dcHome">
+                <div class="dc-home-title">Messages</div>
+                <div class="dc-home-actions">
+                    <button type="button" class="dc-ha-search" id="dcHaSearch" title="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+                    <button type="button" class="dc-ha-add" onclick="openModal('modalAddFriend')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8" r="3.5"/><path d="M3 19c0-3.5 3-5.5 6.5-5.5S16 15.5 16 19zM18.5 7v6M15.5 10h6"/></svg>Add Friends</button>
+                    <button type="button" class="dc-ha-plus" title="New chat or options" onclick="togglePlusMenu()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+                </div>
+                <div class="dc-active" id="dcActive"></div>
+            </div>
             <div class="sidebar-header-row">
                 <div class="header-profile-left" onclick="openModal('modalSettings')" title="Edit your profile & settings">
                     <div class="avatar-wrap">
@@ -6965,7 +7091,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                     ctxMenu.style.display = 'none';
                 }
                 const plusMenu = document.getElementById('plusMenu');
-                if (plusMenu && plusMenu.style.display === 'flex' && !plusMenu.contains(e.target) && !e.target.closest('.btn-plus-top, .dc-dm-head')) {
+                if (plusMenu && plusMenu.style.display === 'flex' && !plusMenu.contains(e.target) && !e.target.closest('.btn-plus-top, .dc-dm-head, .dc-ha-plus')) {
                     plusMenu.style.display = 'none';
                 }
                 const attachMenu = document.getElementById('attachMenuPopover');
@@ -15599,6 +15725,7 @@ document.addEventListener('click', (e) => {
         }
         panel.innerHTML = '<div class="dc-srv-headrow"><button type="button" class="dc-srv-head" data-srv-menu="1" title="Server menu"><span>' + esc(g.name) + '</span>' + CHEV + '</button>' +
             '<button type="button" class="dc-chan-ico dc-srv-invite" data-srv-invite="1" title="Invite people">' + INV + '</button>' + menu + '</div>' +
+            '<div class="dc-srv-actions"><button type="button" data-srv-invite="1">' + INV + 'Invite</button><button type="button" data-menu="settings">' + GEAR + 'Members</button></div>' +
             '<div class="dc-srv-body"><div class="dc-cat"><span>Text channels</span>' + (admin ? '<button type="button" data-chan-new="text" title="Create text channel">' + PLUS + '</button>' : '') + '</div>' + texts +
             '<div class="dc-cat dc-cat-gap"><span>Voice channels</span>' + (admin ? '<button type="button" data-chan-new="voice" title="Create voice channel">' + PLUS + '</button>' : '') + '</div>' +
             (voices || '<div class="dc-srv-empty">No voice channels yet.</div>') + note + '</div>' + bar;
@@ -16150,6 +16277,7 @@ document.addEventListener('click', (e) => {
     var b = e.target.closest('[data-ub]'); if (!b) return;
     var k = b.getAttribute('data-ub');
     if (k === 'settings') return openModal('modalSettings');
+    if (k === 'bell') return openSettingsTab('notifications');
     if (k === 'micset') return openSettingsTab('permissions');
     if (k === 'deafset') return openSettingsTab('sounds');
     if (k === 'mic') {
@@ -16191,6 +16319,164 @@ document.addEventListener('click', (e) => {
     window.updateProfileHeaderUI = function () { var r = base.apply(this, arguments); try { refresh(); } catch (e) {} return r; };
   }
   setTimeout(refresh, 300); setTimeout(refresh, 1500);
+})();
+</script>
+<script>
+/* Discord layout: clicking the user panel opens the profile card (banner, avatar, decoration, bio) */
+(function () {
+  var root = document.createElement('div');
+  root.className = 'dcp-root'; root.id = 'dcpRoot';
+  root.innerHTML = '<div class="dcp-card" id="dcpCard" role="dialog" aria-label="My profile"></div>';
+  document.body.appendChild(root);
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function hue(n) { var h = 0; String(n || '?').split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) % 360; }); return h; }
+  var IC = {
+    x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    pen: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    gear: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+    user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+    out: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>'
+  };
+  function render() {
+    var u = (typeof currentUser !== 'undefined' && currentUser) || {};
+    var bs = window.orionBannerStyle ? window.orionBannerStyle(u.banner) : '';
+    var about = (u.description || '').trim();
+    var card = document.getElementById('dcpCard');
+    card.innerHTML =
+      '<div class="dcp-banner" style="--dcp-h:' + hue(u.name) + ';' + bs + '"><button type="button" class="dcp-close" data-dcp="close">' + IC.x + '</button></div>' +
+      '<div class="dcp-avwrap"><span class="dcp-av" style="' + (u.avatar ? 'background-image:url(' + esc(u.avatar) + ')' : '') + '"></span><i class="dcp-dot"></i>' + (window.orionDecoHtml ? window.orionDecoHtml(u.deco) : '') + '</div>' +
+      '<div class="dcp-head"><h3 class="dcp-name">' + esc(u.name || 'Guest') + '</h3><div class="dcp-sub">' + esc(u.phone || '') + '</div></div>' +
+      '<button type="button" class="dcp-edit" data-dcp="edit">' + IC.pen + 'Edit Profile</button>' +
+      '<div class="dcp-box"><div class="dcp-lab">About Me</div><div class="dcp-txt' + (about ? '' : ' muted') + '">' + (about ? esc(about) : 'Nothing here yet. Add something in Edit Profile.') + '</div></div>' +
+      '<div class="dcp-list">' +
+        '<button type="button" class="dcp-row" data-dcp="account">' + IC.user + 'My Account</button>' +
+        '<button type="button" class="dcp-row" data-dcp="settings">' + IC.gear + 'Settings</button>' +
+        '<button type="button" class="dcp-row" data-dcp="logout">' + IC.out + 'Log Out</button>' +
+      '</div>';
+  }
+  function open() { render(); root.classList.add('open'); }
+  function close() { root.classList.remove('open'); }
+  window.orionOpenMyProfile = open;
+  window.orionCloseMyProfile = close;
+  function tab(t) { openModal('modalSettings'); setTimeout(function () { var b = document.querySelector('[data-ds-tab="' + t + '"]'); if (b) b.click(); }, 30); }
+  root.addEventListener('click', function (e) {
+    if (e.target === root) return close();
+    var b = e.target.closest('[data-dcp]'); if (!b) return;
+    var k = b.getAttribute('data-dcp'); close();
+    if (k === 'edit' || k === 'account') tab('account');
+    else if (k === 'settings') openModal('modalSettings');
+    else if (k === 'logout') { if (typeof executeSignOut === 'function') executeSignOut(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('open')) close(); });
+  /* the user panel opens the profile instead of Settings */
+  var ub = document.querySelector('.dc-ub-user');
+  if (ub) { ub.removeAttribute('onclick'); ub.title = 'My profile'; ub.addEventListener('click', function (e) { e.stopPropagation(); open(); }); }
+})();
+</script>
+<script>
+/* Discord "Messages" home: Active now cards, message preview + time, search toggle */
+(function () {
+  var root = document.documentElement, last = {}, timer = null;
+  function $(id) { return document.getElementById(id); }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function isDc() { return root.getAttribute('data-layout') === 'discord'; }
+  function ago(ts) {
+    if (!ts) return '';
+    var s = Math.max(0, (Date.now() - ts) / 1000);
+    if (s < 60) return 'now';
+    if (s < 3600) return Math.floor(s / 60) + 'm';
+    if (s < 86400) return Math.floor(s / 3600) + 'h';
+    if (s < 86400 * 30) return Math.floor(s / 86400) + 'd';
+    if (s < 86400 * 365) return Math.floor(s / (86400 * 30)) + ' mo';
+    return Math.floor(s / (86400 * 365)) + 'y';
+  }
+  function fetchLast() {
+    if (typeof authFetch !== 'function' || typeof currentUser === 'undefined' || !currentUser) return;
+    authFetch(BASE_URL + '/api/messages/last-summary').then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.success && d.last) { last = d.last; window.orionLast = last; decorate(); }
+    }).catch(function () {});
+  }
+  window.orionFetchLast = fetchLast;
+
+  function decorate() {
+    if (!isDc()) return;
+    var box = $('sidebarContactContainer'); if (!box) return;
+    var items = Array.prototype.slice.call(box.querySelectorAll(':scope > .contact-item'));
+    items.forEach(function (el) {
+      var id = el.dataset.id, l = last[id];
+      var st = el.querySelector('.contact-status');
+      el.querySelector(':scope > .dc-time') && el.querySelector(':scope > .dc-time').remove();
+      var draft = st && st.querySelector('.v9-draft');
+      if (l && l.text !== undefined && st && !draft) {
+        var who = l.mine ? 'You: ' : ((el.dataset.type === 'group' && l.from) ? l.from + ': ' : '');
+        st.textContent = who + (l.text || '');
+        el.classList.add('dc-has-last');
+        var t = document.createElement('span'); t.className = 'dc-time'; t.textContent = ago(l.ts);
+        el.appendChild(t);
+      } else if (draft) { el.classList.add('dc-has-last'); }
+      else el.classList.remove('dc-has-last');
+    });
+    /* newest conversation first, pinned chats stay on top */
+    var pinned = items.filter(function (e) { return e.classList.contains('is-pinned'); });
+    var rest = items.filter(function (e) { return !e.classList.contains('is-pinned'); });
+    var ts = function (e) { var l = last[e.dataset.id]; return l ? l.ts : 0; };
+    var sorted = rest.map(function (e, i) { return [e, i]; }).sort(function (a, b) { return (ts(b[0]) - ts(a[0])) || (a[1] - b[1]); }).map(function (x) { return x[0]; });
+    var want = pinned.concat(sorted), cur = Array.prototype.slice.call(box.querySelectorAll(':scope > .contact-item'));
+    var same = want.length === cur.length && want.every(function (e, i) { return e === cur[i]; });
+    if (!same) {
+      var ref = box.querySelector(':scope > :not(.contact-item)');
+      want.forEach(function (e) { box.appendChild(e); });
+    }
+    renderActive();
+    var folder = $('dcServers'); if (folder) folder.classList.toggle('dc-folder', folder.children.length >= 2);
+  }
+
+  function renderActive() {
+    var box = $('dcActive'); if (!box) return;
+    if (!isDc()) { box.innerHTML = ''; return; }
+    var me = currentUser && String(currentUser.phone), seen = {}, list = [];
+    (typeof contacts !== 'undefined' ? contacts : []).concat(typeof allAccounts !== 'undefined' ? allAccounts : []).forEach(function (a) {
+      var p = String(a.phone); if (p === me || seen[p]) return; seen[p] = 1;
+      var acc = window.orionAcct ? window.orionAcct(p) : a;
+      if (acc && acc.online) list.push(acc);
+    });
+    box.innerHTML = list.slice(0, 14).map(function (a) {
+      var av = a.avatar || (window.orionDefaultAvatar ? window.orionDefaultAvatar(a.phone) : '');
+      return '<button type="button" class="dc-act-card" data-act-open="' + esc(a.phone) + '" title="' + esc(a.name) + '"><span class="dc-act-av"><span style="background-image:url(\'' + esc(av) + '\')"></span><i></i></span><span class="dc-act-name">' + esc(a.name) + '</span></button>';
+    }).join('');
+  }
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest && e.target.closest('[data-act-open]');
+    if (c && isDc()) {
+      var id = c.getAttribute('data-act-open'), a = window.orionAcct ? window.orionAcct(id) : null;
+      if (typeof selectChat === 'function') selectChat('user', id, (a && a.name) || id, (a && a.avatar) || '');
+      return;
+    }
+    var s = e.target.closest && e.target.closest('#dcHaSearch');
+    if (s) {
+      var sb = document.querySelector('.sidebar'), open = sb.classList.toggle('dc-search-open');
+      var inp = $('sidebarSearchInput'); if (open && inp) setTimeout(function () { inp.focus(); }, 30);
+      else if (inp) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+    }
+  });
+  var inp = $('sidebarSearchInput');
+  if (inp) inp.addEventListener('blur', function () { if (!inp.value.trim()) { var sb = document.querySelector('.sidebar'); if (sb) setTimeout(function () { sb.classList.remove('dc-search-open'); }, 150); } });
+
+  /* keep it fresh: after every sidebar render, on new-message refreshes, and every 20 s */
+  var baseRender = window.renderSidebar;
+  if (typeof baseRender === 'function') {
+    window.renderSidebar = function () { var r = baseRender.apply(this, arguments); try { decorate(); } catch (e) {} return r; };
+  }
+  if (typeof fetchUnreadSummary === 'function') {
+    var baseUnread = fetchUnreadSummary;
+    window.fetchUnreadSummary = function () { var r = baseUnread.apply(this, arguments); try { fetchLast(); } catch (e) {} return r; };
+  }
+  setInterval(function () { if (isDc() && !document.hidden) { fetchLast(); renderActive(); } }, 20000);
+  if (window.MutationObserver) {
+    new MutationObserver(function () { if (isDc()) { fetchLast(); decorate(); } }).observe(root, { attributes: true, attributeFilter: ['data-layout'] });
+    var rail = $('dcServers'); if (rail) new MutationObserver(function () { rail.classList.toggle('dc-folder', rail.children.length >= 2); }).observe(rail, { childList: true });
+  }
+  setTimeout(fetchLast, 800); setTimeout(fetchLast, 3000);
 })();
 </script>
 </body>

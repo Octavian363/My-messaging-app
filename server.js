@@ -2031,6 +2031,49 @@ app.get('/api/messages/unread-summary', requireAuth, async (req, res) => {
     }
 });
 
+// Last message of every conversation (preview + time for the chat list)
+app.get('/api/messages/last-summary', requireAuth, async (req, res) => {
+    try {
+        const me = req.authUser.phone;
+        const groups = await dbAll("SELECT id, members FROM groups");
+        const myGroups = groups
+            .filter(g => (g.members ? g.members.split(',').map(m => m.trim()) : []).includes(me))
+            .map(g => g.id);
+        const marks = myGroups.map(() => '?').join(',');
+        const rows = await dbAll(
+            `SELECT rowid, id, sender, receiver, text, senderName, msg_type, file_name, expires_at FROM messages WHERE sender = ? OR receiver = ?${myGroups.length ? ` OR receiver IN (${marks})` : ''} ORDER BY rowid DESC LIMIT 2000`,
+            [me, me, ...myGroups]
+        );
+        const now = Date.now();
+        const last = {};
+        for (const m of rows) {
+            if (Number(m.expires_at) > 0 && Number(m.expires_at) < now) continue;
+            let key = null;
+            if (String(m.receiver).startsWith('group_')) key = m.receiver;
+            else if (m.sender === me) key = m.receiver;
+            else if (m.receiver === me) key = m.sender;
+            if (!key || last[key]) continue;
+            const t = String(m.msg_type || 'text');
+            const label = t === 'image' ? (String(m.text || '').trim() ? String(m.text).trim() : 'Photo')
+                : t === 'audio' ? 'Voice message'
+                : t === 'file' ? (m.file_name ? String(m.file_name) : 'File')
+                : t === 'poll' ? 'Poll'
+                : String(m.text || '').replace(/\s+/g, ' ').trim();
+            const tsMatch = /_(\d{12,14})_/.exec(String(m.id || ''));
+            last[key] = {
+                text: label.slice(0, 120),
+                type: t,
+                mine: m.sender === me,
+                from: m.sender === me ? '' : String(m.senderName || ''),
+                ts: tsMatch ? Number(tsMatch[1]) : 0
+            };
+        }
+        res.json({ success: true, last });
+    } catch {
+        res.json({ success: false, last: {} });
+    }
+});
+
 app.get('/api/messages/history', requireAuth, async (req, res) => {
     try {
         const userPhone = req.authUser.phone;

@@ -5044,6 +5044,14 @@ html[data-layout="discord"] #savedMessagesContactItem > div:first-child { width:
 html[data-layout="discord"] #savedMessagesContactItem > div:first-child svg { width: 16px; height: 16px; }
 html[data-layout="discord"] #savedMessagesContactItem > div:last-child > div:first-child { font-size: 0.9rem !important; }
 html[data-layout="discord"] #savedMessagesContactItem > div:last-child > div:last-child { font-size: 0.76rem !important; }
+
+/* decorations everywhere */
+.avatar-img > .orion-deco, .oi-person-wrap > .orion-deco { z-index: 4; }
+.msg-sender-avatar { position: relative; }
+.main-header-profile .avatar-img { position: relative; }
+#callPeerAvatar, #incomingCallerAvatar, .peer-audio-avatar, #inspectUserAvatar { position: relative; overflow: visible; }
+.oi-person-wrap > .orion-deco { left: -12%; top: -12%; width: 124%; height: 124%; }
+.dc-vp-av > .orion-deco { left: -20%; top: -20%; width: 140%; height: 140%; }
 </style>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4c7ef3">
@@ -8043,6 +8051,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                         senderAv.style.backgroundColor = isBotSender ? 'var(--dev-blue)' : 'var(--accent)';
                         senderAv.innerText = (m.senderName || m.sender || '?').charAt(0).toUpperCase();
                     }
+                    try { window.orionSetDeco && window.orionSetDeco(senderAv, (window.orionAcct && window.orionAcct(m.sender) || {}).deco); } catch (e) {}
                     outerRow.appendChild(senderAv);
                 } else {
                     const meAv = document.createElement('div');
@@ -8055,6 +8064,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                         meAv.style.backgroundColor = 'var(--accent)';
                         meAv.innerText = String(currentUser.name || '?').charAt(0).toUpperCase();
                     }
+                    try { window.orionSetDeco && window.orionSetDeco(meAv, currentUser.deco); } catch (e) {}
                     outerRow.appendChild(meAv);
                 }
 
@@ -8550,6 +8560,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                     av.style.backgroundColor = 'var(--accent)';
                     av.innerText = userObj.name.charAt(0).toUpperCase();
                 }
+                try { window.orionSetDeco && window.orionSetDeco(av, userObj.deco); } catch (e) {}
                 openModal('modalUserProfile');
             } else if (activeChat.type === 'group') {
                 currentInspectedGroupId = activeChat.id;
@@ -8651,6 +8662,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                     mAv.style.backgroundColor = 'var(--accent)';
                     mAv.innerText = userObj.name.charAt(0).toUpperCase();
                 }
+                try { window.orionSetDeco && window.orionSetDeco(mAv, userObj.deco); } catch (e) {}
 
                 const nameSpan = document.createElement('span');
                 nameSpan.innerText = userObj.name + (phone === currentUser.phone ? ' (You)' : '');
@@ -8841,10 +8853,15 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
         /* =========================================================================
            WEBRTC AUDIO / VIDEO & SCREEN SHARE CALLING ENGINE
            ========================================================================= */
-        const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+        const rtcConfig = { iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }
+        ] };
 
         function sendCallSignal(toPhone, signalPayload) {
             if (!currentUser || !toPhone) return;
+            if (signalPayload && (signalPayload.type === 'offer' || signalPayload.type === 'group-mesh-offer')) signalPayload.callerDeco = currentUser.deco || '';
             authFetch(`${BASE_URL}/api/call/signal`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -8908,7 +8925,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 videoEl.srcObject = stream;
                 videoEl.play().catch(() => {});
             }
-            const hasVideoTrack = stream && stream.getVideoTracks().length > 0;
+            const hasVideoTrack = !!(stream && stream.getVideoTracks().some(t => t.readyState === 'live' && !t.muted));
             if (videoEl) videoEl.style.display = hasVideoTrack ? 'block' : 'none';
             if (avEl) avEl.style.display = hasVideoTrack ? 'none' : 'flex';
 
@@ -8967,6 +8984,45 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
             updateCallCenterVisibility();
         }
 
+        /* ---- renegotiation: lets camera / screen share be added or removed in the middle of a call ---- */
+        async function renegotiatePeer(peerPhone) {
+            const pc = peerConnections.get(peerPhone);
+            if (!pc || !activeCall) return;
+            if (!pc.remoteDescription || pc.signalingState !== 'stable' || pc.__makingOffer) { pc.__renegPending = true; return; }
+            pc.__renegPending = false;
+            pc.__makingOffer = true;
+            try {
+                const offer = await pc.createOffer();
+                if (pc.signalingState !== 'stable') { pc.__renegPending = true; return; }
+                await pc.setLocalDescription(offer);
+                sendCallSignal(peerPhone, { type: 'renegotiate', callId: activeCall.callId, sdp: pc.localDescription });
+            } catch (e) { pc.__renegPending = true; }
+            finally { pc.__makingOffer = false; }
+        }
+
+        function renegotiateAll() {
+            for (const k of Array.from(peerConnections.keys())) renegotiatePeer(k);
+        }
+
+        /* send a video track (camera or screen) to everyone in the call */
+        async function orionSendVideoTrack(track, stream) {
+            for (const [phone, pc] of Array.from(peerConnections.entries())) {
+                const tr = pc.getTransceivers().find(x => !x.stopped && x.receiver && x.receiver.track && x.receiver.track.kind === 'video');
+                if (tr) {
+                    try { await tr.sender.replaceTrack(track); } catch (e) {}
+                    if (tr.currentDirection && tr.currentDirection !== 'sendrecv' && tr.currentDirection !== 'sendonly') {
+                        try { tr.direction = 'sendrecv'; } catch (e) {}
+                        renegotiatePeer(phone);
+                    } else if (!tr.currentDirection) {
+                        try { tr.direction = 'sendrecv'; } catch (e) {}
+                    }
+                } else {
+                    pc.addTrack(track, stream);
+                    renegotiatePeer(phone);
+                }
+            }
+        }
+
         function createPeerConnection(peerPhone) {
             if (peerConnections.has(peerPhone)) {
                 try { peerConnections.get(peerPhone).close(); } catch {}
@@ -8981,12 +9037,14 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
             }
 
             pc.ontrack = (event) => {
-                let rStream = event.streams && event.streams[0];
-                if (!rStream) {
-                    rStream = remoteStreams.get(peerPhone) || new MediaStream();
-                    rStream.addTrack(event.track);
-                }
+                /* one combined stream per person: audio + camera + screen share all end up in it */
+                let rStream = remoteStreams.get(peerPhone) || new MediaStream();
+                if (!rStream.getTracks().includes(event.track)) rStream.addTrack(event.track);
                 remoteStreams.set(peerPhone, rStream);
+                const refreshTile = () => { if (remoteStreams.get(peerPhone) === rStream) renderRemotePeerTile(peerPhone, rStream); };
+                event.track.onmute = refreshTile;
+                event.track.onunmute = refreshTile;
+                event.track.onended = refreshTile;
                 renderRemotePeerTile(peerPhone, rStream);
 
                 if (activeCall) {
@@ -8996,6 +9054,10 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                         ? `Group Call (${count + 1} participants)`
                         : 'Connected';
                 }
+            };
+
+            pc.onsignalingstatechange = () => {
+                if (pc.signalingState === 'stable' && pc.__renegPending) renegotiatePeer(peerPhone);
             };
 
             pc.onicecandidate = (event) => {
@@ -9215,14 +9277,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 localVid.srcObject = screenStream;
                 localVid.style.display = 'block';
 
-                for (const [, pc] of peerConnections.entries()) {
-                    const videoSender = pc.getSenders().find(s => s.track && s.track.kind === 'video');
-                    if (videoSender) {
-                        await videoSender.replaceTrack(screenTrack);
-                    } else {
-                        pc.addTrack(screenTrack, screenStream);
-                    }
-                }
+                await orionSendVideoTrack(screenTrack, screenStream);
 
                 screenTrack.onended = () => {
                     stopScreenShareAndRestoreCam();
@@ -9249,7 +9304,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
             for (const [, pc] of peerConnections.entries()) {
                 const videoSender = pc.getSenders().find(s => s.track && s.track.kind === 'video');
                 if (videoSender) {
-                    await videoSender.replaceTrack(camTrack || null);
+                    try { await videoSender.replaceTrack(camTrack || null); } catch (e) {}
                 }
             }
 
@@ -9277,9 +9332,7 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                     const camStream = await navigator.mediaDevices.getUserMedia({ video: true });
                     const newTrack = camStream.getVideoTracks()[0];
                     localStream.addTrack(newTrack);
-                    for (const [, pc] of peerConnections.entries()) {
-                        pc.addTrack(newTrack, localStream);
-                    }
+                    if (!isScreenSharing) await orionSendVideoTrack(newTrack, localStream);
                     const localVid = document.getElementById('localVideoElement');
                     localVid.srcObject = localStream;
                     localVid.style.display = 'block';
@@ -9409,6 +9462,30 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                     groupId: activeCall.groupId,
                     sdp: answer
                 });
+            } else if (signal.type === 'renegotiate') {
+                if (!activeCall || activeCall.callId !== signal.callId) return;
+                const pc = peerConnections.get(from);
+                if (!pc || !pc.remoteDescription) return;
+                const polite = String(currentUser.phone) > String(from);
+                const collision = pc.__makingOffer || pc.signalingState !== 'stable';
+                if (collision && !polite) { pc.__renegPending = true; return; }
+                try {
+                    if (collision) {
+                        await pc.setLocalDescription({ type: 'rollback' });
+                        pc.__renegPending = true;
+                    }
+                    await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
+                    await flushPendingIceCandidates(from, pc);
+                    const answer = await pc.createAnswer();
+                    await pc.setLocalDescription(answer);
+                    sendCallSignal(from, { type: 'renegotiate-answer', callId: signal.callId, sdp: pc.localDescription });
+                } catch (e) {}
+            } else if (signal.type === 'renegotiate-answer') {
+                if (!activeCall || activeCall.callId !== signal.callId) return;
+                const pc = peerConnections.get(from);
+                if (pc && pc.signalingState === 'have-local-offer') {
+                    try { await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp)); } catch (e) {}
+                }
             } else if (signal.type === 'answer') {
                 if (!activeCall || activeCall.callId !== signal.callId) return;
                 const pc = peerConnections.get(from);
@@ -11258,7 +11335,7 @@ async function revokeOtherSessions() {
             }
             return head + `
             <button type="button" class="oi-row" data-act="member" data-phone="${safeEscape(m.phone)}">
-                <span class="oi-person-av">${infoAvatar(m.name, m.avatar)}</span>
+                <span class="oi-person-wrap" style="position:relative;display:inline-flex;flex-shrink:0"><span class="oi-person-av">${infoAvatar(m.name, m.avatar)}</span>${window.orionDecoHtml ? window.orionDecoHtml((window.orionAcct && window.orionAcct(m.phone) || {}).deco) : ''}</span>
                 <span class="oi-body"><span class="oi-title">${safeEscape(m.name)}</span><span class="oi-sub oi-one-line">${safeEscape(m.bio)}</span></span>
                 ${m.phone === owner ? '<span class="oi-pill owner">Owner</span>' : (m.isAdmin ? '<span class="oi-pill">Admin</span>' : '')}
             </button>`;
@@ -11318,7 +11395,7 @@ async function revokeOtherSessions() {
                 <div id="giAddResults" class="at-results"></div>
                 <div id="giAddFriends">${candidates.map(c => `
                     <div class="oi-add-item">
-                        <span class="oi-person-av">${infoAvatar(c.name, c.avatar)}</span>
+                        <span class="oi-person-wrap" style="position:relative;display:inline-flex;flex-shrink:0"><span class="oi-person-av">${infoAvatar(c.name, c.avatar)}</span>${window.orionDecoHtml ? window.orionDecoHtml(c.deco) : ''}</span>
                         <span class="oi-body"><span class="oi-title">${safeEscape(c.name || c.phone)}</span></span>
                         <button type="button" class="oi-add-btn" data-act="addphone" data-phone="${safeEscape(c.phone)}">Add</button>
                     </div>`).join('') || '<div class="oi-empty">All your friends are already in this group.</div>'}</div>
@@ -15753,7 +15830,7 @@ document.addEventListener('click', (e) => {
                     var u = (typeof getContactDisplayInfo === 'function') ? getContactDisplayInfo(p.phone) : { name: p.phone, avatar: '' };
                     var av = u.avatar || (window.orionDefaultAvatar ? window.orionDefaultAvatar(p.phone) : '');
                     var me = currentUser && p.phone === currentUser.phone;
-                    return '<div class="dc-vp"><span class="dc-vp-av" style="background-image:url(\'' + esc(av) + '\')"></span><span class="dc-vp-name">' + esc(me ? (currentUser.name || 'You') : (u.name && u.name !== p.phone ? u.name : (p.name || p.phone))) + '</span>' + (me && voice && voice.muted ? '<span class="dc-vp-mic" title="Muted">' + MICOFF + '</span>' : '') + '</div>';
+                    return '<div class="dc-vp"><span class="dc-vp-av" style="position:relative;background-image:url(\'' + esc(av) + '\')">' + (window.orionDecoHtml ? window.orionDecoHtml((window.orionAcct && window.orionAcct(p.phone) || {}).deco) : '') + '</span><span class="dc-vp-name">' + esc(me ? (currentUser.name || 'You') : (u.name && u.name !== p.phone ? u.name : (p.name || p.phone))) + '</span>' + (me && voice && voice.muted ? '<span class="dc-vp-mic" title="Muted">' + MICOFF + '</span>' : '') + '</div>';
                 }).join('') + (inIt ? '<div class="dc-vp dc-vp-invite" data-chan-invite="1"><span class="dc-vp-av dc-vp-plus">' + INV + '</span><span class="dc-vp-name">Invite to Voice</span></div>' : '') + '</div>';
             }
             return html;
@@ -16488,7 +16565,7 @@ document.addEventListener('click', (e) => {
     });
     box.innerHTML = list.slice(0, 14).map(function (a) {
       var av = a.avatar || (window.orionDefaultAvatar ? window.orionDefaultAvatar(a.phone) : '');
-      return '<button type="button" class="dc-act-card" data-act-open="' + esc(a.phone) + '" title="' + esc(a.name) + '"><span class="dc-act-av"><span style="background-image:url(\'' + esc(av) + '\')"></span><i></i></span><span class="dc-act-name">' + esc(a.name) + '</span></button>';
+      return '<button type="button" class="dc-act-card" data-act-open="' + esc(a.phone) + '" title="' + esc(a.name) + '"><span class="dc-act-av"><span style="background-image:url(\'' + esc(av) + '\')"></span><i></i>' + (window.orionDecoHtml ? window.orionDecoHtml(a.deco) : '') + '</span><span class="dc-act-name">' + esc(a.name) + '</span></button>';
     }).join('');
   }
   document.addEventListener('click', function (e) {
@@ -16523,6 +16600,55 @@ document.addEventListener('click', (e) => {
     var rail = $('dcServers'); if (rail) new MutationObserver(function () { rail.classList.toggle('dc-folder', rail.children.length >= 2); }).observe(rail, { childList: true });
   }
   setTimeout(fetchLast, 800); setTimeout(fetchLast, 3000);
+})();
+</script>
+<script>
+/* avatar decorations in calls, chat header, groups */
+(function () {
+  var has = function (id) { return !!(window.ORION_DECOS && Object.prototype.hasOwnProperty.call(window.ORION_DECOS, id)); };
+  function decoOf(phone) { try { var a = window.orionAcct && window.orionAcct(phone); return a && a.deco || ''; } catch (e) { return ''; } }
+  function put(el, id) { try { if (el && window.orionSetDeco) window.orionSetDeco(el, has(id) ? id : ''); } catch (e) {} }
+
+  if (typeof showCallOverlay === 'function') {
+    var baseOverlay = showCallOverlay;
+    window.showCallOverlay = showCallOverlay = function () {
+      var r = baseOverlay.apply(this, arguments);
+      try { put(document.getElementById('callPeerAvatar'), (activeCall && !activeCall.isGroup) ? decoOf(activeCall.peerPhone) : ''); } catch (e) {}
+      return r;
+    };
+  }
+  if (typeof renderRemotePeerTile === 'function') {
+    var baseTile = renderRemotePeerTile;
+    window.renderRemotePeerTile = renderRemotePeerTile = function (peerPhone) {
+      var r = baseTile.apply(this, arguments);
+      try {
+        var tile = document.getElementById('peer_tile_' + String(peerPhone).replace(/[^a-zA-Z0-9_-]/g, '_'));
+        var av = tile && tile.querySelector('.peer-audio-avatar');
+        if (av && !av.__decoSet) { av.__decoSet = 1; put(av, decoOf(peerPhone)); }
+      } catch (e) {}
+      return r;
+    };
+  }
+  if (typeof handleIncomingSignal === 'function') {
+    var baseSig = handleIncomingSignal;
+    window.handleIncomingSignal = handleIncomingSignal = async function (pkt) {
+      var r = await baseSig.apply(this, arguments);
+      try {
+        var sg = pkt && pkt.signal;
+        if (sg && sg.type === 'offer' && !sg.isGroup) put(document.getElementById('incomingCallerAvatar'), sg.callerDeco || decoOf(pkt.from));
+        else if (sg && sg.type === 'offer') put(document.getElementById('incomingCallerAvatar'), '');
+      } catch (e) {}
+      return r;
+    };
+  }
+  if (typeof selectChat === 'function') {
+    var baseSel = selectChat;
+    window.selectChat = selectChat = async function (type, id) {
+      var r = await baseSel.apply(this, arguments);
+      try { put(document.getElementById('currentChatAvatar'), type === 'user' ? decoOf(id) : ''); } catch (e) {}
+      return r;
+    };
+  }
 })();
 </script>
 </body>

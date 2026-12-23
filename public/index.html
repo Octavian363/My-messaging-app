@@ -5059,6 +5059,10 @@ html .call-overlay .remote-peer-tile.sharing { flex: 1 1 100%; max-width: none; 
 
 .v9-pending.v9-sending { opacity: 0.88; }
 .v9-pending.v9-sending .v9-pending-meta { display: none; }
+
+#btnFlipCam { display: none; }
+@media (pointer: coarse) { #btnFlipCam { display: flex; } }
+html.no-display-capture #btnShareScreen { display: none !important; }
 </style>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4c7ef3">
@@ -5580,6 +5584,9 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
             </button>
             <button class="call-btn" id="btnToggleCam" title="Toggle Video" onclick="toggleCallCam()">
                 <svg class="ic-on" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg><svg class="ic-off" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+            <button class="call-btn" id="btnFlipCam" title="Switch camera" onclick="flipCallCam()">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 8.5A8 8 0 105 15M19.5 3.5v5h-5"/></svg>
             </button>
             <button class="call-btn" id="btnShareScreen" title="Share Screen" onclick="toggleScreenShare()">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
@@ -9280,6 +9287,10 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
                 stopScreenShareAndRestoreCam();
                 return;
             }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+                showToast("Phone browsers don't allow screen sharing (Android and iPhone). Use a computer to share the screen.", true);
+                return;
+            }
 
             try {
                 screenStream = await navigator.mediaDevices.getDisplayMedia({
@@ -9346,22 +9357,62 @@ document.addEventListener('DOMContentLoaded', () => orionHydrateIcons());
             try { window.orionSfx && window.orionSfx.play(isMicMuted ? 'mute' : 'unmute'); } catch {}
         }
 
+        let orionCamFacing = 'user';
+        async function flipCallCam() {
+            if (!localStream || isScreenSharing) return;
+            const old = localStream.getVideoTracks()[0];
+            if (!old) { showToast('Turn the camera on first.', true); return; }
+            const next = orionCamFacing === 'user' ? 'environment' : 'user';
+            try {
+                old.stop();
+                const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: next, width: { ideal: 1280 }, height: { ideal: 720 } } });
+                const nt = st.getVideoTracks()[0];
+                nt.enabled = !isCamOff;
+                localStream.removeTrack(old);
+                localStream.addTrack(nt);
+                for (const [, pc] of peerConnections.entries()) {
+                    const snd = pc.getSenders().find(x => x.track === old || (x.track === null && false));
+                    if (snd) { try { await snd.replaceTrack(nt); } catch (e) {} }
+                }
+                orionCamFacing = next;
+                const lv = document.getElementById('localVideoElement');
+                lv.srcObject = localStream; lv.play().catch(() => {});
+            } catch (err) {
+                showToast('Could not switch the camera.', true);
+                try {
+                    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: orionCamFacing } });
+                    const nt = st.getVideoTracks()[0];
+                    localStream.removeTrack(old); localStream.addTrack(nt);
+                    for (const [, pc] of peerConnections.entries()) {
+                        const snd = pc.getSenders().find(x => x.track === old);
+                        if (snd) { try { await snd.replaceTrack(nt); } catch (e) {} }
+                    }
+                    document.getElementById('localVideoElement').srcObject = localStream;
+                } catch (e2) {}
+            }
+        }
+
         async function toggleCallCam() {
             if (!localStream) return;
             let videoTracks = localStream.getVideoTracks();
             if (videoTracks.length === 0) {
                 try {
-                    const camStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    const camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: orionCamFacing, width: { ideal: 1280 }, height: { ideal: 720 } } });
                     const newTrack = camStream.getVideoTracks()[0];
                     localStream.addTrack(newTrack);
                     if (!isScreenSharing) await orionSendVideoTrack(newTrack, localStream);
                     const localVid = document.getElementById('localVideoElement');
                     localVid.srcObject = localStream;
                     localVid.style.display = 'block';
+                    localVid.play().catch(() => {});
                     isCamOff = false;
                     document.getElementById('btnToggleCam').classList.remove('disabled-state');
-                } catch {
-                    showToast("Camera not available.", true);
+                } catch (err) {
+                    const n = err && err.name;
+                    showToast(n === 'NotAllowedError' || n === 'SecurityError' ? 'Camera is blocked. Allow it in the browser: Settings \u2192 Permissions.'
+                        : n === 'NotFoundError' ? 'No camera found on this device.'
+                        : n === 'NotReadableError' ? 'The camera is used by another app. Close it and try again.'
+                        : 'Camera not available.', true);
                 }
                 return;
             }
@@ -16710,6 +16761,12 @@ document.addEventListener('click', (e) => {
   });
   var end = window.orionCallEnded;
   window.orionCallEnded = function () { window.__orionSharing = {}; return end ? end.apply(this, arguments) : undefined; };
+})();
+</script>
+<script>
+/* phones cannot share the screen from a browser: hide the button there */
+(function () {
+  try { if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) document.documentElement.classList.add('no-display-capture'); } catch (e) {}
 })();
 </script>
 </body>

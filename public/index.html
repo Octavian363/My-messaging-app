@@ -5056,6 +5056,9 @@ html[data-layout="discord"] #savedMessagesContactItem > div:last-child > div:las
 .remote-peer-tile.sharing video, html .call-overlay .remote-peer-tile.sharing video { object-fit: contain; background: #000; }
 html .call-overlay .remote-peer-tile.sharing { flex: 1 1 100%; max-width: none; max-height: 78vh; cursor: zoom-in; }
 .remote-peer-tile.sharing::after { content: 'Screen'; position: absolute; top: 8px; left: 8px; background: #23a559; color: #fff; font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+
+.v9-pending.v9-sending { opacity: 0.88; }
+.v9-pending.v9-sending .v9-pending-meta { display: none; }
 </style>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4c7ef3">
@@ -14184,6 +14187,7 @@ async function revokeOtherSessions() {
     const slowUntil = {};
     let flushing = false;
 
+    const sending = [];
     const outbox = () => load('outbox', []);
     const removeQueued = (clientId) => save('outbox', outbox().filter(x => x.clientId !== clientId));
     const newClientId = () => `c_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
@@ -14252,7 +14256,11 @@ async function revokeOtherSessions() {
             flushOutbox();
             return;
         }
+        /* show the message at once, then confirm with the server */
+        sending.push(item);
+        if (activeChat && activeChat.id === chatId) renderMessages(true);
         const result = await postMessage(item);
+        const si = sending.indexOf(item); if (si >= 0) sending.splice(si, 1);
         if (result.state === 'sent') {
             showSent(item, result.message);
         } else if (result.state === 'offline') {
@@ -14261,6 +14269,7 @@ async function revokeOtherSessions() {
         } else {
             if (result.state === 'wait') startSlowMode(chatId, result.retryAfter);
             giveTextBack(item);
+            if (activeChat && activeChat.id === chatId) renderMessages(false);
             showToast(result.message || 'Message not sent.', true);
             if (result.state === 'rejected') fetchInitialLists();
         }
@@ -14302,10 +14311,11 @@ async function revokeOtherSessions() {
         const box = document.getElementById('messagesContainer');
         if (!box || !currentUser || !activeChat) return;
         box.querySelectorAll('.v9-pending').forEach(el => el.remove());
-        const waiting = outbox().filter(x => x.chatId === activeChat.id);
+        const have = new Set((typeof messages !== 'undefined' ? messages : []).map(m => m.clientId).filter(Boolean));
+        const waiting = outbox().filter(x => x.chatId === activeChat.id).concat(sending.filter(x => x.chatId === activeChat.id && !have.has(x.clientId)));
         waiting.forEach(item => {
             const row = document.createElement('div');
-            row.className = 'msg-row-outer sent v9-pending';
+            row.className = 'msg-row-outer sent v9-pending' + (sending.includes(item) ? ' v9-sending' : '');
             row.innerHTML = `<div class="msg-wrapper sent"><div class="msg-bubble"></div>
                 <div class="v9-pending-meta">${orionIcon('clock')}<span>Waiting to send</span><button type="button">Cancel</button></div></div>`;
             row.querySelector('.msg-bubble').textContent = item.text;

@@ -852,7 +852,8 @@ function serializeMessageRow(row) {
         pollData: parseJsonSafe(row.poll_data, null),
         expiresAt: Number(row.expires_at || 0),
         stickerAudio: row.sticker_audio || '',
-        channelId: row.channel_id || ''
+        channelId: row.channel_id || '',
+        clientId: row.client_id || ''
     };
 }
 
@@ -2167,7 +2168,7 @@ app.post('/api/messages/send', requireAuth, async (req, res) => {
         return res.json({ success: false, message: 'Message content is required.' });
     }
 
-    await touchUserPresence(sender);
+    touchUserPresence(sender).catch(() => {});
 
     const isGroupTarget = targetReceiver.startsWith('group_') || chatType === 'group';
     const clientId = String(req.body.clientId || '').trim().slice(0, 64);
@@ -2225,6 +2226,8 @@ app.post('/api/messages/send', requireAuth, async (req, res) => {
             const serialized = serializeMessageRow(insertedRow);
             const audience = await getMessageAudiencePhones(serialized);
             pushRealtimeEvent(audience, 'message_new', { message: serialized });
+            /* answer the sender right away; link previews and bots continue in the background */
+            res.json({ success: true, id, message: serialized });
 
             if (cleanType === 'text' && /https?:\/\//i.test(cleanText)) {
                 fetchLinkPreview(cleanText).then(async (preview) => {
@@ -2300,7 +2303,7 @@ app.post('/api/messages/send', requireAuth, async (req, res) => {
                 }
             }
 
-            res.json({ success: true, id, message: serialized });
+            if (!res.headersSent) res.json({ success: true, id, message: serialized });
         }
     );
 });
